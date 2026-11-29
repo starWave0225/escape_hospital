@@ -11,7 +11,7 @@ const recordsContactIdentity = {
   "": { skin: "authority", label: "京海警方", source: "网上服务", mark: "京" },
   group: { skin: "corporate", label: "林氏集团", source: "公众反馈", mark: "林" },
   mother: { skin: "chat", label: "冯如", source: "私人联络", mark: "冯", photo: "feng-ru" },
-  ping: { skin: "chat", label: "冯萍", source: "私信", mark: "冯", photo: "feng-ping" },
+  ping: { skin: "chat", label: "冯萍", source: "电话", mark: "冯", photo: "feng-ping" },
   katty: { skin: "chat", label: "Katty", source: "独立联络", mark: "K", photo: "katty" },
   police: { skin: "authority", label: "京海警方", source: "紧急求助", mark: "京" },
   report: { skin: "authority", label: "京海警方", source: "调查补证", mark: "京" },
@@ -54,7 +54,15 @@ function renderRecordsSite(container, section, id, params, renderContent) {
   const masthead = node("div", "", "records-masthead");
   masthead.append(createRecordsMark(identity), node("strong", identity.label), node("span", identity.source, "records-context"));
   const content = node("div", "", "records-content");
-  site.append(masthead, content);
+  site.append(masthead);
+  if (section === "evidence" || section === "archive") {
+    const navigation = node("nav", "", "case-records-navigation");
+    navigation.setAttribute("aria-label", "调查资料导航");
+    if (id) navigation.append(link("返回材料目录", section, "record-link"));
+    if (canReadV3Page("late")) navigation.append(tabLink("返回警方补证", "contacts/report", "record-link"));
+    if (navigation.childElementCount) site.append(navigation);
+  }
+  site.append(content);
   container.append(site);
   renderContent(content);
 

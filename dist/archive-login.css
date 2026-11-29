@@ -1,0 +1,140 @@
+.investigation .archive-login-window { background: #15171e; }
+.investigation .archive-login-window > .shell { width: 100%; }
+.investigation .archive-login-window :is(.site-header, .case-head, .site-footer, .forum-sidebar) { display: none; }
+.investigation .archive-login-window .case-grid { display: block; padding: 0; }
+.investigation .archive-login-window .case-page {
+  border: 0;
+  box-shadow: none;
+  background: #15171e;
+  color: #d7d9e0;
+}
+.archive-login {
+  min-height: calc(100svh - 8rem);
+  padding: clamp(.8rem, 2.5vw, 1.8rem) clamp(.6rem, 2.7vw, 1.65rem) 2rem;
+  font: .92rem/1.45 Arial, "Microsoft YaHei", sans-serif;
+}
+.archive-login-form { max-width: 26rem; margin: 0; }
+.archive-login h1 {
+  margin: 0 0 .35rem;
+  font-size: 1.12rem;
+  font-weight: 650;
+}
+.investigation .archive-login h1[tabindex="-1"]:focus { outline: none; }
+.archive-login-status { margin: 0 0 .6rem; color: #a9adb9; }
+.archive-login-credentials { display: grid; gap: .55rem; margin-bottom: .7rem; }
+.archive-login-credentials label { display: grid; gap: .2rem; }
+.archive-login-credentials input {
+  min-width: 0; min-height: 1.85rem; padding: .2rem .45rem;
+  border: 1px solid #656976; border-radius: 2px;
+  color: #ebeef5; background: #232631; font: inherit;
+}
+.archive-login-feedback { margin: .35rem 0 .65rem; color: #ff9c9c; }
+.archive-login-feedback:empty { display: none; }
+.archive-login-consent { display: flex; align-items: center; flex-wrap: wrap; gap: .12rem .34rem; }
+.archive-login-consent input { width: .9rem; height: .9rem; margin: 0 .2rem 0 0; }
+.archive-login-help {
+  border: 0;
+  padding: 0;
+  color: #8ca6ff;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+.archive-login-help:hover { color: #b0c0fc; }
+.archive-login-notice {
+  margin: .5rem 0 0;
+  border-left: 1px solid #52576a;
+  padding-left: .55rem;
+  color: #bac0cc;
+}
+.investigation .archive-login-enter {
+  display: block;
+  min-height: 0;
+  margin: .55rem 0 1.05rem;
+  padding: .08rem .5rem;
+  border: 1px solid #8c8c90;
+  border-radius: 2px;
+  color: #191b21;
+  background: #e0e0e3;
+  font-size: .85rem;
+}
+.investigation .archive-login-enter:hover { background: #f3f3f5; }
+.investigation .archive-login :focus-visible { outline: 2px solid #aabfff; outline-offset: 2px; }
+.archive-login-symbols {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  width: min(100%, 17.75rem);
+  align-items: center;
+  justify-items: center;
+  row-gap: .04rem;
+  color: #ed1716;
+  font: 600 clamp(1.08rem, 5.8vw, 1.46rem)/1.05 "Segoe UI Symbol", "Microsoft YaHei", sans-serif;
+  font-variant-emoji: text;
+  user-select: none;
+}
+.archive-login-symbols span:nth-child(n+171) { color: #d81717; }
+.archive-login-symbols span:nth-child(53n + 29) { color: #a71719; }
+
+.archive-altar-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #080605;
+  color: #f1e7d8;
+}
+.archive-altar-dialog::backdrop { background: #080605; }
+.archive-altar-stage {
+  position: relative;
+  display: grid;
+  height: 100%;
+  place-items: center;
+  background: #080605;
+}
+.archive-altar-stage .web-altar-hall {
+  max-width: 177.68vh;
+  max-width: 177.68dvh;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .archive-altar-stage .web-altar-hall img { animation: altar-room-emerge 2.7s ease-out both; }
+}
+@keyframes altar-room-emerge {
+  from { filter: brightness(.34); }
+  to { filter: brightness(1); }
+}
+.archive-altar-controls {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .5rem;
+  padding: 1.5rem .75rem max(.85rem, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #080605e6);
+}
+.archive-altar-controls button {
+  min-height: 2.5rem;
+  padding: .4rem .8rem;
+  border: 1px solid #76695a;
+  border-radius: 3px;
+  background: #18130f;
+  color: #f1e7d8;
+  font: inherit;
+  cursor: pointer;
+}
+.archive-altar-controls button:last-child { background: #e5d8c6; color: #211911; }
+.archive-altar-controls button:focus-visible { outline: 2px solid #fff0d9; outline-offset: 2px; }
+.investigation .web-scene[data-scene="altar"] .web-altar-open {
+  margin-inline-start: .75rem;
+  padding: .2rem .45rem;
+  border: 1px solid #76695a;
+  background: #18130f;
+  color: #f1e7d8;
+  font: inherit;
+}

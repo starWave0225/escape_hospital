@@ -201,26 +201,85 @@
   display: flex; flex: 1 1 0; align-items: center; gap: .4rem;
   min-width: 0; color: var(--browser-ink);
 }
+.browser-address-field {
+  display: flex; flex: 1 1 auto; align-items: stretch;
+  min-width: 0; min-height: 1.85rem;
+  border: 1px solid #ffffff13; border-radius: .35rem;
+  background: #141b25;
+}
+.browser-address-field:focus-within { border-color: #8da8c3; }
 .browser-address {
   flex: 1 1 auto;
   min-width: 0;
   padding: 0.25rem 0.75rem;
   overflow: hidden;
-  border: 1px solid #ffffff13;
+  border: 0;
   border-radius: 0.35rem;
   color: #eef4fd;
-  background: #141b25;
+  background: transparent;
   font: 0.78rem/1.4 "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .browser-address::placeholder { color: #b0c2d8; }
-.browser-omnibox button {
+.browser-omnibox button[type="submit"] {
   flex: none; min-height: 1.85rem; padding: .18rem .7rem;
   color: #e9f3ff; background: #34475d; border: 1px solid #607b96; border-radius: .3rem;
   font: .76rem "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
 }
-.browser-omnibox button:hover { background: #435c77; }
+.browser-omnibox button[type="submit"]:hover { background: #435c77; }
+.browser-bookmark {
+  display: grid; flex: 0 0 1.9rem; place-items: center;
+  padding: 0; border: 0; border-radius: .28rem;
+  color: #bacbde; background: transparent;
+  font: 1.08rem/1 "Segoe UI Symbol", system-ui, sans-serif;
+}
+.browser-bookmark span::before { content: "☆"; }
+.browser-bookmark[aria-pressed="true"] { color: #f4cb6e; }
+.browser-bookmark[aria-pressed="true"] span::before { content: "★"; }
+.browser-bookmark:hover { background: #ffffff16; }
+.browser-omnibox :is(.browser-address, .browser-bookmark):focus-visible { outline-color: #a8c8ed; outline-offset: -2px; }
+.browser-panel-toggle {
+  flex: none;
+  padding: .18rem .55rem;
+  min-height: 1.85rem;
+  border: 1px solid #ffffff28;
+  border-radius: .3rem;
+  background: transparent;
+  color: #eaf2ff;
+  font-size: .76rem;
+}
+.browser-panel-toggle:is(:hover, [aria-expanded="true"]) { background: #34475d; }
+.browser-panel {
+  position: fixed;
+  z-index: 9;
+  inset: 5.25rem .65rem auto auto;
+  width: min(22rem, calc(100% - 1.3rem));
+  max-height: calc(100dvh - 9rem);
+  overflow: auto;
+  padding: .8rem 1rem;
+  border: 1px solid #44566a;
+  border-radius: .45rem;
+  color: #edf3fa;
+  background: #1b2633;
+  box-shadow: 0 10px 28px #0005;
+}
+.browser-panel h2 { margin: 0 0 .45rem; font-size: .93rem; }
+.browser-panel ul { margin: 0; padding: 0; list-style: none; font-size: .83rem; }
+.browser-panel li { padding: .45rem 0; overflow-wrap: anywhere; }
+.browser-panel li + li { border-top: 1px solid #344454; }
+.browser-panel a { color: #a8d1fa; }
+.browser-bookmark-address { display: block; color: #afbed0; font-size: .75rem; }
+.browser-dialer { display: grid; gap: .4rem; margin: 0 0 .7rem; font-size: .83rem; }
+.browser-dialer input, .browser-dialer button { padding: .3rem .5rem; border: 1px solid #58728e; border-radius: .25rem; color: #edf3fa; background: #223449; font: inherit; }
+.browser-dialer input { width: 100%; background: #141e2a; }
+.browser-dialer button:hover { background: #344d66; }
+.browser-dialer button[type="submit"] { background: #285947; }
+.browser-dialer p { margin: 0; color: #f5d4a2; }
+.browser-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .24rem; }
+.browser-keypad button:last-child { grid-column: 2 / -1; }
+.browser-contact-heading { margin: .65rem 0 .2rem; font-size: .82rem; color: #c4d4e5; }
+.browser-contact-number { display: inline-block; margin-inline-start: .5em; font-size: .9em; font-variant-numeric: tabular-nums; }
 
 @media (max-width: 440px) {
   .desktop-view::before, .desktop-view::after { inset: 18% -25% 15% -10%; }

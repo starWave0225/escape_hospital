@@ -3,33 +3,6 @@
 .investigation .story-web-window .case-grid { padding-top: clamp(1rem, 3vw, 2.25rem); }
 .investigation .browser-view.single-site-window .case-grid { grid-template-columns: minmax(0, 1fr); }
 
-.investigation .browser-notes-toggle {
-  flex: none;
-  margin-inline-start: .2rem;
-  padding: .18rem .55rem;
-  min-height: 1.85rem;
-  border: 1px solid #ffffff28;
-  border-radius: .3rem;
-  background: transparent;
-  color: #eaf2ff;
-  font-size: .76rem;
-}
-.investigation .browser-notes-toggle:is(:hover,[aria-expanded="true"]) { background: #34475d; }
-.investigation #case-sidebar.browser-notes {
-  position: fixed;
-  z-index: 9;
-  inset: 5.25rem .65rem auto auto;
-  width: min(22rem, calc(100% - 1.3rem));
-  max-height: calc(100dvh - 9rem);
-  overflow: auto;
-  border: 1px solid #44566a;
-  border-radius: .45rem;
-  color: #edf3fa;
-  background: #1b2633;
-  box-shadow: 0 10px 28px #0005;
-}
-.investigation #case-sidebar.browser-notes a { color: #a8d1fa; }
-.investigation #case-sidebar.browser-notes li { border-color: #344454; }
 .investigation .forum-avatar-link { display: inline-flex; text-decoration: none; }
 .investigation .forum-avatar:has(.profile-portrait) { position: relative; overflow: hidden; }
 .investigation .forum-avatar .profile-portrait { position: absolute; inset: 0; object-position: 50% 35%; }
@@ -75,6 +48,7 @@
 }
 .investigation .case-message-form { display: grid; gap: .6rem; margin-top: 1.45rem; }
 .investigation .case-message-form button { justify-self: start; max-width: 100%; text-align: left; }
+.contact-call-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; margin-block: .8rem; }
 .investigation .case-message-form textarea {
   width: 100%; padding: .65rem; font: inherit; color: var(--paper-ink);
   background: var(--paper); border: 1px solid var(--paper-line); border-radius: .2rem;
@@ -96,21 +70,39 @@
   display: grid; justify-items: center; gap: .8rem; margin: 1rem 0;
   padding: 1rem; border: 1px solid var(--paper-line); text-align: center;
 }
-.investigation .web-scene-mark { display: block; font: 800 clamp(2.8rem, 11vw, 6rem)/1.2 var(--serif); }
 .investigation .web-scene[data-scene="talisman"] { background: #ffe41b; color: #a10a03; border-color: #b4460d; }
-.investigation .web-scene[data-scene="altar"] { background: #161515; color: #f1e8dc; border-color: #332a27; }
-.investigation .web-candles { display: flex; align-items: end; gap: 1.5rem; margin-top: .55rem; }
-.investigation .web-candles span { width: .48rem; height: 1.25rem; background: #e7dccd; position: relative; }
-.investigation .web-candles span::before {
-  content: ""; position: absolute; bottom: 100%; left: 0; width: .48rem; height: .7rem;
-  border-radius: 75% 45% 65% 55%; background: #fff2c5; box-shadow: 0 0 9px #eead54;
+.investigation .case-page:has(.web-altar-hall) .records-masthead { display: none; }
+.investigation .case-page:has(.web-altar-hall) .source-header { padding-block: .7rem; }
+.investigation .web-scene[data-scene="altar"] {
+  gap: 0;
+  padding: 0;
+  background: #100e0c;
+  color: #cec2b3;
+  border-color: #39312b;
 }
+.investigation .web-scene[data-scene="altar"] figcaption {
+  justify-self: start;
+  padding: .35rem .75rem;
+  font-size: .78rem;
+}
+.web-altar-hall { position: relative; width: 100%; overflow: hidden; }
+.web-altar-hall img { display: block; width: 100%; height: auto; }
+.web-altar-hall::before, .web-altar-hall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: .58;
+  background: radial-gradient(ellipse 8% 13% at var(--flame-x) 50.5%, #f8a25741, transparent);
+}
+.web-altar-hall::before { --flame-x: 46.1%; }
+.web-altar-hall::after { --flame-x: 61.05%; }
 @media (prefers-reduced-motion: no-preference) {
-  .investigation .web-candles span::before { animation: candle-flicker 2.8s ease-in-out infinite alternate; }
-  .investigation .web-candles span:nth-child(2)::before { animation-delay: -.75s; }
-  .investigation .web-candles span:nth-child(3)::before { animation-delay: -1.85s; }
+  .web-altar-hall::before { animation: altar-candle-flicker 4.2s ease-in-out infinite alternate; }
+  .web-altar-hall::after { animation: altar-candle-flicker 5.6s -1.7s ease-in-out infinite alternate; }
 }
-@keyframes candle-flicker {
-  35% { opacity: .72; transform: rotate(-5deg); }
-  66% { opacity: 1; transform: rotate(6deg); }
+@keyframes altar-candle-flicker {
+  0%, 62% { opacity: .25; }
+  31%, 100% { opacity: .78; }
 }

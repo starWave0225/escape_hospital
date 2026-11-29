@@ -1,7 +1,7 @@
 const pressSections = [
-  { id: "local", name: "本地", stories: ["lin-family"] },
+  { id: "local", name: "本地", stories: ["lin-family", "lin-health", "wang-duoli", "duoli-inquiry", "east-campus-transit"] },
   { id: "business", name: "财经", stories: ["lin-hai", "feng-ru"] },
-  { id: "people", name: "人物", stories: ["lin-family", "lin-chen", "lin-xinyu", "lin-hua"] },
+  { id: "people", name: "人物", stories: ["lin-family", "lin-study", "lin-chen", "lin-xinyu", "lin-hua"] },
 ];
 
 const linHuaAlumniPhoto = ["lin-hua-alumni-interview", "2023 年海外校友活动上，林画接受学生采访。"];
@@ -9,6 +9,7 @@ const pressPhotos = {
   "lin-hai": [["lin-hai-forum", "林海在往届行业交流会上发言（资料图）。"]],
   "feng-ru": [["feng-ru-interview", "冯如在如初文化的活动空间接受京海晚报采访。"]],
   "wang-duoli": [["wang-duoli-id-bw", "王多丽的黑白证件照。", [1122, 1402]]],
+  "duoli-inquiry": [["wang-duoli-volunteering", "王多丽参加社区活动时的资料照片。"]],
   "lin-family": [
     ["family-alumni-2024", "2024 年京海海外校友交流会，左为林海，右为林一。"],
     ["family-community-day-v2", "海外社区公益日。从左到右是王多丽、林晨、林心雨和林画。"],
@@ -156,7 +157,7 @@ function renderPressSite(container, id = "", params = new URLSearchParams()) {
   if (id && !Object.hasOwn(pages, id)) {
     content.append(pressTitle("找不到这篇报道"), link("返回京海晚报首页", "press", "press-inline-link"));
   } else if (id) {
-    renderPressArticle(content, id, pages, category, params);
+    renderPressArticle(content, id, pages, category);
   } else if (query) {
     renderPressSearchResults(content, query, pages);
   } else if (selected) {
@@ -190,13 +191,14 @@ function renderPressHome(content, pages) {
   const archive = node("section", "", "press-archive");
   archive.append(node("h2", "报道存档", "press-section-title"));
   renderWebBlocks(archive, pages[""].blocks, "press");
+  if (canReadV3Page("ending")) archive.append(link("京海案件特别报道", "press/case-report", "press-inline-link"));
   front.append(lead, local);
   content.append(front, features, archive);
 }
 
 function renderPressSearchResults(content, query, pages) {
   const terms = normalizeSearch(query).split(/\s+/u);
-  const articleIds = [...new Set(pressSections.flatMap(section => section.stories))];
+  const articleIds = Object.keys(pages).filter(id => id && canReadV3Page(pages[id].access));
   const matching = articleIds.filter(id => {
     const { title, blocks } = pages[id];
     const text = blocks.filter(([type]) => type !== "link").map(([, value]) => value).join(" ");
@@ -213,7 +215,7 @@ function renderPressSearchResults(content, query, pages) {
   content.append(list);
 }
 
-function renderPressArticle(content, id, pages, category, params) {
+function renderPressArticle(content, id, pages, category) {
   const article = pages[id];
   const { byline, blocks } = pressArticleParts(article);
   const crumbs = node("nav", "", "press-breadcrumbs");
@@ -228,7 +230,12 @@ function renderPressArticle(content, id, pages, category, params) {
   header.append(pressTitle(article.title), pressByline(byline, category));
   const body = node("div", "", "press-article-body");
   const photos = pressPhotos[id] ?? [];
-  if (id === "lin-family") {
+  if (!canReadV3Page(article.access)) {
+    renderV3AccessNotice(body, article.access);
+  } else if (id === "case-report") {
+    renderWebBlocks(body, caseArticles[ending], "press");
+    body.append(tabLink("查看联络回执", "endings/" + ending, "press-inline-link"));
+  } else if (id === "lin-family") {
     let nextPhoto = 0;
     for (const block of blocks) {
       const [type, text] = block;
@@ -249,9 +256,7 @@ function renderPressArticle(content, id, pages, category, params) {
     if (photos.length) body.append(pressPhoto(photos[0], photos[0][1]));
     renderWebBlocks(body, blocks, "press");
   }
-  const actions = node("div", "", "press-article-actions");
-  offerBookmark(actions, "press", id, article.title, params);
-  story.append(header, body, actions);
+  story.append(header, body);
   layout.append(story);
 
   const otherStories = category?.stories.filter(storyId => storyId !== id) ?? [];

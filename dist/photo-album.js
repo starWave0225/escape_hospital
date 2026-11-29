@@ -1,0 +1,174 @@
+"use strict";
+
+const albumPhotoDirectory = "assets/feng-ping-photos-v2/";
+const albumPhotos = [
+  { file: "school-tree", caption: "学校的树" },
+  { file: "windowsill-cat", caption: "窗台上的猫" },
+  {
+    file: "lin-bolan-briefcase", thumbnail: "lin-bolan-briefcase-preview", size: [1448, 1086],
+    caption: "林叔叔又在加班，严肃得像我们教导主任哈哈哈。",
+  },
+  { file: "feng-ru-cooking", caption: "妈妈在做饭" },
+  { file: "lin-yi-on-sofa", caption: "哥哥又睡着了" },
+];
+const privateAlbumPhotos = [
+  { file: "private/blue-jacket-selfie-v2", caption: "镜子前" },
+  { file: "private/old-birthday-album", caption: "七岁那天" },
+];
+const albumMessage = "哥哥真的回来了。\n可是妈妈不敢救他。\n我得想想办法。";
+const albumMessageDate = "2026 年 6 月 21 日 03:16";
+
+function renderAlbumMessage(body) {
+  body.append(node("p", "Ping_0518 · " + albumMessageDate, "record-origin"),
+    marked("blockquote", albumMessage), tabLink("回京海街坊的站内私信", "inbox"));
+}
+
+function renderAlbumLogin(body, destination) {
+  if (albumAccountOpen) {
+    body.append(node("p", "当前已登录光影社区。"), link("打开「还没有去过的海」", "album/sealed"), link("查看私密相册", "album/private"));
+    return;
+  }
+  const form = node("form", "", "lookup-form");
+  form.autocomplete = "off";
+  const username = loginCredential("album-login-user", "用户名");
+  const password = loginCredential("album-login-password", "密码", "password");
+  const feedback = node("p", "", "feedback album-login-feedback");
+  feedback.setAttribute("role", "status");
+  form.append(username.field, password.field, button("登录私密账号", "submit"), feedback);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (credentialValue(username.input) !== "ping_0518" || credentialValue(password.input) !== "kanhai20140518") {
+      feedback.textContent = "用户名或密码不正确。";
+      password.input.focus();
+      password.input.select();
+      return;
+    }
+    albumAccountOpen = true;
+    save();
+    goBrowser("#" + destination);
+  });
+  body.append(node("p", "请使用旧相册的账号登录。小萍在日志里留过密码提示。"), form,
+    tabLink("翻翻小萍的日志《给哥哥的礼物》", "blog/gift"), tabLink("查看校园摄影展的投稿署名", "school/exhibition"));
+}
+
+function renderSealedAlbum(body) {
+  if (!albumArchiveOpened) {
+    albumArchiveOpened = true;
+    save();
+  }
+  renderAlbumMessage(body);
+  body.append(tabLink("查看账号留言页", "blog/update"), link("打开私密相册", "album/private"));
+}
+
+function renderPhotoAlbum(body, id) {
+  const privateAlbum = id === "private";
+  const singleFile = { bear: "lin-yi-on-sofa", overtime: "lin-bolan-briefcase" }[id];
+  const photos = privateAlbum ? privateAlbumPhotos : albumPhotos.filter(photo => !singleFile || photo.file === singleFile);
+  if (privateAlbum) body.append(node("p", "2024 年初上传", "record-origin"));
+  else body.append(node("p", "光影社区 · Ping_0518", "record-origin"));
+  const gallery = node("ul", "", "photo-album-grid");
+  if (singleFile) gallery.classList.add("photo-album-grid--single");
+  const viewer = node("dialog", "", "album-viewer");
+  const header = node("header", "", "album-viewer-header");
+  const caption = node("p", "", "album-viewer-caption");
+  caption.id = "album-viewer-caption";
+  viewer.setAttribute("aria-labelledby", caption.id);
+
+  const controls = node("div", "", "album-viewer-controls");
+  const zoom = button("放大");
+  const close = button("关闭");
+  close.setAttribute("autofocus", "");
+  controls.append(zoom, close);
+  header.append(caption, controls);
+
+  const frame = node("div", "", "album-viewer-frame");
+  frame.tabIndex = 0;
+  frame.setAttribute("role", "region");
+  frame.setAttribute("aria-label", "照片浏览区");
+  const imageButton = button("");
+  imageButton.className = "album-viewer-image";
+  const image = node("img");
+  image.alt = "";
+  image.draggable = false;
+  imageButton.append(image);
+  frame.append(imageButton);
+  viewer.append(header, frame);
+  const zoomHint = node("p", "放大后可滑动图片，也可以用方向键查看边缘。", "album-viewer-hint");
+  zoomHint.hidden = true;
+  viewer.append(zoomHint);
+
+  function setZoom(zoomed, x = 0.5, y = 0.5) {
+    frame.toggleAttribute("data-zoomed", zoomed);
+    zoomHint.hidden = !zoomed;
+    zoom.textContent = zoomed ? "缩小" : "放大";
+    imageButton.setAttribute("aria-label", zoom.textContent + "照片");
+    if (!zoomed) {
+      frame.scrollTo(0, 0);
+      return;
+    }
+    const bounds = image.getBoundingClientRect();
+    const viewport = frame.getBoundingClientRect();
+    frame.scrollTo(
+      frame.scrollLeft + bounds.left - viewport.left + bounds.width * x - frame.clientWidth / 2,
+      frame.scrollTop + bounds.top - viewport.top + bounds.height * y - frame.clientHeight / 2,
+    );
+    frame.focus({preventScroll: true});
+  }
+
+  zoom.addEventListener("click", () => setZoom(!frame.hasAttribute("data-zoomed")));
+  frame.addEventListener("keydown", event => {
+    const offset = {ArrowUp: [0, -90], ArrowDown: [0, 90], ArrowLeft: [-90, 0], ArrowRight: [90, 0]}[event.key];
+    if (!offset || !frame.hasAttribute("data-zoomed")) return;
+    event.preventDefault();
+    frame.scrollBy(...offset);
+  });
+  imageButton.addEventListener("click", event => {
+    const bounds = image.getBoundingClientRect();
+    if (!event.detail || !bounds.width || !bounds.height) {
+      setZoom(!frame.hasAttribute("data-zoomed"));
+      return;
+    }
+    setZoom(!frame.hasAttribute("data-zoomed"),
+      (event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height);
+  });
+  close.addEventListener("click", () => viewer.close());
+  viewer.addEventListener("click", event => {
+    if (event.target === viewer) viewer.close();
+  });
+
+  for (const photo of photos) {
+    const tile = button("");
+    tile.className = "photo-album-tile";
+    tile.setAttribute("aria-haspopup", "dialog");
+    const thumbnail = node("img");
+    thumbnail.alt = "";
+    thumbnail.width = 640;
+    thumbnail.height = 480;
+    thumbnail.decoding = "async";
+    thumbnail.src = albumPhotoDirectory + (photo.thumbnail ?? photo.file) + ".jpg";
+    tile.append(thumbnail, node("span", photo.caption));
+    tile.addEventListener("click", () => {
+      caption.textContent = photo.caption;
+      [image.width, image.height] = photo.size ?? [640, 480];
+      image.src = albumPhotoDirectory + photo.file + ".jpg";
+      viewer.showModal();
+      setZoom(false);
+    });
+    const item = node("li");
+    item.append(tile);
+    gallery.append(item);
+  }
+
+  body.append(gallery);
+  if (privateAlbum || singleFile) body.append(link("返回公开相册", "album"));
+  if (privateAlbum) body.append(link("打开「还没有去过的海」", "album/sealed"));
+  if (!privateAlbum && !singleFile) {
+    body.append(link("小萍的时光盒子", "album/blog"),
+      tabLink("个人博客首页", "blog"),
+      link("还没有去过的海", "album/sealed"),
+      tabLink("联系相册主人", "contacts/ping"),
+      tabLink("校园摄影展存档", "school/exhibition"));
+    body.append(albumAccountOpen ? link("私密相册", "album/private") : link("登录私密账号", "album/login"));
+  }
+  body.append(tabLink("查看冯萍的联系电话", "contacts/ping"), viewer);
+}

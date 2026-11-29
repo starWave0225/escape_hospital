@@ -90,6 +90,9 @@
   box-shadow: 0 18px 46px #05080e55;
 }
 .investigation .case-page :focus-visible { outline-color: var(--paper-accent); }
+.investigation .case-page :is(.source-header h2, .press-page-title, .institution-heading, .v3-article h1)[tabindex="-1"]:focus {
+  outline: none;
+}
 .investigation .source-header { padding: 1.2rem clamp(1.2rem, 4.5vw, 2.65rem); border-bottom: 1px solid var(--paper-line); }
 .investigation .source-header > :not(h2) {
   margin: 0;

@@ -1,0 +1,86 @@
+.ward-camera {
+  --ward-ink: #e4e6e7;
+  --ward-muted: #a6adb0;
+  --ward-edge: #3a3e41;
+  max-width: 60rem;
+  color: var(--ward-ink);
+  font: .92rem/1.65 system-ui, "Microsoft YaHei", sans-serif;
+}
+.ward-camera-screen {
+  margin: 0;
+  border: 1px solid var(--ward-edge);
+  background: #101214;
+}
+.ward-camera-screen figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  padding: .4rem .75rem;
+  border-bottom: 1px solid var(--ward-edge);
+  color: var(--ward-muted);
+  font-size: .78rem;
+}
+.ward-camera-screen video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0a0b0c;
+}
+.ward-camera-visits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .7rem;
+  padding: .35rem .7rem;
+  border-top: 1px solid var(--ward-edge);
+}
+.ward-camera .ward-camera-visits button,
+.ward-camera .ward-camera-visits button:hover:not(:disabled) {
+  min-height: 0;
+  padding: .2rem .35rem;
+  border: 1px solid #3d4448;
+  border-radius: .15rem;
+  background: #222628;
+  color: var(--ward-ink);
+  cursor: pointer;
+  font: 500 .76rem/1.4 system-ui, "Microsoft YaHei", sans-serif;
+}
+.ward-camera .ward-camera-visits button:hover:not(:disabled) { background: #353a3d; }
+.ward-camera-dialogue {
+  padding: .75rem .85rem .5rem;
+  border: 1px solid var(--ward-edge);
+  border-top: 0;
+  background: #1b1e20;
+}
+.ward-camera .ward-camera-dialogue h3 {
+  margin: 0 0 .35rem;
+  color: var(--ward-ink);
+  font: 650 .93rem/1.4 system-ui, "Microsoft YaHei", sans-serif;
+}
+.ward-camera-dialogue h3 span { margin-inline-start: .45rem; color: var(--ward-muted); font-size: .8em; font-weight: 500; }
+.ward-camera-dialogue ol { margin: 0; padding: 0; list-style: none; }
+.ward-camera-dialogue li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: start;
+  gap: .75rem;
+  padding: .4rem .35rem;
+}
+.ward-camera-dialogue li + li { border-top: 1px solid #34393c; }
+.ward-camera-dialogue li[data-current] { background: #31383b; }
+.ward-camera .ward-camera-dialogue li p { margin: 0; overflow-wrap: anywhere; }
+.ward-camera .ward-camera-dialogue li button,
+.ward-camera .ward-camera-dialogue li button:hover:not(:disabled) {
+  min-height: 0;
+  border: 0;
+  padding: .12rem .25rem;
+  background: transparent;
+  color: #c6cdd0;
+  cursor: pointer;
+  font: 500 .83rem/1.4 Consolas, monospace;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.ward-camera .ward-camera-dialogue li button:hover,
+.ward-camera .ward-camera-dialogue li button:focus-visible { color: #fff; }

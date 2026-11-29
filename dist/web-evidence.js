@@ -58,6 +58,10 @@ const WebEvidenceSites = {
           ["p", "林一寄回一张学校的照片。窗户后面那个人看不清。我问冷不冷，他说宿舍供暖早就开了。今天**博览**说，公司的事他来处理。"],
           ["diary-photo", "campus-window", "林一寄回的学校照片。窗后的人影看不清。"],
           ["diary-note", "页脚铅笔字　③ **lacol**。每组倒过来读，照着 **_____-_______._____** 拼起来。拼完在 Edge 地址栏里打开。"],
+          ["diary-note", "我把副本封皮那行也抄下来了：用户名用他在集团旧通讯录里的归档短号。密码先写如初教育那份周末伴学签收联的档案号，把里面的短横线都去掉，再加一个短横线，接林海休养公告的月日四位。"],
+          ["link", "查集团旧通讯录", "company/team"],
+          ["link", "看如初教育周末伴学签收联", "feng/project-attachment"],
+          ["link", "核对林海的休养公告", "company/health"],
           ["link", "回看日记第一页", "diary/waiting"],
           ["link", "在企查查核对企业", "registry"],
         ],
@@ -68,7 +72,7 @@ const WebEvidenceSites = {
     domain: "qcc.local",
     title: "企查查 · 企业公示信息",
     description: "通过企业全称查询负责人、历史任职和公开项目。",
-    keywords: ["企查查", "企业", "京海如初文化传播有限公司", "林氏集团", "院外康复转运"],
+    keywords: ["企查查", "企业", "京海如初文化传播有限公司", "林氏集团", "院外康复转运", "恒远健康管理"],
     pages: {
       "": {
         title: "企查查 · 企业公示信息",
@@ -76,6 +80,7 @@ const WebEvidenceSites = {
           ["p", "京海企业档案。可查询企业登记、曾任负责人和公开合作项目。"],
           ["link", "京海如初文化传播有限公司", "registry/ruchu"],
           ["link", "林氏集团股份有限公司", "registry/lin"],
+          ["link", "恒远健康管理", "registry/hengyuan"],
         ],
       },
       ruchu: {
@@ -121,10 +126,11 @@ const WebEvidenceSites = {
     keywords: [],
     searchable: false,
     pages: {
+      login: { title: "个人档案登录" },
       "": {
         title: "林博览个人档案",
         blocks: [
-          ["scene", "altar", "黑底照片上，林海的相片立在花圈和白蜡烛之间，后方写着一个「祭」字。"],
+          ["scene", "altar", "灵堂照片"],
           ["p", "源文件信息：创建于 **2026 年 5 月 8 日**。"],
           ["link", "查看集团官网休养公告", "company/health"],
           ["link", "录音 · 冯如", "archive/control"],
@@ -132,6 +138,7 @@ const WebEvidenceSites = {
           ["link", "录音 · 家里那批补品", "archive/medicine"],
           ["link", "录音 · 五月转送与六月接机", "archive/transfer"],
           ["link", "文件 · 写给冯萍的信", "archive/letter"],
+          ["link", "2024 年内部审计计划", "archive/audit-2024"],
           ["link", "打开调查资料目录", "evidence"],
         ],
       },
@@ -204,6 +211,8 @@ const WebEvidenceSites = {
           ["link", "五月住院名册", "evidence/admissions"],
           ["link", "当夜转送单与原始交班页", "evidence/handover"],
           ["link", "冯如的接送确认", "evidence/escort"],
+          ["link", "陈念的证言", "evidence/nurse-statement"],
+          ["link", "303 观察室监控回放", "evidence/ward-camera"],
           ["h", "补品与手术"],
           ["link", "补品发放与签收", "evidence/dispatch"],
           ["link", "检验回执", "evidence/lab"],
@@ -212,6 +221,7 @@ const WebEvidenceSites = {
           ["link", "董事会纪要", "evidence/board"],
           ["link", "历年项目付款单", "evidence/payment"],
           ["link", "前往警方调查入口", "contacts/report"],
+          ["link", "京海案件特别报道", "press/case-report"],
         ],
       },
       pickup: {
@@ -243,6 +253,7 @@ const WebEvidenceSites = {
           ["p", "6 月 20 日值班记录。院区代号在发送副本时盖去。林晨在 **301**，林海在 **303**，林心雨转入 **303 内侧监护间**。林画的晚间交接在 303 观察室。"],
           ["p", "原交班页：收到林博览要求，来电者若问病房号，一律转他处理。原页同时记录林海四月前已出现异常，林晨、林心雨稍后有类似症状。三人均登记使用 **JH-2512**。林画当班未见同样异常。"],
           ["link", "核对四人的住院名册", "evidence/admissions"],
+          ["link", "303 观察室监控回放", "evidence/ward-camera"],
           ["link", "核对检验回执", "evidence/lab"],
         ],
       },

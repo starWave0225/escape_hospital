@@ -230,16 +230,73 @@
       .relationship-scroll { overflow: visible; break-inside: avoid; }
       .relationship-map { min-width: 0; print-color-adjust: exact; }
     }
+    .production-intro { color: var(--muted); }
+    .production-nav { margin-bottom: 1.35rem; color: var(--accent); font-size: .9rem; }
+    .production-text section + section { margin-top: 1.8rem; padding-top: .9rem; border-top: 1px solid var(--rule); }
+    .production-text section { scroll-margin-top: 1rem; }
+    .production-text h3 { margin: .2rem 0 .7rem; font: 700 1.3rem/1.4 var(--serif); }
+    .production-text h4 { margin: 0 0 .4rem; font-size: 1rem; }
+    .production-text a { color: var(--accent); text-underline-offset: .2em; }
+    .production-text .lead, .production-text .cut, .production-text .checks {
+      padding: .85rem 1rem; background: #f2ece0; border: 1px solid var(--rule);
+    }
+    .production-text .lead :last-child, .production-text .cut :last-child,
+    .production-text .checks :last-child { margin-bottom: 0; }
+    .production-text .branches, .production-text .chapters {
+      display: grid; gap: .75rem; margin: .85rem 0;
+    }
+    .production-text .branches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .production-text .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .production-text .branches article, .production-text .chapter {
+      padding: .8rem .9rem; border: 1px solid var(--rule); background: #fffdf8;
+    }
+    .production-text .branches p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .production-text .question { margin-bottom: .5rem; color: var(--accent); font-weight: 650; }
+    .production-text .chapter ol, .production-text .checks ul { padding-inline-start: 1.3rem; margin: .25rem 0 .65rem; }
+    .production-text li + li { margin-top: .35rem; }
+    .production-text .chapter footer { padding-top: .45rem; border-top: 1px solid var(--rule); }
+    .production-text .chapter footer, .production-text .small, .production-text .caption,
+    .production-text .base { color: var(--muted); font-size: .89rem; }
+    .production-text .base { margin-top: 1.25rem; border-top: 1px solid var(--rule); padding-top: .65rem; }
+    .production-text .table-wrap {
+      overflow-x: auto; margin: .75rem 0 1rem; border: 1px solid var(--rule);
+    }
+    .production-text table { width: 100%; min-width: 43rem; border-collapse: collapse; font-size: .85rem; line-height: 1.6; }
+    .production-text th, .production-text td {
+      text-align: start; vertical-align: top; border-bottom: 1px solid var(--rule); padding: .45rem .55rem;
+    }
+    .production-text th[scope="col"] { background: #f2ece0; }
+    .production-text th[scope="row"] { color: var(--accent); white-space: nowrap; }
+    .production-text tr:last-child > * { border-bottom: 0; }
+    .production-text tr:target { background: #faebd1; }
+    .production-text td:nth-child(2) { min-width: 5em; }
+    .production-text .refs { display: block; margin-top: .24rem; font-size: .78rem; color: var(--muted); }
+    .production-text summary { color: var(--accent); cursor: pointer; }
+    .preview-links { margin: 0 0 1rem; color: var(--accent); }
+    .playtest-list { margin: 0 0 1.25rem; padding-inline-start: 1.35rem; }
+    .playtest-list li + li { margin-top: .38rem; }
+    .preview-catalog { display: block; width: 100%; height: clamp(30rem, 75svh, 56rem); border: 1px solid var(--rule); }
+    @media (max-width: 42rem) {
+      .production-text .branches, .production-text .chapters { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .production-nav, .preview-catalog { display: none; }
+      .production-text .table-wrap { overflow: visible; }
+      .production-text table { min-width: 0; }
+      .production-text thead { display: table-header-group; }
+      .production-text tr, .production-text .chapter { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
   <header class="toolbar">
     <div class="toolbar-inner">
       <nav aria-label="文档目录">
-        <a href="#story">剧情</a>
         <a href="#manuscript">剧情母本</a>
         <a href="#flow">玩家流程</a>
         <a href="#notes">人物关系图</a>
+        <a href="#production-plan">制作清单</a>
+        <a href="#game-preview">试玩复查与素材预览</a>
       </nav>
       <span class="status" id="status" role="status">点击正文即可编辑。按 Ctrl+S 或点「下载 HTML」保存副本。</span>
       <button id="download" type="button" aria-keyshortcuts="Control+S Meta+S">下载 HTML</button>
@@ -248,31 +305,6 @@
 
   <main>
     <h1>地狱无门</h1>
-
-    <section id="story" class="sheet" aria-labelledby="story-heading">
-      <h2 id="story-heading">剧情</h2>
-      <article id="story-text" contenteditable="true" spellcheck="false" aria-label="剧情正文" tabindex="0">
-        <p class="intro">富家少爷、留学归来，本该风光无二的阔少回国后被关进一处神秘的精神病院，他不知道的是，正是一直照顾他的表叔和他的亲生母亲制造了这一切，而他，也是林家最后一个被关入精神病院的人。</p><p class="intro">对亲密者的嫉妒，是最深的恶意 —— 东野圭吾</p><p class="intro"><br></p>
-        <p>林一是京海市第一财团林氏集团的长子，2001 年 3 月出生。他的父亲林海，早年白手起家出海打拼，成立了林氏集团，留下原配妻子冯如和大儿子林一在国内。2005 年秋天，林一四岁那年，父母因聚少离多离了婚。</p>
-        <p>林海在事业成功后，将国内市场交给了他的表弟，医学系高材生林博览，也就是林一的表叔，两人差四岁，是光屁股一起长大的，有很深的情谊。受林海之托，林博览对自己的前嫂子颇有照顾，经常送钱并帮忙办事，在林一眼里这个表叔甚至比爸爸还要亲近。</p>
-        <p>冯如的感情生活并不顺利，在林海走后她也尝试过相亲去填补空缺，但因为带着孩子，她很难找到真心对待她的人，冯如索性投身教育事业，依托于林博览的支持，她从一个补习班做起，开设了自己的教育公司。</p><p>那个时候的林博览，很是嫉妒大哥的成功，虽然这个大哥帮自己很多，他非但不感激，反而更嫉妒。所以不论是大哥的事业还是大哥的前妻，他都有一种莫名的占有欲。</p><p>在林博览的诱导下，林博览和冯如在日常交往之外，发生了关系，并有了两人的孩子。冯如原本想打掉孩子，但林博览坚持要她留下，取名冯萍。</p><p>与此同时，林海在海外组建了新的家庭，有了三个孩子林晨、林心雨、林画，林一但只听说过他们，没见过面，冯如对这些孩子的存在很排斥，很讨厌林一问及林海的消息。对外，孩子都是林海的现任妻子王多丽（Rose）所生。但其实林画是海外高管Katty的女儿。</p><p>2007 年 5 月，冯萍出生，林一六岁。林一对这个妹妹爱护有加，两人就这样一起长大。</p><p>孩子出生后，博览也与当时还年幼的林一说明，妈妈遇到了坏人，找不到孩子的爸爸，他会照顾一大家子。</p><p>冯如是个温柔的母亲，她一面从事教育行业，一面悉心照顾、教育两个小孩。</p><p>但好景不长，在冯萍高中时，遭遇车祸不幸罹难。</p><p>失去女儿的痛苦，改变了冯如和林博览。冯如痛恨前夫的背叛与绝情，痛恨命运的不公，转而对林一也爱恨交加，在这种心理状态的撕扯下，她逐渐扭曲，人格产生了分裂，时常幻想自己是冯萍。一面是冯萍对哥哥单纯的爱，另一面是对林海切之入骨的恨，这种恨也在潜移默化中转移到林一的身上。</p><p>林博览发现了这一切，他决心要夺走哥哥的人生，哪怕是牺牲冯如和林一。之后的日子，他开始布局谋划如何夺权，并给林海及其在国外的家人安排寄去了一系列“补品”，林海只以为是弟弟的关心，和家人都享用着弟弟的礼物。</p>
-        <p>2024 年，林海身体状态渐渐不好，决定退居二线回国休养，回国召开了董事会会议，并把海外业务交给高管 Katty。与此同时，林晨、林心雨和林画随王多丽搬到了京海。</p><p>Katty是林海暗地里的情人、林画的实际生母。她在海外布局，计划让林画成为国内的接班人去培养。</p><p>林博览原以为林海此番回国，会有意让自己掌握大权，林海却决定把机会留给年轻人，劝林博览跟自己一起钓鱼喝茶，过安稳的退休日子。</p><p>重逢晚宴邀请了冯如，强忍恶心她参加了晚宴，林海也在重逢的晚会上说，要送已在国内读完本科的林一出国留学，等他回来，再让他进企业历练，逐步接手国内业务，也算当父亲的对儿子的补偿。林博览感受到了威胁，觉得是时候加速计划了。</p>
-        <p>林海对冯如说了很多掏心窝子话，知道没有自己的日子拉扯林一不易，于是送了一套房子给她，鼓励她追求自己的幸福。</p>
-        <p>林一留学生活很顺利，时不时和母亲通话，但母亲常常精神不好，化作冯萍去和林一沟通，林一知道这一切是心病，只得迎合着妈妈，一面在学业上继续努力。</p><p>冯如在博览的授意下常常去看望林海，带去各类补品或者料理给他们。</p><p>林海从 2025 年底起症状加剧，常忘事，有时说着话突然走神，走路也不稳当。家里已经请医生上门看过，但林家的管家、司机、医生都被林博览收买，让他们不说真话。在一次冯如和医生谈话时，被王多丽撞见，让她起了疑心。博览得知此事，决心先除掉王多丽。</p>
-        <p>2026 年 4 月，王多丽在一次小手术中身亡，是一场伪造成医疗事故的谋杀。</p><p>在悲伤下，林海症状越来越重，林晨和林心雨也陆续出现异常。到了五月，家里把林海和三个孩子都送去住院。外面有人说是家族遗传，也有人怀疑王多丽死得蹊跷，传说林家步入了灾厄的命运，只有林画利用海外亲生母亲Katty的关系，逃出医院奔赴海外疗养，也在专业医生的关照下查明了中毒的病因。</p>
-        <p>那阵子，林一快毕业了，妈妈、林海都突然联系不上，他只好打给林博览，博览说妈妈身体不好，住了几天院，有自己在不用太担心。又把王多丽的死讯告诉林一，叮嘱他在外面多当心。如果觉得疲惫或精神恍惚就及时休息，最好别回来了。</p>
-        <p>林一不免怀疑起来，因为长这么大他没有感觉精神有什么异常，他搜索新闻，发现媒体对这件事也大肆宣扬报道，称之为财富的诅咒，对于林海这种级别的富豪一家被精神类疾病困扰的新闻最适合当娱乐版面的头版头条了。</p>
-        <p>2026 年 6 月，林一办完毕业手续，立即回国探望妈妈和生父。他也想当面问清林家的事。毕竟明面上，他仍是林氏集团的长子。</p>
-        <p>但回国后，他并没有如愿见到自己的爸爸妈妈，在接他的车上他睡着了，醒来时他已经被束缚住了手脚，医生和护士站在他身边给他推入了药物，于是他又沉沉睡去...</p>
-        <p>不知道这样过了多久，他在一片黑暗中醒来，四肢冰冷且麻木，窗外的景色让他十分陌生，他不知道自己身上发生了什么事，但他发现自己的右手床垫下多了一把餐刀（是冯如分裂成冯萍的人格来偷偷探望，假扮成护士把餐刀放在床垫下）。他用这把餐刀磨断了绳子，脑袋还是昏沉。从坐上接机的车到被送到这里，中间的事只剩几个断断续续的画面。他现在只想离开这里。</p><p>几经辗转，他找到了一个夜班护士遗留在值班室的手机，但另一边，值班室外响起了脚步，他已经无处可躲，只得打开护士常用的一则论坛发帖求助，希望有人能看到消息前来解救自己。</p><p>巧合之下，正在看网站的你，发现了这个帖子...</p><p><br></p>
-        <p><b>坏结局一：遗传灾厄</b></p><p>你相信了林博览关于精神病院的说法，也坚定认为冯如患上了一样的病症，所以你将和冯如的聊天记录一一转发，也一并告知了医院。</p><p>你成为了林博览的刀子。</p>
-        <p>林心雨和林晨先后死在医院里。几周后，林一也死了。林海仍被关在院里，集团对外说他在静养。</p>
-        <p>媒体争相报道这出悲剧。在镜头前，冯如形容枯槁，泪如雨下，控诉命运不公，时而兴奋，时而又沮丧不已，林博览就站在一旁，静静看着她，无视她成为冯萍时投来的求助的眼神。</p><p>不久后，冯如也因器官衰竭死亡。直到死前，她都不愿相信害她的人，正是同谋林博览。</p><p><br></p>
-        <p><b>坏结局二：入虎穴，进肚子</b></p><p>你几经辗转，联系上了林一的母亲冯如，并把林一所在地一并告知。</p><p>冯如和林博览知道你说的是真的，事情已然败露。</p><p>今天后，他们联系你并盛情邀请你参加答谢宴会，在宴会上，你见到了目光呆滞已经死亡多时的林一，而病态的母亲会让你同林一作伴。</p><p><br></p><p><b>真结局：恶意</b></p>
-        <p>你查明了一切的真相，知道林博览的恶意，于是聪明的你联系了海外的Katty，因为你知道林画的遭遇，所以Katty相信了你，并按照你提供的地址救援出林海等人。</p>
-        <p>在逃出生天之后，主角把所有证据和原始材料交给了林一，回忆往日种种，心里都更多的是对他行为的不解。人总归是低估了贪婪的厉害。</p><p><br></p><p><b>隐藏结局：</b></p>
-      </article>
-    </section>
 
     <section id="manuscript" class="sheet" aria-labelledby="manuscript-heading">
       <h2 id="manuscript-heading">剧情母本</h2>
@@ -880,87 +912,49 @@
     <section id="flow" class="sheet" aria-labelledby="flow-heading">
       <h2 id="flow-heading">玩家流程</h2>
       <div id="flow-text" contenteditable="true" spellcheck="false" aria-label="玩家流程正文" tabindex="0">
-        <h3>主线｜网页调查</h3>
-        <p>玩家从 Windows 11 风格的电脑桌面进入 Edge，以一名论坛网友的身份调查。常驻网站为<strong>京海贴吧「京海街坊」、新闻网「京海晚报」、LinkedIn（领英）</strong>。院校官网、林氏集团官网、市立医院院区名录、企查查和警方求助页，由关键词或前一站的链接找到。Edge 搜索只显示各网站入口，帖子、个人档案和报道须进站后打开。每次找到能用的名字、地名、项目名称或日期，调查笔记会记下原出处，方便折返查证。</p>
+        <p>玩家打开游戏桌面上的 Edge，接手一条刚发出的求救帖。接下来用浏览器搜索、访问各站，自己记住人名、时间、页码和说法之间的矛盾。地址栏的星星只收藏当前网址，收藏夹里可以回到原网页。需要发消息或交材料时，由玩家自己填写。</p>
 
-        <h4>一、京海贴吧｜失联的求救帖</h4>
-        <p>在「京海街坊」都市传说板找到「夜班白茶」发的普通新帖：「我是京海的林一，我被困在一处医院，请联系我的家人，来救救我！」玩家选择「私信楼主」，发消息询问门牌或病区。同一刻，护士已取回手机，林一也再次被控制。私信显示已读后，玩家返回原帖，页面只剩「该帖已被发帖人删除」。这次删帖由发送私信触发。</p>
-        <p>玩家从自己发出的私信找回「林一」「京海」，再点发帖人的头像进入公开主页。账号的旧帖仍在。一帖提到「松桥路」「住院部夜班」，另一条六月动态提到当晚接收过一个刚读完海外硕士、回到京海的年轻人。<strong>姓名与学历指向领英，路名与住院部只确定护士值班的位置，留到转运解谜再核对林一的去向。</strong></p>
+        <h3>一、求救帖消失以后</h3>
+        <p>2026 年 6 月 21 日凌晨，京海街坊的「夜班白茶」账号发帖。自称林一的人说自己被困在医院，请网友联系表叔林博览。点「私信楼主」并发送消息后，帖子被删。收件箱里仍能展开「查看求助原文」，也能进入发帖账号的主页。主页上两个日后用得着的细节是松桥路住院部的夜班，以及一名六月回京海的海外硕士。</p>
+        <p>在地址栏搜「林一 京海」，进入林一的领英履历，再顺页面链接查看京海晚报的校友旧图集。用照片图注和履历认出林一是林海的长子。海岬大学官网的奖助合作可用来追查林氏集团，晚报旧访谈则能带到林一的母亲冯如和她参加的《育儿经》。</p>
 
-        <h4>二、领英 → 海外院校官网｜从留学项目找到林氏集团</h4>
-        <ol>
-          <li>在 Edge 搜「林一 京海」或「Lin Yi」，打开 LinkedIn 网站入口；在领英站内输入姓名，找到京海的 2026 届毕业生。对照护士的动态，核实他在 2024 年秋至 2026 年 6 月攻读海外硕士，毕业后计划返京海。</li>
-          <li>从教育经历抄下<strong>院校名、项目全名、2024 年入学</strong>。用院校名找到海外院校官网，再在官网的项目页按全名查对应届别。「合作伙伴与奖助」栏目列有林氏集团的赞助，集团全称或合作伙伴链接通往林氏集团官网。这一步先查到林一与集团的交集。</li>
-        </ol>
+        <h3>二、冯萍的照片和凌晨留言</h3>
+        <p>从《育儿经》进入冯萍的公开相册，也可以搜索「冯萍」或「Ping_0518」。五张生活照里混着一张「林叔叔又在加班」。打开放大后，公文包角落露出如初教育公章和项目编号 <code>RC-23-017</code>。可以拿编号去查如初教育旧项目和签收附件。</p>
+        <p>公开相册的「登录私密账号」和上锁的「还没有去过的海」通往同一登录页。用户名取自校园摄影展的投稿署名。博客《给哥哥的礼物》留下密码写法，把哥哥承诺的事用两个字的小写拼音写出来，再接七岁生日照背面的八位年月日。</p>
+        <p>登入后，在「还没有去过的海」看到 2026 年 6 月 21 日 03:16 的三句留言，也可以进入私密相册查看浅蓝外套自拍和旧生日照。对照校刊追思，玩家会发现这个账号在冯萍去世后仍有新消息。回论坛把留言发给林一，再请他授权查阅往来记录。</p>
 
-        <h4>三、林氏集团官网 → 新闻网与贴吧｜认出林一，追查家人的去向</h4>
-        <ol>
-          <li>集团官网「公司公告」一栏有两份文件。一份称创办人<strong>林海</strong>因健康原因暂停公开活动，另一份宣布法定代表人变更，由国内业务负责人<strong>林博览</strong>接管日常经营。记下两份公告的日期、署名和集团官网的公开联络入口。</li>
-          <li>在「京海晚报」站内搜「林海」，找到前妻<strong>冯如</strong>的旧报道、现任妻子<strong>王多丽</strong>四月手术身亡的消息，以及有姓名图注的旧家庭合影。用合影和领英资料把毕业生与图注里的林一对上，确认他是曾长期在国内生活、很少公开露面的长子。前妻报道给出冯如创办的<strong>公司全称</strong>，供下一步检索。</li>
-          <li>在贴吧搜「林家」或「家族诅咒」，看到有人把妻子身亡、子女陆续消失和林海休养串起来。回新闻网逐个搜索<strong>林晨、林心雨、林画</strong>，查公开简历、活动旧照、亲属报道及后续转院消息。新闻说他们分别被送往不同医院，唯独没有林一的去向。把报道里的医院和日期记下来，随后用转运回执核对。回执的第一列是纸面目的地，实际去向留给第七步查证。</li>
-          <li><strong>隐藏线｜林画的生母。</strong>公开合影的图注只写林画随王多丽出席。玩家从林画的公开活动履历找到早年的校友活动采访，站内打开完整旧稿，从林画本人谈及家庭的段落认出她的生母<strong>Katty</strong>。再用旧活动页留下的海外联络入口找 Katty 本人。这个联络点与集团官网反馈通道分开，旧稿在救援前始终可以回查。</li>
-        </ol>
+        <h3>三、日记、如初旧项目和转运回执</h3>
+        <p>从《育儿经》或公开相册找到冯萍的电话。接通后，玩家可以念出求救原话或提供原帖网址。她认出是哥哥，通话页随即出现冯如的育儿日记副本。翻日记时先看到林海离家后的记录，再经过折起的符纸、夹在书后的女孩照片，最后读到「博览」替她处理公司的记事。</p>
+        <p>用冯如的公司全称去企查查，打开如初文化的共同项目「院外康复转运」。照片里的项目编号也能经如初旧档附件查到同期协作关系。集团的项目附件公开了 01 至 04 号回执。把项目全名告诉冯萍，她会给出林一的 05 号回执和付款单，并提醒玩家留意日记上的三处手写标记。</p>
 
-        <h4>四、新闻网 →《育儿经》→ 冯萍的私信｜换到冯如的育儿日记</h4>
-        <ol>
-          <li>在「京海晚报」搜「冯如」和她的公司全称。企业专访带出演出的节目名，顺着报道链接进入《育儿经》节目页。主持人先问她怎样养育林一，后来提到「那您女儿小时候呢？」字幕打出<strong>冯萍</strong>的名字。节目里冯如对外分享的育儿方式，也给日记里的内容留一个对照。</li>
-          <li>从节目关联资料找到冯萍的个人账号，发私信时带上自己保存的求救原话。冯萍认出是哥哥。她愿意帮忙，但怕母亲和集团发现她参与。她提出交易，玩家答应替她隐去身份、帮忙把哥哥的下落传给院外的人，她才通过私信发来母亲的<strong>育儿日记副本</strong>。确认林一的实际院区后，可以请她核对后来求援所需的床位。</li>
-          <li><strong>日记情景一。</strong>翻到林海离家后的几页，先见「等他回家」，再见语气逐渐变成怨恨。翻开夹页时突然弹出一张饱和的<strong>黄底红字诅咒符</strong>，符纸与旁注都指向她想诅咒林海。下一页才回到她记录孩子起居的琐事。</li>
-          <li><strong>日记情景二。</strong>夹页里露出一个穿碎花娃娃裙、齐刘海、眼睛很大的小女孩。眼睛只有黑色眼珠，看不见眼白。照片背面写着「如果她活下来，应该也这么大了」，是冯如用一张孩子的照片寄托对曾经打掉的胎儿的想象。冯萍在节目和私信里都有独立身份，日记两处的称呼也要分得出来。</li>
-          <li>玩家继续翻到一笔平常的记事：「今天博览说，公司的事他来处理。」把<strong>「博览」</strong>与集团官网公告的全名对上，再带着节目里的公司名去企查查。日记交代冯如的情绪和可疑行动。她参与送院的证据要等到文件和录音出现后才核实。</li>
-        </ol>
+        <h3>四、把纸面目的地和实际住院地对上</h3>
+        <p>每张回执有一组六位邮编。游戏内地图查到的是回执公开列出的岬汀群岛医院。回到同批回执查询页，按 01 至 05 把五组邮编填成 30 位号码。校验成功后，05 的原始联络点显示林一实际送往京海市立医院东院区住院部，松桥路 18 号。</p>
+        <p>市立医院名录能分清松桥路上的社区门诊和东院区住院部。带着这个区别回看护士的旧帖。校验得到实际地址后，再打给冯萍并选择「告知林一的地址」，她会应答确认床位 201。</p>
 
-        <h4>五、企查查 → 付款文件 → 日记密文｜把两人连起来</h4>
-        <ol>
-          <li>在 Edge 搜到企查查，站内分别查冯如创办的公司和林氏集团。用企业名称、负责人、历史任职与两家公司公开列出的合作项目核对人员关系，再从反复出现的项目名找到往年合作文件。</li>
-          <li>将企查查里的项目名称和日期带回集团官网往年项目附件，并和冯萍留存的付款单据互相核对。单据显示两家公司多年间存在实际资金往来，其中几笔与王多丽手术改期、林家人送院或转送的日期相邻。转运项目附件带有四份对外回执，分别列着林海、林晨、林心雨、林画的海外目的地邮编，同一批的编号依次为 01 至 04。把项目名发给冯萍，她补发编号 <strong>05</strong> 的回执副本，上面写着林一的名字和纸面目的地邮编。</li>
-          <li>把项目名发回给冯萍，她提醒玩家看日记里她做过记号的三处页脚。按「等他回家」那页、女孩照片背面和「博览」记事的顺序，找到 <code>nalob</code>、<code>evihcra</code>、<code>lacol</code>。她在第三处留下转写提示「每组倒过来读，照着 <code>_____-_______._____</code> 拼起来」。合成 <code>bolan-archive.local</code> 后，输入 Edge <strong>地址栏</strong>，直接打开林博览个人档案的只读副本。页面入口由冯萍留在日记里。</li>
-        </ol>
+        <h3>五、打开林博览的个人档案</h3>
+        <p>这条线可以和定位并行。日记的「等他回家」、照片背面和最后一条抄录各留了一组字母。按标记顺序把三组分别倒过来，按纸上的格式拼成 <code>bolan-archive.local</code>，输入游戏里的 Edge 地址栏。</p>
+        <p>末页另有一段抄录说明登录凭据的来源。用户名用集团官网旧通讯录里林博览的归档短号。密码是如初教育周末伴学签收联的档案号去掉短横线，再接一条短横线和林海休养公告的月日四位。两组账号的入口、线索和答案可在<a href="地狱无门-玩家流程与制作清单.html#account-puzzles">制作清单的账号登录谜题</a>里核对。</p>
+        <p>在档案登录页填用户名和密码，勾选已阅读。首次进入首页会展开林海的灵堂并播放丧乐。继续查看档案后，可以读到灵堂文件日期、四段录音转写、写给冯萍的信和调查资料目录。另可从资料目录打开 303 观察室的黑白监控，按来访日期跳转，对照画面下的林博览对白。</p>
+        <p>还可以搜「曲医生」，对照公开执业登记里的麻醉科与林海照护资料里的职务。愿意追查院区管理的玩家可继续读青山康宁的公开资料、陈念的证言和探视记录。这几条线提供背景与旁证，救援所需的实际地点仍由回执校验和冯萍的回信给出。</p>
 
-        <h4>六、林博览个人档案｜核对指令，确定幕后主谋</h4>
-        <p><strong>档案情景三。</strong>打开页面先闪出黑底图片。中间是林海的遗照，外圈是花圈，上方一个大「祭」字，前面白蜡烛在画面中闪烁。玩家可查看原文件日期，回头对照集团官网的休养公告，发现林海仍在休养时，林博览已备好了灵堂。</p>
-        <p>冯萍给的是从林博览个人档案里留存的录音和文件副本。录音依次暴露他怎样控制冯如、安排王多丽的手术并授意把她的死按事故处理、买通佣人给林家人下药，以及怎样安排送院和隐去房号。每段录音各有一个可拿去复核的日期、人名或项目名，玩家据此在报告里并排放入相应的原始证据。</p>
+        <h3>六、随时拨打已取得的号码，告知地址决定分支</h3>
+        <p>看到联络方式后，Edge 的「电话」会显示号码。玩家可以在拨号盘输入号码，也可以打开联络页点「拨打」。集团电话在集团官网，冯如在《育儿经》或如初文化，冯萍在公开相册和节目资料。Katty 的电话由林画旧采访通往的活动页给出，警方求助电话可从公开入口找到。</p>
+        <p>不同的人可以按任意顺序拨打。接通后，用文字呈现双方说的话，挂断或换人都可以继续调查。回执核验出实际住院地后，通话中才会出现「告知林一的地址」。玩家选择把地址告诉谁，决定接下来发生什么。</p>
         <table class="flow-table">
-          <thead><tr><th scope="col">要核实的事</th><th scope="col">玩家怎样对证</th></tr></thead>
+          <thead><tr><th scope="col">结局</th><th scope="col">触发条件</th></tr></thead>
           <tbody>
-            <tr><td>谁安排送院和隐匿</td><td>可信渠道取得的原始名册有林博览签字，转送单和原始交班页记录谁要求隐去房号。林一的接机回执记下实际落地时间 18:40，首次入院登记却在同日 17:10 就填了「现场核验本人同意」。把这两张单和录音里的指令交叉核对。</td></tr>
-            <tr><td>所谓的家族遗传</td><td>把录音提到的同一批补品与签收单、检验回执和交班页对批次、收件人与症状先后。再用签署的发放记录核实指令由谁发出，从几人的共同经历追到林博览。</td></tr>
-            <tr><td>王多丽之死及冯如的参与</td><td>用王多丽的改期消息和付款单找出日期与经手人，再把录音里具体的安排与调查方拿到的原始手术记录或经核实的证词互相印证。冯如协助改期、同意把林一送院的签字单独归档。</td></tr>
-            <tr><td>为什么要这么做</td><td>对照集团接班纪要和档案里写给冯萍的私信。林海原本打算培养林一接手国内业务，林博览则想留住权力，扶自己的女儿冯萍接班。</td></tr>
-          </tbody>
-        </table>
-        <p>报告最终要回答「谁下了指令、谁参与执行、哪几份材料能互相印证」。时间线从集团接班安排、王多丽之死和五月送院，接到六月林一发帖。日记、灵堂照片和论坛传言可以引导玩家提问，指控落在已互证的录音与原始记录上。</p>
-
-        <h4>七、五张转运回执 → 30 位号码｜找到林一的藏匿地点</h4>
-        <ol>
-          <li>打开前一步找到的五份回执。五张都写着同一批次，且「目的地邮编」都是<strong>六位数字</strong>。打开游戏电脑桌面的「地图」，也可以从 Edge 进入地图站点。输入完整地址可查邮编，输入六位邮编可查地址，地图会标出该地点。逐个查询五组邮编，五份回执都能在游戏地图上查到岬汀群岛的公开地址，林一的 05 回执表面上和前四份一样。查完后回到回执，另行打开内部校验入口。</li>
-          <li>回执底部附有「转运回执校验」入口。说明写着「按单据序号录入本批所有目的地邮编，连续输入」。玩家按 <strong>01 → 05</strong> 排好，把五组六位邮编拼成 <code>962418965307968152961784969623</code>。按新闻发布时间排序或只填最后一组，校验结果会提示回看批次与编号。</li>
-          <li>30 位号码通过校验后，页面在 05 行显示一张「原始联络点」附页。末组六位 <strong><code>969623</code></strong> 也被林氏集团用作本批最后一个联络点的内部地址码。附页把它对应到<strong>京海市立医院东院区住院部 · 松桥路 18 号</strong>，并标注该记录对应林一。</li>
-          <li>最后把附页和护士主页、医院公开名录放在一起。名录在松桥路上同时列有社区门诊和东院区住院部；护士的旧帖提到的是住院部。三处信息吻合后，调查笔记才记录「林一的藏匿地点已核实」，玩家可以携带附页去求援。</li>
-        </ol>
-        <table class="flow-table">
-          <thead><tr><th scope="col">回执序号</th><th scope="col">姓名</th><th scope="col">纸面目的地邮编</th><th scope="col">岬汀群岛医院及地址</th></tr></thead>
-          <tbody>
-            <tr><td>01</td><td>林海</td><td><code>962418</code></td><td>渡安中心医院 · 岬汀群岛渡安港船坞路 21 号</td></tr>
-            <tr><td>02</td><td>林晨</td><td><code>965307</code></td><td>白沙湾康复医院 · 岬汀群岛白沙湾潮生路 8 号</td></tr>
-            <tr><td>03</td><td>林心雨</td><td><code>968152</code></td><td>河埠联合医院 · 岬汀群岛河埠区石桥街 36 号</td></tr>
-            <tr><td>04</td><td>林画</td><td><code>961784</code></td><td>北岬综合医院 · 岬汀群岛北岬区雾塔路 17 号</td></tr>
-            <tr><td>05</td><td>林一</td><td><code>969623</code></td><td>东汐临港医院 · 岬汀群岛东汐港灯塔大道 62 号</td></tr>
+            <tr><td>遗传灾厄</td><td>救援确认前，打给集团并选择「告知林一的地址」。集团答复「已转交家属」，201 随后腾空。</td></tr>
+            <tr><td>入虎穴，进肚子</td><td>救援确认前，把地址告诉接电话的冯如。她说已经在路上，林一此后失联。</td></tr>
+            <tr><td>林一获救</td><td>打给警方或 Katty，接通后告知地址。院外接应确认林一获救，玩家可以继续查档和补证。</td></tr>
+            <tr><td>恶意</td><td>救援已确认，且警方收到完整的调查报告。可以先补证再救人，也可以在获救后提交。</td></tr>
           </tbody>
         </table>
 
-        <h4>八、选择求助对象与触发结局</h4>
-        <p>求助材料包括发帖内容与时间、已核实的身份、30 位回执号码和 05 行的实际院区。可以补上冯萍或可信渠道提供的床位。初次问询后可以继续调查；两种坏结局都由玩家确认发出具体下落触发。玩家在获得可信渠道的救援确认后，继续使用档案追查完整真相。</p>
-        <table class="flow-table">
-          <thead><tr><th scope="col">网页主线结局</th><th scope="col">玩家怎样触发</th><th scope="col">结果</th></tr></thead>
-          <tbody>
-            <tr><td>坏结局｜遗传灾厄</td><td>救援确认前，使用<strong>林氏集团官网</strong>的反馈电话或邮箱，并确认将林一的具体院区或床位交给集团。</td><td>林博览控制的反馈渠道先收到消息。集团回复「已转交家属」，院内随即转移林一，玩家再次失去他的消息。媒体继续沿用家族遗传的说法。</td></tr>
-            <tr><td>坏结局｜入虎穴，进肚子</td><td>救援确认前，通过《育儿经》人物资料或她的公司页面<strong>直接联系冯如</strong>，告诉她林一的具体下落，并同意由她去接。</td><td>冯如来电说已经在路上。她接走林一，之后玩家等不到他发来的平安消息。</td></tr>
-            <tr><td>好结局｜林一获救</td><td>核对身份并通过 30 位号码查到林一的实际院区后，把求助材料通过<strong>Katty 的独立联络点</strong>发给她，或带上冯萍私下给出的在院信息，亲自提交到<strong>京海警方的游戏内求助入口</strong>。收到可信救援确认后，玩家可以先结束调查。</td><td>院外接应确认林一脱险。结尾交代已核实的家人去向，调查报告继续标出存疑的记录。玩家仍可回查证据。</td></tr>
-            <tr><td>完整好结局｜恶意</td><td>完成可信求援，并集齐林博览的录音、对应原始记录和接班动机；在警方调查入口逐项核对送院、补品和王多丽手术三组指令与执行证据，再确认提交报告。</td><td>林一获救，调查方可以重建林博览主导、冯如参与的过程。救援资料补出其他家人的最终去向；查到 Katty 的玩家还会看到她确认林画身份及协助接应的回收。</td></tr>
-          </tbody>
-        </table>
-
+        <h3>七、自己写补证报告</h3>
+        <p>从档案里的录音回查案件资料目录，按送院与交班、补品、王多丽手术与冯如签字、集团接班四条线整理出处。比如，接机记录显示林一 18:40 才落地，入院同意书却在 17:10 已填了本人同意。同一批补品的签收和检验能用 <code>JH-2512</code> 对上。术前复核和补款记录使用同一件号 <code>QD-0418</code>。董事会纪要与林博览写给冯萍的信交代了他想让谁接班。</p>
+        <p>在「京海警方 · 调查补证」写情况说明，把找到的原件标题或网页地址填进去。游戏核对四组共 15 份来源，只在提交后回信指出仍需补哪一组。填写中的草稿可在切页返回后继续写。通过补证后，进入《恶意》，查看晚报案件特别报道和尾声。林一去见冯如，收到未寄出的信，最后带着生日照片独自去看海。</p>
+      </div>
+      <div id="flow-dlc" hidden>
         <h3>DLC｜医院逃生</h3>
         <p>2026 年 6 月，林一回国当晚在 201 病房醒来。玩家先想办法离开医院，途中会发现父亲和三个同父异母的弟妹也在这里住过。只要还没上冯如的车、被抓回病房或从后门离院，就能在开放的楼层之间折返，改走另一条路。</p>
         <h3>一、201 病房醒来</h3>
@@ -1123,6 +1117,217 @@
         </article>
       </dialog>
     </section>
+
+    <section id="production-plan" class="sheet" aria-labelledby="production-plan-heading">
+      <h2 id="production-plan-heading">制作清单</h2>
+      <p class="production-intro">这里记录制作规划和后续校对项。可编辑后和母本一起保存。</p>
+      <nav class="production-nav" aria-label="制作清单目录">
+        <a href="#production-flow">主线与制作方向</a>
+        <a href="#production-keywords">关键词流转</a>
+        <a href="#production-proof">证据与结局</a>
+        <a href="#production-web">待做网页</a>
+        <a href="#production-text-list">待做文本</a>
+        <a href="#production-order">制作顺序</a>
+      </nav>
+      <div id="production-text" class="production-text" contenteditable="true" spellcheck="false" aria-label="制作清单正文" tabindex="0">
+        <section id="production-flow">
+        <h3>主线与制作方向</h3>
+        <div class="lead">
+        <p><strong>玩家从一条求救帖开始。每到一站读出一条新线索，再自己决定搜谁、搜什么、把消息发给谁。</strong></p>
+        <p>详细步骤以<a href="#flow">上面的现行玩家流程</a>为准。下方按章节记录制作方向。玩家在浏览器里自行对照来源，收藏夹用于回看网页。</p>
+        </div>
+        <div class="branches" aria-label="可并行的调查方向">
+        <article><h4>家族与医疗</h4><p>求救帖、晚报、曲医生、探视与交班。负责确认病情、手术和送院的公开说法是否一致。</p></article>
+        <article><h4>冯萍与冯如</h4><p>校刊、照片、博客、私信和日记。负责查是谁在用账号，以及她何时知道、何时帮助过林一。</p></article>
+        <article><h4>公司与转运</h4><p>旧项目、工商、付款、回执和个人档案。负责找实际地点、验证林博览的指令和接班动机。</p></article>
+        </div>
+        <div class="chapters"><article class="chapter" id="chapter-1"><h4>1　求救者</h4><p class="question">这条求救是谁发的？</p><ol><li>玩家在仿 Edge 里看到京海街坊的新帖。林一借「夜班白茶」的手机发帖，主动请人联系表叔林博览。发出站内私信后帖子被删，私信里的原文和账号主页仍可回查。</li><li>玩家提取「林一 京海」和「海外硕士」，查领英，再用海岬大学的项目名与入学届别查奖助。林氏集团官网与京海晚报的家庭合影把同一个毕业生和林家长子对上。北桥大学是本科旁证。</li><li>从帖子可以先搜「林博览」，读基金会采访或写信问他。初次问询可以继续调查。若玩家只转发聊天摘录，后续回信可以露出他已经掌握的措辞。交出经过核实的下落时才触发危险结局。</li></ol><footer>确认求救涉及谁。护士旧帖中的「松桥路／住院部」暂存，地址与房号留到后面验证。</footer></article>
+        <article class="chapter" id="chapter-2"><h4>2　财富的诅咒</h4><p class="question">为什么林家接连出事？</p><ol><li>由「林海」「王多丽」「林晨」「林心雨」「林画」回查新闻、公告和家庭图注。把四月手术、五月送院、六月林一回国排在一起，同时把媒体转述和原件事实分开。林博览接任的收益先记为动机疑点。</li><li>王多丽住院时顺口问出「曲医生」的真实科室。玩家对照公开执业资料、家属收到的林海照护介绍以及王多丽留下的一则问询或改期记录。文件中具体哪里冲突，补稿时要写成能被圈出的两行。</li><li>从新闻中找到冯如及其公司，顺着节目《育儿经》找到冯萍。也可以先从北桥旧相片上的“小萍”或公开校园摄影档案找到她。</li></ol><footer>能说出照护说法里的矛盾、谁掌握集团。关于王多丽的死仍只记录可查疑点。</footer></article>
+        <article class="chapter" id="chapter-3"><h4>3　已故的妹妹</h4><p class="question">这个账号为什么还在更新？</p><ol><li>搜索「冯萍」和「Ping_0518」，到校刊、公开相册和个人博客。先看学校的树、窗台上的猫、妈妈做饭、哥哥睡着等普通生活照。林博览那张就在同一组里，放大后才读得到如初教育公章和 RC-23-017。</li><li>在公开相册找到登录入口。用户名取摄影投稿署名，密码由《给哥哥的礼物》提示的拼音和七岁生日照背面的日期组成。登录后打开「还没有去过的海」。将死亡日期与 2026-06-21 03:16 的账号留言并排，再转回论坛问林一。第三章终点保留为“发信者是谁”。</li><li>「往生纪念馆」可从博客旧悼念留言和学校的家属分享卡交叉发现。公开入口能搜到。建议先把旧纪念页做成选读，用里面的早年留言暗示有人穿过浅蓝外套，完整身份留到下一段。</li></ol><footer>照片里的项目编号可以精确检索。生日照背面的看海约定只有家人理解。</footer></article>
+        <article class="chapter" id="chapter-4"><h4>4　错位</h4><p class="question">谁用冯萍的名字来帮林一？</p><ol><li>由《育儿经》或冯萍的公开相册找到号码。接通后告诉她求救原文，收到育儿日记副本。私密相册的浅蓝外套自拍与旧照、账号活动互看，三年通信在林一明确授权后开放。</li><li>日记中「博览」和公开的公司全称带去企查查。照片编号先去如初旧项目查同一项目的不同材料，再经付款附注或共同项目表查「院外康复转运」。集团附件有 01–04，把项目名发给冯萍拿 05 和日记页脚提示。</li><li>逐组反读日记的三个页脚，再用游戏地址栏打开 bolan-archive.local。按末页抄录，从集团旧通讯录、如初签收联和休养公告找齐登录凭据。登入后进入林海灵堂。源文件日期 5 月 8 日可回对集团休养公告，档案另有录音转写和原件索引。</li></ol><footer>冯如清楚林一回国有危险的时间，以及她后来尝试帮助的行为，都要有独立材料核对。此时回执定位和档案取证可以并行。</footer></article>
+        <article class="chapter" id="chapter-5"><h4>5　白衣之下</h4><p class="question">怎么确认林一实际在哪里？</p><ol><li>搜「院外康复转运」，从五张同批回执抄六位邮编。岬汀地图查到的都是纸面医院。按 01→05 拼成 30 位，校验返回 05 原始联络点，再与护士旧帖及市立医院名录核对东院区住院部，松桥路 18 号。</li><li>打给冯萍并告知核验出的地址，向她核实 201。青山康宁的公示、恒远的登记和交班记录用来查病区为何受外部控制。建议用一份合作与接转附页说明两个院名的关系，地图上始终只有一处可实际接应的地址。</li><li>陈念的证言、探视记录、纸条和留言可互证冯如曾探视、以妹妹口吻说话或给予帮助。与此同时，接送签字可验证她在送院中的参与。公开来院资料可以先查，私人探视表和监控待可信渠道释出。</li></ol><footer>开放求援选择。可以立刻救人，也可以继续查原件。窗外照片或青山 B 栋设施页至多用来排除地点。</footer></article>
+        <article class="chapter" id="chapter-6"><h4>6　地狱无门</h4><p class="question">把消息交给谁？怎样证实是他下的指令？</p><ol><li>从林画完整旧采访和活动联络页找到生母 Katty 的电话号码。打给她或京海警方，告知核验出的地址后启动救援。获救后仍可继续调查。</li><li>按送院与交班、补品、王多丽手术及冯如签字、集团接班四组核对录音和原件。医疗资质、付款、审计、陈念和独立医疗评估扩充证据链，林海给员工的信与 303 监控对白回收林博览对恩情的怨恨。</li><li>提交报告后回收林家成员去向与冯如的责任。完整结局从论坛调查者切到林一，走会见、未寄出的信、他带着旧照片独自看海三幕。</li></ol><footer>四种结局由玩家发出的消息与补证结果决定。</footer></article></div>
+        </section>
+        <section id="production-keywords">
+        <h3>关键词流转表</h3>
+        <p>外层搜索负责找站与公开内容，站内负责查同一机构的目录和档案。精确编号可以直达公开查询，私人信息的摘要保持可控。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="可搜或可输入">
+        <table>
+        <thead><tr><th scope="col">编号</th><th scope="col">可搜或可输入</th><th scope="col">词从哪里来</th><th scope="col">到哪里查</th><th scope="col">接入与访问要求</th></tr></thead>
+        <tbody>
+        <tr id="K01"><th scope="row">K01</th><td>林一 京海／Lin Yi</td><td>求救帖原文、夜班白茶旧动态</td><td>京海搜索 → 领英站内履历、晚报旧合影入口</td><td>已有站点命中。补全中英文别名，名字单独命中时保留正常重名噪音。</td></tr>
+        <tr id="K02"><th scope="row">K02</th><td>海岬大学／国际企业管理硕士</td><td>领英教育经历</td><td>海岬大学研究生院 → 2024 秋项目、奖助合作</td><td>已有页面。补项目精确命中和正常往届结果。</td></tr>
+        <tr id="K03"><th scope="row">K03</th><td>林氏集团／林博览</td><td>奖助合作、林一求救原文</td><td>集团官网、两个公开公告、博览公益基金会</td><td>已有站点命中。清楚区分集团反馈与对外人物采访。</td></tr>
+        <tr id="K04"><th scope="row">K04</th><td>林海／王多丽／林晨／林心雨／林画</td><td>企业公告、旧合影、论坛传言</td><td>晚报人物新闻，健康观察专题及跟进稿</td><td>补公开文章结果与出版日期，保护结局稿。</td></tr>
+        <tr id="K05"><th scope="row">K05</th><td>曲医生／曲医生 麻醉科</td><td>王多丽生前随口问询的来源</td><td>医疗公示网医师条目及机构公示</td><td>当前无结果。写明“机构介绍”和“登记执业科室”这两处。</td></tr>
+        <tr id="K06"><th scope="row">K06</th><td>冯如／京海如初文化传播有限公司／育儿经</td><td>前妻采访和人物图注</td><td>冯如专访、公司简介和节目字幕</td><td>复用现有页。节目写到冯萍时足以找到公开账号。</td></tr>
+        <tr id="K07"><th scope="row">K07</th><td>冯萍／Ping_0518</td><td>节目字幕、七岁旧照、校刊摄影署名</td><td>校刊追思、摄影展、公开相册和博客作者页</td><td>已有站点命中。精确用户名优先指向相册。</td></tr>
+        <tr id="K08"><th scope="row">K08</th><td>小萍的时光盒子／看海</td><td>公开相册简介与博客、旧照背面</td><td>从博客、摄影展和生日照推得账号密码，在公开相册的「登录私密账号」提交</td><td>看海的拼音是密码前半，日期写在生日照背面。2026 年留言在登录后查看。</td></tr>
+        <tr id="K09"><th scope="row">K09</th><td>RC-23-017／如初教育</td><td>放大林博览照片，读公章和原编号</td><td>如初旧项目查询 → 周末伴学计划</td><td>编号已有站点命中，旧项目表真实可查。补直达正确查询的摘要卡。格式接受全角和常见连字符。</td></tr>
+        <tr id="K10"><th scope="row">K10</th><td>往生纪念馆／WS-2310-0518</td><td>博客旧悼念评论、校刊家属分享卡</td><td>可公开搜到服务入口；在站内输入档案编号与分享凭据</td><td>新增备选支线。搜索摘要只展示服务，不泄漏私密文章或凭据。</td></tr>
+        <tr id="K11"><th scope="row">K11</th><td>青山康宁疗养中心／恒远健康管理</td><td>医疗机构登记、拟补的合作附件</td><td>运营记录、企业历史与服务关系</td><td>初期可搜索。公众页面提供关系疑点，201 走回执校验。</td></tr>
+        <tr id="K12"><th scope="row">K12</th><td>院外康复转运</td><td>企查查共同项目、工商或付款单附注</td><td>集团官网历史附件、01–04，发私信拿 05</td><td>已有链路。全局搜项目应命中附件目录，不摘录 05 内部资料。</td></tr>
+        <tr id="K13"><th scope="row">K13</th><td>nalob／evihcra／lacol</td><td>授权育儿日记三个页脚</td><td>反读后以 bolan-archive.local 打开只读档案</td><td>隐藏地址栏入口。普通搜索与「林博览」的结果都不暴露。</td></tr>
+        <tr id="K14"><th scope="row">K14</th><td>回执六位邮编／同批序号</td><td>01–05 五张回执</td><td>地图查纸面目的地。校验入口按顺序填 30 位</td><td>短邮编、错序和纸面医院不能返回实际去向。</td></tr>
+        <tr id="K15"><th scope="row">K15</th><td>松桥路／东院区住院部</td><td>护士旧帖、05 号原始联络点</td><td>市立医院公开名录；发私信核 201</td><td>地图、原始附页和名录三处对上。公开搜索「201」不能直接送出结论。</td></tr>
+        <tr id="K16"><th scope="row">K16</th><td>Katty／林画 海外校友活动</td><td>林画人物资料、完整旧采访</td><td>完整旧稿、活动联络页、海港财经索引</td><td>真实的独立联络点从活动页发现。申请评估资料在私信内。</td></tr>
+        <tr id="K17"><th scope="row">K17</th><td>JH-2512／QD-0418／E-0512／E-0620</td><td>个人档案录音的日期和件号</td><td>案件资料中对照检验、手术、送院和交接原件</td><td>仅授权已取得的副本可在案件资料库内按件号查。</td></tr>
+        <tr id="K18"><th scope="row">K18</th><td>2024 董事会／内部审计</td><td>集团公告、项目数次变更、档案信件</td><td>董事会纪要和审计附件</td><td>公开搜索可找到接班相关公开稿；真实会议纪要和审计底稿走档案访问。</td></tr>
+        </tbody>
+        </table></div>
+        <div class="checks">
+        <h4>搜索怎么验收</h4>
+        <ul>
+        <li>仅提供求救帖，玩家能用正文中的词依次查到至少一条有结果的身份链和一条非剧情表面可见的支线。</li>
+        <li>公开标题、别名与醒目正文用词可提前查到。中文词组支持紧缩和换序，英文姓名支持大小写和常见空格。项目号支持全角与常见连字符，数字错误时不误判。</li>
+        <li>零结果时给“换全名、编号或站内查找”之类的字面提示。普通结果要像站点本来就有的内容，靠匹配度排序。搜索摘要不显示正确口令。</li>
+        <li>日记、05、私密相册、监控及结局通报进度未满足时，直接输入地址也按相同权限检查。已删求救保留在有权限的私信原文中。</li>
+        </ul>
+        <p class="small">公开资料可以按人名、项目编号和站点名称检索。如初旧项目输入 RC-23-017 可查到「周末伴学计划 · 秋季试点」。05 号回执需要先由冯萍共享。</p>
+        </div>
+        </section>
+        <section id="production-proof">
+        <h3>证据组合与分支</h3>
+        <p>搜索负责找到资料。玩家真正要判断的是哪个栏位冲突、哪些文件谈的是同一次事件、什么可以证明一项指控。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="调查节点">
+        <table>
+        <thead><tr><th scope="col">编号</th><th scope="col">调查节点</th><th scope="col">输入证据</th><th scope="col">判定或产出</th></tr></thead>
+        <tbody>
+        <tr id="P1"><th scope="row">P1</th><td>身份与档案发现</td><td>从任何公开入口出发，把领英、院校和家庭图注对在同一人；照片精确编号与看海口令走各自验证。</td><td>下一站来自玩家找到的词。知道公开资料名的人可以提前查。</td></tr>
+        <tr id="P2"><th scope="row">P2</th><td>身份错位</td><td>对齐死亡日期、账号活动、授权聊天、自拍和陈念的探视证言。</td><td>得到可解释的行为与时间。聊天语气和衣服只有佐证价值。</td></tr>
+        <tr id="P3"><th scope="row">P3</th><td>定位与求助</td><td>05 的原始地点和公开名录对上，再向有权限的来源核实房号。</td><td>取得实际地址后，拨通 Katty 或京海警方，选择告知地址即可启动救援。也可致电冯萍核对 201。</td></tr>
+        <tr id="P4"><th scope="row">P4</th><td>送院与交班</td><td>档案指令、五月住院名册、当夜交班、接机回执、入院登记。</td><td>E-0512/E-0620，登记同意 17:10 早于 18:40 落地。</td></tr>
+        <tr id="P5"><th scope="row">P5</th><td>补品</td><td>同批指令、签收、检验及交班；用 JH-2512 和经手人互证。</td><td>指令与执行能对上，排除只凭家族关系得出的说法。</td></tr>
+        <tr id="P6"><th scope="row">P6</th><td>王多丽手术与冯如</td><td>手术和冯如录音、QD-0418、术前复核、付款、接送签字。</td><td>确认谁安排、谁协助、何时知情。医生登记支持追问，正式原件支持指控。</td></tr>
+        <tr id="P7"><th scope="row">P7</th><td>接班安排</td><td>董事会纪要与档案私信；监控和公开信回收动机。</td><td>把经营控制、认亲与对林海的怨恨放回同一个人。</td></tr>
+        </tbody>
+        </table></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="网页结局">
+        <table>
+        <thead><tr><th scope="col">编号</th><th scope="col">网页结局</th><th scope="col">触发</th><th scope="col">文本回收</th></tr></thead>
+        <tbody>
+        <tr id="E1"><th scope="row">E1</th><td>遗传灾厄</td><td>救援确认前，向集团明确发送已核实的下落。</td><td>集团回执、床位撤空、媒体沿用公开口径。</td></tr>
+        <tr id="E2"><th scope="row">E2</th><td>入虎穴，进肚子</td><td>救援确认前，把实际下落交给冯如并同意她接走。</td><td>接人已经发生，之后林一失联。暂沿用现玩法。</td></tr>
+        <tr id="E3"><th scope="row">E3</th><td>林一获救</td><td>走 Katty 的独立联络或警方求助，提交可信的定位材料。</td><td>先救人。报告继续开放，家人去向可按证据补证。</td></tr>
+        <tr id="E4"><th scope="row">E4</th><td>恶意</td><td>可信救援已确认，送院、补品、手术三组指令与执行材料，加上接班动机，经警方补证通过。</td><td>完整案件通报、母子会面、未寄信、独自去海边。</td></tr>
+        </tbody>
+        </table></div>
+        <p class="caption">完整结局的四组材料沿用现有报告结构。首次联系表叔、收到家属回信、阅读了多少页面都不立即判结局。早期主动转发过聊天，可以在后续通信中回收。代码现已验证部分文字与链接，新版要让受理页面显示实际校验的材料。</p>
+        <details><summary>回执校验的制作核对值</summary>
+        <p class="small">01 林海 <code>962418</code>、02 林晨 <code>965307</code>、03 林心雨 <code>968152</code>、04 林画 <code>961784</code>、05 林一 <code>969623</code>。整组为 <code>962418965307968152961784969623</code>。错误组保持可重试，成功组可留存附页与来源。</p>
+        </details>
+        </section>
+        <section id="production-web">
+        <h3>待做网页 · 18 项</h3>
+        <p>每项是可交给开发的工作包，包含新建、补接或扩写。现有入口可点击核对，部分内容页依赖游戏内进度。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="优先级">
+        <table>
+        <thead><tr><th scope="col">编号</th><th scope="col">优先级</th><th scope="col">状态</th><th scope="col">网页或系统</th><th scope="col">待办与验收</th><th scope="col">关联</th></tr></thead>
+        <tbody>
+        <tr id="W01"><th scope="row">W01</th><td>先做</td><td>改造</td><td>京海搜索、结果页与各站搜索接合</td><td>目前全局返站点，晚报和领英站内可查。补公开内容记录、关键词别名、编号和日期索引、结果去重、零结果提示及搜索历史。<span class="refs"><a href="dist/index.html#start" target="_blank" rel="noopener">现有搜索首页</a></span></td><td><a href="#K01">K01</a>–<a href="#K09">K09</a></td></tr>
+        <tr id="W02"><th scope="row">W02</th><td>先做</td><td>补接</td><td>京海街坊开场与私信</td><td>已有删帖和回传留言。让一张有来源的七岁旧照与两条护士动态可保存、可回查。现行「林一 京海」从发帖原文和账号都能拿到。<span class="refs"><a href="dist/index.html#thread/help" target="_blank" rel="noopener">求救帖</a> · <a href="dist/index.html#inbox" target="_blank" rel="noopener">站内私信</a></span></td><td><a href="#T01">T01</a>、<a href="#T02">T02</a></td></tr>
+        <tr id="W03"><th scope="row">W03</th><td>先做</td><td>补接</td><td>晚报、领英、海岬大学、林氏集团</td><td>站和文章已有。补候选履历与正常项目结果，接好项目赞助→集团→公开图注；修复报道索引、项目别名和图注检索。<span class="refs"><a href="dist/index.html#career" target="_blank" rel="noopener">领英</a> · <a href="dist/index.html#university/project" target="_blank" rel="noopener">海岬大学</a> · <a href="dist/index.html#press" target="_blank" rel="noopener">京海晚报</a> · <a href="dist/index.html#company" target="_blank" rel="noopener">林氏集团</a></span></td><td><a href="#T03">T03</a>、<a href="#T04">T04</a></td></tr>
+        <tr id="W04"><th scope="row">W04</th><td>先做</td><td>扩写</td><td>京海实验中学校刊、公开相册、博客、私密账号登录</td><td>主体、五张照片和留言已接。把生日正背面、摄影署名、博客日常及口令的两个自然出处接齐，统一两处博客的目录入口。<span class="refs"><a href="dist/index.html#school" target="_blank" rel="noopener">校刊</a> · <a href="dist/index.html#album" target="_blank" rel="noopener">相册</a> · <a href="dist/index.html#blog" target="_blank" rel="noopener">博客</a> · <a href="dist/index.html#album/login" target="_blank" rel="noopener">私密账号登录</a></span></td><td><a href="#T05">T05</a>–<a href="#T08">T08</a></td></tr>
+        <tr id="W05"><th scope="row">W05</th><td>主线</td><td>已接</td><td>地址栏收藏</td><td>星星收藏当前网址，收藏夹用于回到原网页。来源核对和取证由玩家自己完成。</td><td><a href="#K09">K09</a>、<a href="#K15">K15</a>、<a href="#K17">K17</a></td></tr>
+        <tr id="W06"><th scope="row">W06</th><td>首轮主线</td><td>新建</td><td>医师公开登记与林海照护团队旧介绍</td><td>新增曲医生登记、团队对外介绍，以及王多丽问询的出处。公开材料可先找到，具体诊疗与手术原件留在授权材料。<span class="refs"><a href="dist/index.html#health-register" target="_blank" rel="noopener">医疗公示</a></span></td><td><a href="#T09">T09</a>、<a href="#T10">T10</a></td></tr>
+        <tr id="W07"><th scope="row">W07</th><td>首轮主线</td><td>扩写</td><td>授权通信存档、冯萍私信、两处相册访问</td><td>三年会话页目前只有字段。补授权事件、白天和夜间消息，衔接已有私密自拍与 05 回执。日记、私信和 05 的访问规则要同时覆盖直接输入虚拟地址。<span class="refs"><a href="dist/index.html#correspondence" target="_blank" rel="noopener">通信目录</a> · <a href="dist/index.html#contacts/ping" target="_blank" rel="noopener">冯萍私信</a></span></td><td><a href="#T11">T11</a>–<a href="#T13">T13</a></td></tr>
+        <tr id="W08"><th scope="row">W08</th><td>首轮主线</td><td>扩写</td><td>如初旧项目、企查查、合作附件</td><td>主查询和转运项目已经有。给 RC-23-017 补正式摘要和独立归档材料两份；用经手人或附注引出转运项目。医疗投资关系须标清是股权、资金合作还是受托管理。<span class="refs"><a href="dist/index.html#feng/projects" target="_blank" rel="noopener">如初查询</a> · <a href="dist/index.html#registry/project" target="_blank" rel="noopener">院外康复转运</a></span></td><td><a href="#T14">T14</a>、<a href="#T15">T15</a></td></tr>
+        <tr id="W09"><th scope="row">W09</th><td>首轮主线</td><td>补接</td><td>个人档案、档案录音和原件索引</td><td>日记反读得到域名。档案用户名与密码从集团通讯录、如初旧签收联和林海休养公告推得。补原件索引权限、录音来源标识、编号检索及回到原案的入口。需要实际录音时再过配音制作。<span class="refs"><a href="dist/index.html#archive/login" target="_blank" rel="noopener">现有登录</a></span></td><td><a href="#T16">T16</a>、<a href="#T17">T17</a></td></tr>
+        <tr id="W10"><th scope="row">W10</th><td>首轮主线</td><td>补接</td><td>回执校验、游戏地图、医院名录</td><td>30 位校验会区分错序、缺联与单个邮编。医院名录区分社区门诊和东院区住院部。玩家自行在消息里写下核验号码和实际地点。<span class="refs"><a href="dist/index.html#transfer" target="_blank" rel="noopener">回执校验</a> · <a href="dist/index.html#map" target="_blank" rel="noopener">岬汀地图</a> · <a href="dist/index.html#directory" target="_blank" rel="noopener">医院名录</a></span></td><td><a href="#T18">T18</a></td></tr>
+        <tr id="W11"><th scope="row">W11</th><td>首轮主线</td><td>扩写</td><td>青山官网、医疗公示、陈念证言与探视原件</td><td>页面骨架和 303 黑白监控已有。补院名关系、楼栋附件、陈念全文、对应访客记录与交班页。科普旧版本可以后补。<span class="refs"><a href="dist/index.html#care-center" target="_blank" rel="noopener">青山官网</a> · <a href="dist/index.html#evidence/nurse-statement" target="_blank" rel="noopener">证言骨架</a> · <a href="dist/index.html#evidence/ward-camera" target="_blank" rel="noopener">303 监控</a></span></td><td><a href="#T19">T19</a>、<a href="#T20">T20</a></td></tr>
+        <tr id="W12"><th scope="row">W12</th><td>首轮主线</td><td>扩写</td><td>京海案件资料库和警方补证</td><td>资料库可按件号、批次、人物或日期查找。玩家在警方表单填写自己的说明及材料标题或网址。提交后回信指出尚缺哪一组。<span class="refs"><a href="dist/index.html#evidence" target="_blank" rel="noopener">原件索引</a> · <a href="dist/index.html#contacts/report" target="_blank" rel="noopener">警方补证</a></span></td><td><a href="#T17">T17</a>、<a href="#T21">T21</a>、<a href="#T22">T22</a></td></tr>
+        <tr id="W13"><th scope="row">W13</th><td>首轮主线</td><td>补接</td><td>电话拨号、救援与结局分支</td><td>取得号码就能拨打。回执核验后才出现告知地址的选项，接听人决定后续分支。<span class="refs"><a href="dist/index.html#contacts/katty" target="_blank" rel="noopener">Katty</a> · <a href="dist/index.html#contacts/police" target="_blank" rel="noopener">警方求助</a></span></td><td><a href="#T23">T23</a>、<a href="#T24">T24</a></td></tr>
+        <tr id="W14"><th scope="row">W14</th><td>首轮主线</td><td>扩写</td><td>四个结局页与京海晚报案件特别报道</td><td>四种结局有各自的回执与晚报报道。完整结局包括母子会见、未寄出的信与海边尾声。<span class="refs"><a href="dist/index.html#press/case-report" target="_blank" rel="noopener">案件特别报道</a></span></td><td><a href="#T25">T25</a>–<a href="#T28">T28</a></td></tr>
+        <tr id="W15"><th scope="row">W15</th><td>第二轮</td><td>新建</td><td>往生纪念馆公开入口、冯萍旧纪念页</td><td>博客悼念留言与学校分享卡提供入口。公开主页可索引，旧纪念空间凭编号和口令访问，可提前看，正文只铺身份伏笔。</td><td><a href="#T29">T29</a>、<a href="#T30">T30</a></td></tr>
+        <tr id="W16"><th scope="row">W16</th><td>第二轮</td><td>扩写</td><td>海港财经／林画授权评估与交接附件</td><td>已有新闻索引和完整旧采访。补 Katty 的信息核验来源、林画同意提供的评估摘要和知情时间。评估只给独立旁证。<span class="refs"><a href="dist/index.html#finance/katty-lin-hua" target="_blank" rel="noopener">财经索引</a> · <a href="dist/index.html#press/lin-hua-interview" target="_blank" rel="noopener">完整旧采访</a></span></td><td><a href="#T31">T31</a></td></tr>
+        <tr id="W17"><th scope="row">W17</th><td>第二轮</td><td>扩写</td><td>基金会旧采访、科普修订、医院与公司公开快照</td><td>基础页面已有。补可比较的早期与现行稿、保存日期、公开可信出处。可拓展复盘和人物塑造，首轮救援不依赖它们。<span class="refs"><a href="dist/index.html#foundation" target="_blank" rel="noopener">基金会</a> · <a href="dist/index.html#care-guide/family-symptoms" target="_blank" rel="noopener">健康科普</a></span></td><td><a href="#T32">T32</a></td></tr>
+        <tr id="W18"><th scope="row">W18</th><td>第二轮</td><td>待定后补</td><td>历史项目审计附件与完整股权穿透</td><td>目前审计索引和恒远登记有轮廓。确认投资层级与当年项目后补凭证、底稿、实体关系和签字。<span class="refs"><a href="dist/index.html#archive/audit-2024" target="_blank" rel="noopener">审计索引</a> · <a href="dist/index.html#registry/hengyuan" target="_blank" rel="noopener">恒远登记</a></span></td><td><a href="#T15">T15</a>、<a href="#T33">T33</a></td></tr>
+        </tbody>
+        </table></div>
+        </section>
+        <section id="production-text-list">
+        <h3>待做文本 · 33 项</h3>
+        <p>合同、截图、新闻、聊天和监控各自保留叙述者与资料形成时间。写作时每份材料只交代原作者能知道的部分。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="对应网页">
+        <table>
+        <thead><tr><th scope="col">编号</th><th scope="col">对应网页</th><th scope="col">状态</th><th scope="col">文本或附件</th><th scope="col">写作要点</th></tr></thead>
+        <tbody>
+        <tr id="T01"><th scope="row">T01</th><td><a href="#W02">W02</a></td><td>补写</td><td>论坛后续和林博览回信</td><td>补删帖后的可追溯时间、新留言转发的停顿、林博览礼貌问询与两种回信。保留「夜班白茶」、原帖 02:47 和匿名号 02:50。</td></tr>
+        <tr id="T02"><th scope="row">T02</th><td><a href="#W02">W02</a>、<a href="#W04">W04</a></td><td>补附件</td><td>七岁生日照片正反面</td><td>2014-05-18，照片背面的承诺与博客互证。现有私密相册生日页、校友字段与早期公开线索统一为同一物件或注明副本来历。</td></tr>
+        <tr id="T03"><th scope="row">T03</th><td><a href="#W03">W03</a></td><td>补短文</td><td>领英公开候选与院校同届记录</td><td>把北桥本科、海岬硕士、2024 秋入学和 2026 年 6 月毕业写成不同来源；另写少量正常搜索结果。</td></tr>
+        <tr id="T04"><th scope="row">T04</th><td><a href="#W03">W03</a></td><td>补校对</td><td>晚报家族近况和林画早年采访</td><td>核每篇新闻的记者、刊发时间、转述来源、各孩子的关系和纸面去向，明确王多丽照顾林画与 Katty 的生母身份。</td></tr>
+        <tr id="T05"><th scope="row">T05</th><td><a href="#W04">W04</a></td><td>补写</td><td>冯萍纯日常博客三篇</td><td>可用学校的树、窗台猫、在厨房拍妈妈三件小事。第一人称写同一个女孩的生活，让现有三篇带线索的短日志有生活背景。</td></tr>
+        <tr id="T06"><th scope="row">T06</th><td><a href="#W04">W04</a></td><td>补校对</td><td>摄影展署名、校刊追思、相册作者栏</td><td>统一 2023 年 9 月摄影展、2023 年 10 月去世和 Ping_0518。公章和编号留在照片右下。</td></tr>
+        <tr id="T07"><th scope="row">T07</th><td><a href="#W04">W04</a></td><td>补校对</td><td>林叔叔删照、给哥哥的礼物、看海提示</td><td>作者只觉得被叔叔莫名训斥。说明能在线查看的是后来留存的照片条目，或曾被隐藏又随备份恢复，解释博客与公开相册为何都能见到。</td></tr>
+        <tr id="T08"><th scope="row">T08</th><td><a href="#W02">W02</a>、<a href="#W04">W04</a></td><td>补校对</td><td>2026 新留言和林一回信</td><td>留 06-21 03:16 与三句现行留言。回复先问日期和账号，不直接判断谁在用。</td></tr>
+        <tr id="T09"><th scope="row">T09</th><td><a href="#W06">W06</a></td><td>新写</td><td>曲医生执业公示、林海居家照护介绍</td><td>登记写麻醉科。照护团队另处写其岗位、落款主体和日期，使两行能对照；给他参与照护本身留下合理空间。</td></tr>
+        <tr id="T10"><th scope="row">T10</th><td><a href="#W06">W06</a></td><td>新写</td><td>王多丽发现科室后的问询记录</td><td>从住院时随口问护士起，写她如何留痕及消息怎样传到林博览。与 4 月 17 日改期及 18 日手术消息连续，具体凭据给调查方核实。</td></tr>
+        <tr id="T11"><th scope="row">T11</th><td><a href="#W07">W07</a></td><td>待补全文</td><td>2024、2025、2026 年授权聊天三组</td><td>2024 年的称呼和次日忘记，2025 年对同一件事的知识差异，2026 年返国前的劝阻与警示。逐条有时刻和消息来源。</td></tr>
+        <tr id="T12"><th scope="row">T12</th><td><a href="#W07">W07</a></td><td>补写</td><td>私密相册的来源与两张照片短注</td><td>沿用浅蓝外套自拍和七岁照片。上传时点和账号主人可看，首页或搜索摘要不提示自拍是谁。</td></tr>
+        <tr id="T13"><th scope="row">T13</th><td><a href="#W07">W07</a></td><td>补校对</td><td>三次私信、育儿日记、页脚获取提示</td><td>原文换日记，项目名换 05，定位结果换房号。区分育儿日记里“如果她活下来”的照片和私密相册里穿女儿衣服的自拍。</td></tr>
+        <tr id="T14"><th scope="row">T14</th><td><a href="#W08">W08</a></td><td>补写</td><td>2023 如初公开项目摘要与备份原件</td><td>RC-23-017 对应「周末伴学计划 · 秋季试点」。公开摘要写周末阅读，原件写签收、承办关系和可以继续调查的差异。</td></tr>
+        <tr id="T15"><th scope="row">T15</th><td><a href="#W08">W08</a>、<a href="#W18">W18</a></td><td>补附件</td><td>合作目录、恒远投资记录、付款单索引</td><td>收费、项目和股权各有来源。再写进案情时对照款项、经手人、时间；将早年公益项目与 2026 转运表分清。</td></tr>
+        <tr id="T16"><th scope="row">T16</th><td><a href="#W09">W09</a></td><td>补校对</td><td>林海灵堂来源信息与目录短文</td><td>保留创作日 2026-05-08。只读提示不把镜头冲击变成剧情解释。与公司休养公告的时间互证。</td></tr>
+        <tr id="T17"><th scope="row">T17</th><td><a href="#W09">W09</a>、<a href="#W12">W12</a></td><td>补校对</td><td>四个录音页与对应原件索引</td><td>冯如、手术、补品、五月入院与六月接机。现有文字转写逐条核日期、批次、说话人和件号，给每条加稳定出处。</td></tr>
+        <tr id="T18"><th scope="row">T18</th><td><a href="#W10">W10</a></td><td>补短文</td><td>转运批次说明、地图结果、05 附页与校验失败反馈</td><td>统一 01–05、JH-0620、纸面目的地和内部码。分清“校验通过”“院区确认”“201 确认”的时间。</td></tr>
+        <tr id="T19"><th scope="row">T19</th><td><a href="#W11">W11</a></td><td>待补全文</td><td>青山康宁运营说明、病区服务附件、医院名录别称说明</td><td>用日期和签章解释管理方、照护项目和接转地点。必要时给窗外图和楼栋图一份可排除的依据。</td></tr>
+        <tr id="T20"><th scope="row">T20</th><td><a href="#W11">W11</a></td><td>待补全文</td><td>陈念证言、探视登记和林一纸条</td><td>写清陈念亲耳听到什么、看到什么、何时哪个岗位。探视时间须晚于林一入院，纸条、称呼和照片各有来处。</td></tr>
+        <tr id="T21"><th scope="row">T21</th><td><a href="#W12">W12</a></td><td>补校对</td><td>签字原件组</td><td>补齐或核对机场、入院同意、五月名册、交班、补品签收和检验，保留 17:10 早于当天 18:40 的矛盾。</td></tr>
+        <tr id="T22"><th scope="row">T22</th><td><a href="#W12">W12</a></td><td>补校对</td><td>董事会纪要、林博览来信、303 监控来源说明</td><td>让接班安排支撑行为动机。监控对白已接，添镜头出处与来访日期；供玩家回看创办人曾怎样肯定林博览。</td></tr>
+        <tr id="T23"><th scope="row">T23</th><td><a href="#W13">W13</a></td><td>补写</td><td>Katty 和警方的救援通话与回执</td><td>写明普通问话、得到地址后的接应确认，以及其他家人去向待核的回复。</td></tr>
+        <tr id="T24"><th scope="row">T24</th><td><a href="#W13">W13</a></td><td>补写</td><td>集团和冯如的电话分支</td><td>普通问话可以反复进行。接通后告知已核实的地址，电话答复和后续动作才回收失联。</td></tr>
+        <tr id="T25"><th scope="row">T25</th><td><a href="#W14">W14</a></td><td>补写</td><td>坏结局《遗传灾厄》</td><td>地点泄露、集团答复、201 床位空了；晚报暂用旧口径。暂把 2035 年人事稿当彩蛋占位。</td></tr>
+        <tr id="T26"><th scope="row">T26</th><td><a href="#W14">W14</a></td><td>补写</td><td>坏结局《入虎穴，进肚子》</td><td>冯如确认接走林一、主角失联和当天留下的回执。结局视角仍以玩家能看到的消息为主。</td></tr>
+        <tr id="T27"><th scope="row">T27</th><td><a href="#W14">W14</a></td><td>补写</td><td>普通结局《林一获救》</td><td>交代救援交接、已知去向和仍待核实的证物清单，留补交入口。</td></tr>
+        <tr id="T28"><th scope="row">T28</th><td><a href="#W14">W14</a></td><td>待补全文</td><td>《恶意》案件通报与《归途》尾声</td><td>查清三组指令与动机、明确冯如知情和参与。缩编母本会见与两种笔迹的未寄信，再带生日照独自去海边。</td></tr>
+        <tr id="T29"><th scope="row">T29</th><td><a href="#W15">W15</a></td><td>新写</td><td>博客旧悼念留言、校刊电子纪念卡与分享协议</td><td>提供“往生纪念馆”可搜索词和合法分享凭据。两处材料互相印证，正文日期须晚于 2023 年 10 月。</td></tr>
+        <tr id="T30"><th scope="row">T30</th><td><a href="#W15">W15</a></td><td>选做</td><td>冯萍旧纪念页的三则短记</td><td>保留哀悼、未能公开认亲的遗憾与浅蓝外套线索。亲生关系仍留档案原信和对应证据揭开。</td></tr>
+        <tr id="T31"><th scope="row">T31</th><td><a href="#W16">W16</a></td><td>选做</td><td>林画授权摘要及 Katty 的告知</td><td>只提供独立评估的范围、日期和知情来源，不在财经文章里先判定致病原因。</td></tr>
+        <tr id="T32"><th scope="row">T32</th><td><a href="#W17">W17</a></td><td>选做</td><td>林博览不同时期采访、健康科普历史修订、企业变动快照</td><td>人物早期真诚可相信，待与后期事实对照再起疑；修订注明发布时间和旧稿出处。</td></tr>
+        <tr id="T33"><th scope="row">T33</th><td><a href="#W18">W18</a></td><td>待补原件</td><td>2024 年审计计划的底稿和归档附件</td><td>不再只列范围。逐条对到早期项目、资金、负责岗位和后续 2026 历史档案。</td></tr>
+        </tbody>
+        </table></div>
+        </section>
+        <section id="production-order">
+        <h3>制作顺序与口径</h3>
+        <div class="cut">
+        <p><strong>首个可玩切片</strong>　先做 W01–W05。把「求救→搜人→认出兄妹→看海口令→死者账号留言→回私信」跑通。玩家搜词，能遇到普通结果，能从两个不同来源找出口令，遗漏某条公开线索也能回查。</p>
+        <p><strong>主线闭环</strong>　接 W06–W14。先把五张回执、救援和完整报告跑通，再补曲医生、陈念与《归途》的正文。W15–W18 扩展自由调查与复盘，纪念馆支线无需阻挡救援。</p>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="口径">
+        <table>
+        <thead><tr><th scope="col">项</th><th scope="col">口径</th><th scope="col">本设计采用的处理</th></tr></thead>
+        <tbody>
+        <tr id="A"><th scope="row">A</th><td>开场口径</td><td>正式用京海街坊、夜班白茶、2026-06-21 02:47；匿名号 02:50，妹妹账号 03:16。V4 里的 Lin_01 与 06-17、06-19 是当时的流程示例。</td></tr>
+        <tr id="B"><th scope="row">B</th><td>学校与人物</td><td>北桥本科、海岬硕士。王多丽曾照顾林画，Katty 是她的生母。保留林一称林博览为“表叔”。林博览是冯萍的生父，这条关系由后期档案揭晓。</td></tr>
+        <tr id="C"><th scope="row">C</th><td>项目编号</td><td>原照片和查询均为 RC-23-017，采用 2023 年档案。把 V4/V3 示例 RC-2022-017 统一替换。早年项目凭证和 JH-0620 转运回执各自有出处。</td></tr>
+        <tr id="D"><th scope="row">D</th><td>两个院名</td><td>青山康宁及恒远用于查运营链。现有校验和名录指向东院区住院部。建议用一份有日期的合作服务附件交代其业务关系；正式公司结构待定。</td></tr>
+        <tr id="E"><th scope="row">E</th><td>两处纪念空间</td><td>新增建议为 2023 冯萍旧纪念页。2026 林海灵堂属于已有隐藏档案。档案创建时间、人物和访问方式按两套材料写。</td></tr>
+        <tr id="F"><th scope="row">F</th><td>2035 年接班</td><td>现坏结局稿写“冯萍”接班，与少女在 2023 年去世存在口径歧义。先保留占位，待明确是特定身份、沿用名字或删去再扩写。</td></tr>
+        </tbody>
+        </table></div>
+        </section>
+        <footer class="base"><p>对照来源　<a href="https://chatgpt.com/share/6b0aec48-5a6c-83ec-bd3c-d920f404712a" target="_blank" rel="noopener">分享聊天后段</a> · <a href="#flow">现行玩家流程</a> · <a href="网页开发目录.html">已有网页开发目录</a></p></footer>
+      </div>
+    </section>
+    <section id="game-preview" class="sheet" aria-labelledby="game-preview-heading">
+      <h2 id="game-preview-heading">试玩复查与素材预览</h2>
+      <nav class="preview-links" aria-label="试玩与预览入口">
+        <a href="dist/index.html" target="_blank" rel="noopener">按正常流程试玩</a>
+        <a href="preview/index.html" target="_blank" rel="noopener">在新标签页打开预览目录</a>
+      </nav>
+      <h3 id="playtest-list-heading">全链路复查清单</h3>
+      <ol id="playtest-list" class="playtest-list" contenteditable="true" spellcheck="false" aria-labelledby="playtest-list-heading" tabindex="0">
+        <li><strong>开场与身份核实</strong>　从求救帖发私信，确认删帖后仍能在收件箱找到原文，再比对林一的领英履历和晚报家庭合影。</li>
+        <li><strong>冯萍的相册与共享日记</strong>　放大「林叔叔又在加班」，核对公章和项目编号。试一次错误的私密相册密码，再用线索解锁，检查日记里的三处手写提示。</li>
+        <li><strong>回执与床位</strong>　查齐 01–05 号回执，校验转运地址，再向冯萍确认 201。检查多轮私信，并手动填写求援信息。</li>
+        <li><strong>救援与分支</strong>　分别用警方和 Katty 的通道救援，检查把真实院区或床位发给集团、冯如时触发的两个结局。</li>
+        <li><strong>档案、灵堂与监控</strong>　从日记找到档案入口，检查灵堂全屏和丧乐。播放 303 观察室黑白监控，试按日期跳转，核对下方对白。</li>
+        <li><strong>警方补证与尾声</strong>　手动填写四组材料的标题或网址。检查切页后能继续写草稿，并确认提交缺项时才收到补充要求。进入《恶意》后，查看晚报后续报道与海边尾声。</li>
+        <li hidden><strong>医院逃生 DLC</strong>　从结局页进入，走通病房脱身、解锁护士手机、联络 Katty 和后勤门接应。已验证救援结局动画。</li>
+      </ol>
+      <iframe class="preview-catalog" src="preview/index.html" title="新版网页、图片、配乐与监控目录" loading="lazy"></iframe>
+    </section>
   </main>
 
   <script>
@@ -1247,17 +1452,17 @@
       manuscriptContents.hidden = !chapters.length;
     }
 
-    // Keep the new editor after the original fields in saved drafts.
+    // Append new editors after the existing fields so older drafts keep their slots.
     const editors = [
-      ...document.querySelectorAll('[contenteditable]:not(#manuscript-text)'),
+      ...document.querySelectorAll('[contenteditable]:not(#manuscript-text, #production-text, #playtest-list)'),
       manuscriptEditor,
+      document.querySelector('#production-text'),
+      document.querySelector('#playtest-list'),
     ];
     const status = document.querySelector('#status');
     const saveHint = status.textContent;
     const initialText = editors.map(editor => editor.innerHTML);
     const draftKey = 'escape-hospital-manuscript:' + location.pathname;
-    const hereditaryEnding = /<(?:p|div)\b[^>]*>\s*<(?:b|strong)>\s*(?:林一\s*)?坏结局一：遗传灾厄\s*<\/(?:b|strong)>\s*<\/(?:p|div)>[\s\S]*?(?=<(?:p|div)\b[^>]*>\s*<(?:b|strong)>\s*(?:林一\s*)?坏结局二：)/;
-
 
     function formatManuscript(html) {
       const chapterNumbers = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
@@ -1274,22 +1479,20 @@
     try {
       const draft = JSON.parse(localStorage.getItem(draftKey));
       if (Array.isArray(draft?.original) && Array.isArray(draft.edits)) {
+        // The first slot in saved drafts belonged to the removed story editor.
+        const [, ...originalFields] = draft.original;
+        const [, ...savedFields] = draft.edits;
         let restored = false;
         editors.forEach((editor, index) => {
-          const original = draft.original[index];
+          const original = originalFields[index];
           const current = initialText[index];
-          const saved = draft.edits[index];
+          const saved = savedFields[index];
           if (typeof saved !== 'string') return;
           if (original === current) {
             editor.innerHTML = editor.id === 'manuscript-text' ? formatManuscript(saved) : saved;
           } else if (editor.id === 'manuscript-text' && typeof original === 'string') {
             if (formatManuscript(original) !== current) return;
             editor.innerHTML = formatManuscript(saved);
-          } else if (editor.id === 'story-text' && typeof original === 'string' && saved !== original) {
-            const previousEnding = original.match(hereditaryEnding)?.[0];
-            const revisedEnding = current.match(hereditaryEnding)?.[0];
-            if (!previousEnding || !revisedEnding || previousEnding === revisedEnding) return;
-            editor.innerHTML = saved.replace(hereditaryEnding, () => revisedEnding);
           } else {
             return;
           }
@@ -1307,8 +1510,8 @@
     document.querySelector('main').addEventListener('input', () => {
       try {
         localStorage.setItem(draftKey, JSON.stringify({
-          original: initialText,
-          edits: editors.map(editor => editor.innerHTML),
+          original: [null, ...initialText],
+          edits: [null, ...editors.map(editor => editor.innerHTML)],
         }));
         status.textContent = '草稿已存于本浏览器。下载 HTML 可带走修改。';
       } catch {

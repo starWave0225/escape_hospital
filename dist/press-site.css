@@ -377,25 +377,6 @@
 .press-site .press-related li { padding-block: .75rem; border-bottom: 1px solid var(--press-line); }
 .press-site .press-related li a { font-size: .93rem; }
 
-.press-site .press-article-actions { margin-top: 1.8rem; padding-top: 1rem; border-top: 1px solid var(--press-line); }
-
-.investigation .press-site .press-article-actions .web-note-action {
-  width: fit-content;
-  margin: 0;
-  padding: .48rem .8rem;
-  border: 1px solid var(--press-line);
-  border-radius: 2px;
-  color: var(--press-red);
-  background: #fffefa;
-  font-size: .88rem;
-}
-
-.investigation .press-site .press-article-actions .web-note-action:hover:not(:disabled) {
-  border-color: var(--press-red);
-  color: #fff;
-  background: var(--press-red);
-}
-
 .press-site .press-footer { border-top: 1px solid var(--press-line); background: var(--press-tint); }
 .press-site .press-footer-row { padding-block: 1.15rem; color: var(--press-muted); font-size: .86rem; }
 

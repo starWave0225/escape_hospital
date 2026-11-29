@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>《地狱无门》新版网页预览</title>
+  <link rel="stylesheet" href="catalog.css">
+  <script src="../dist/forum-thread.js" defer></script>
+  <script src="../dist/forum-legends.js" defer></script>
+  <script src="../dist/map-lookup.js" defer></script>
+  <script src="../dist/web-public.js?v=9" defer></script>
+  <script src="../dist/web-evidence.js?v=9" defer></script>
+  <script src="../dist/web-v3-pages.js?v=3" defer></script>
+  <script src="../dist/case-publication.js" defer></script>
+  <script src="../dist/web-contacts.js" defer></script>
+  <script src="../dist/web-flow.js?v=19" defer></script>
+  <script src="../dist/press-site.js" defer></script>
+  <script src="catalog.js?v=3" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="project">地狱无门</p>
+      <h1>新版网页预览</h1>
+      <p class="intro">逐页看实际版式与文本，查看原图或试听页面配乐。私密档案和各个结局可直接打开预览。</p>
+      <nav aria-label="预览目录">
+        <a href="#pages">网页</a>
+        <a href="#images">图片</a>
+        <a href="#sound">配乐与监控</a>
+      </nav>
+      <a class="play-start" href="../dist/index.html#thread/help" target="_blank" rel="noopener">按正常流程试玩</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="pages" aria-labelledby="pages-title">
+      <h2 id="pages-title">网页</h2>
+      <p class="section-note">默认展示本轮新增、扩写及重新接入的页面。网页会在独立预览标签页打开。</p>
+      <div class="filters">
+        <label for="preview-filter">显示范围
+          <select id="preview-filter">
+            <option value="latest">本轮新版</option>
+            <option value="all">全部网页</option>
+          </select>
+        </label>
+        <label for="preview-group">所属站点
+          <select id="preview-group"><option value="">所有站点</option></select>
+        </label>
+        <label for="preview-search">查找网页
+          <input type="search" id="preview-search" placeholder="站点、页名、关键词或编号" autocomplete="off">
+        </label>
+      </div>
+      <p class="result" id="page-count" role="status"></p>
+      <div id="page-groups"></div>
+    </section>
+
+    <section id="images" aria-labelledby="images-title">
+      <h2 id="images-title">图片</h2>
+      <p class="section-note">点击缩略图看原图。图卡也可以跳回它所在的网页。</p>
+      <div class="image-grid" id="image-grid"></div>
+    </section>
+
+    <section id="sound" aria-labelledby="sound-title">
+      <h2 id="sound-title">配乐与监控</h2>
+      <p class="section-note">点播放键试听，切到另一段会暂停前一段。灵堂的全屏自动播放可从档案登录页验收。</p>
+      <div class="sound-grid" id="sound-grid"></div>
+    </section>
+  </main>
+
+  <dialog id="photo-viewer" aria-labelledby="photo-title">
+    <div class="viewer-toolbar">
+      <h2 id="photo-title"></h2>
+      <form method="dialog"><button>关闭</button></form>
+    </div>
+    <img alt="" id="photo-original">
+    <p><a id="photo-download" target="_blank" rel="noopener">打开原文件</a></p>
+  </dialog>
+  <noscript>开启 JavaScript 后可以按站点浏览预览。</noscript>
+</body>
+</html>

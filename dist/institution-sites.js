@@ -19,7 +19,7 @@ const institutionSites = {
   },
   feng: {
     brand: "如初文化", mark: "如", detail: "京海如初文化传播有限公司",
-    navigation: [["关于我们", "feng"], ["节目作品", "parenting"], ["创办人联系", "contacts/mother"]],
+    navigation: [["关于我们", "feng"], ["旧项目查询", "feng/projects"], ["节目作品", "parenting"], ["创办人联系", "contacts/mother"]],
   },
   parenting: {
     brand: "京海生活台", mark: "生", detail: "家庭与生活栏目",
@@ -79,7 +79,7 @@ function buildInstitutionHeading(section, id, title, query) {
   heading.tabIndex = -1;
   copy.append(heading);
   inner.append(copy);
-  if (section === "parenting" || section === "feng") inner.append(buildFounderPortrait(section));
+  if (section === "parenting" || (section === "feng" && !id)) inner.append(buildFounderPortrait(section));
   hero.append(inner);
   return { hero, heading, copy };
 }

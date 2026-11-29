@@ -1,0 +1,111 @@
+.investigation [data-section="album"] {
+  --paper: #f5f3ee;
+  --paper-line: #d4cec3;
+  --paper-accent: #4e6259;
+  border-top-color: #83998d;
+}
+
+.investigation .album-login-feedback { flex-basis: 100%; margin: 0; }
+.investigation .album-login-feedback:empty { display: none; }
+
+.photo-album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(.65rem, 2vw, 1.2rem);
+  padding: 0;
+  margin: 0 0 1.45rem;
+  list-style: none;
+}
+.photo-album-grid.photo-album-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 42rem;
+}
+.investigation .source-body .photo-album-tile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid var(--paper-line);
+  color: var(--paper-ink);
+  background: #fffdf9;
+  font-weight: 400;
+  text-align: start;
+}
+.investigation .source-body .photo-album-tile:hover:not(:disabled) {
+  border-color: var(--paper-accent);
+  background: #fffdf9;
+}
+.photo-album-tile img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.photo-album-tile span { padding: .5rem .7rem .6rem; font-size: .86rem; line-height: 1.45; }
+
+.album-viewer {
+  width: min(64rem, calc(100% - 1rem));
+  max-height: calc(100dvh - 1rem);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #555753;
+  color: #faf8f3;
+  background: #201f1d;
+}
+.album-viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.album-viewer::backdrop { background: #101211e0; }
+.album-viewer-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem .8rem;
+  padding: .55rem .75rem;
+  border-bottom: 1px solid #555753;
+}
+.album-viewer-caption { flex: 1 1 12rem; margin: 0; font-size: .86rem; }
+.investigation .album-viewer .album-viewer-hint {
+  margin: 0;
+  padding: .3rem .75rem;
+  color: #dfddd3;
+  font-size: .83rem;
+}
+.album-viewer-controls { display: flex; gap: .4rem; margin-inline-start: auto; }
+.investigation .source-body .album-viewer-controls button {
+  min-height: 2.3rem;
+  padding: .2rem .65rem;
+  border: 1px solid #777972;
+  border-radius: .2rem;
+  color: inherit;
+  background: #383933;
+}
+.investigation .source-body .album-viewer-controls button:hover:not(:disabled) { background: #4c4d46; }
+.investigation .case-page .album-viewer :focus-visible { outline-color: #f0c991; outline-offset: -3px; }
+.album-viewer-frame {
+  height: min(74dvh, 46rem);
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #141513;
+}
+.investigation .source-body .album-viewer-image,
+.investigation .source-body .album-viewer-image:hover:not(:disabled) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.album-viewer-image img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; }
+.investigation .album-viewer-image { cursor: zoom-in; }
+.investigation .source-body .album-viewer-frame[data-zoomed] .album-viewer-image {
+  width: max-content;
+  height: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  cursor: zoom-out;
+}
+.album-viewer-frame[data-zoomed] img { max-width: none; max-height: none; }
+
+@media (max-width: 42rem) {
+  .photo-album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
