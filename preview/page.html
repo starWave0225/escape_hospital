@@ -2,14 +2,14 @@
 <html lang="zh-CN">
 <head>
   <base href="../dist/">
-  <script src="../preview/state.js?v=4" defer></script>
+  <script src="../preview/state.js?v=6" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111722">
   <meta name="description" content="京海街坊的都市传说板，讨论京海本地怪谈、旧闻和亲身经历。">
   <title>都市传说板 · 京海街坊</title>
   <link rel="stylesheet" href="investigation.css?v=6">
-  <link rel="stylesheet" href="desktop.css?v=5">
+  <link rel="stylesheet" href="desktop.css?v=7">
   <link rel="stylesheet" href="forum.css?v=3">
   <link rel="stylesheet" href="profile.css?v=3">
   <link rel="stylesheet" href="map-lookup.css?v=2">
@@ -30,7 +30,7 @@
   <script src="web-v3-pages.js?v=3" defer></script>
   <script src="case-publication.js" defer></script>
   <script src="web-contacts.js?v=6" defer></script>
-  <script src="web-flow.js?v=19" defer></script>
+  <script src="web-flow.js?v=23" defer></script>
   <script src="case-tools.js?v=5" defer></script>
   <script src="records-site.js?v=4" defer></script>
   <script src="diary.js" defer></script>
@@ -40,7 +40,7 @@
   <script src="web-v3-sites.js?v=5" defer></script>
   <script src="ward-camera.js" defer></script>
   <script src="archive-login.js?v=5" defer></script>
-  <script src="investigation.js?v=22" defer></script>
+  <script src="investigation.js?v=26" defer></script>
 </head>
 <body class="investigation">
   <main class="desktop-view" id="desktop-view" aria-label="Windows 11 桌面">
@@ -48,6 +48,10 @@
       <button type="button" class="desktop-shortcut" data-open-browser>
         <span class="desktop-icon" aria-hidden="true"></span>
         <span>Microsoft Edge</span>
+      </button>
+      <button type="button" class="desktop-shortcut" id="desktop-phone" aria-controls="browser-contacts" aria-expanded="false">
+        <span class="phone-app-icon" aria-hidden="true">☎</span>
+        <span>手机</span>
       </button>
       <button type="button" class="desktop-shortcut" data-open-map>
         <span class="map-app-icon" aria-hidden="true"></span>
@@ -80,18 +84,6 @@
       <button type="button" class="browser-panel-toggle" id="browser-bookmarks-toggle" aria-controls="browser-bookmarks" aria-expanded="false">收藏夹</button>
     </div>
   </header>
-  <aside class="browser-panel" id="browser-contacts" aria-labelledby="browser-contacts-heading" hidden>
-    <h2 id="browser-contacts-heading">电话</h2>
-    <form class="browser-dialer" id="browser-dialer">
-      <label for="phone-number">电话号码</label>
-      <input id="phone-number" type="tel" inputmode="tel" autocomplete="off" maxlength="24">
-      <div class="browser-keypad" id="browser-keypad" aria-label="拨号盘"></div>
-      <button type="submit">拨打</button>
-      <p id="phone-feedback" role="status" hidden></p>
-    </form>
-    <h3 class="browser-contact-heading">已取得的号码和联络方式</h3>
-    <ul id="browser-contacts-list"></ul>
-  </aside>
   <aside class="browser-panel" id="browser-bookmarks" aria-labelledby="browser-bookmarks-heading" hidden>
     <h2 id="browser-bookmarks-heading">收藏夹</h2>
     <ul id="browser-bookmarks-list"></ul>
@@ -136,6 +128,22 @@
     </footer>
   </div>
   </div>
+  <aside class="browser-panel" id="browser-contacts" aria-labelledby="browser-contacts-heading" hidden>
+    <header class="phone-heading">
+      <h2 id="browser-contacts-heading">手机</h2>
+      <button type="button" id="phone-close" aria-label="关闭手机">×</button>
+    </header>
+    <h3 class="browser-contact-heading">通讯录</h3>
+    <ul id="browser-contacts-list"></ul>
+    <form class="browser-dialer" id="browser-dialer">
+      <label for="phone-number">电话号码</label>
+      <input id="phone-number" type="tel" inputmode="tel" autocomplete="off" maxlength="24">
+      <div class="browser-keypad" id="browser-keypad" aria-label="拨号盘"></div>
+      <button type="submit">拨打</button>
+      <p id="phone-feedback" role="status" hidden></p>
+    </form>
+  </aside>
+  <p class="phone-save-notice" id="phone-save-notice" role="status"></p>
   <section class="desktop-start" id="desktop-start" aria-label="开始菜单" hidden>
     <h2>已固定</h2>
     <button type="button" class="desktop-shortcut" data-open-browser>

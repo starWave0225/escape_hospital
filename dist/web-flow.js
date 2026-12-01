@@ -380,7 +380,7 @@ function renderContacts(body, id) {
 
   if (contact.phone) {
     const controls = node("div", "", "contact-call-controls");
-    const dial = button(call ? "挂断" : "拨打 " + contact.phone.slice(0, 4) + " " + contact.phone.slice(4));
+    const dial = button(call ? "挂断" : "拨打");
     dial.addEventListener("click", () => {
       if (call) {
         endContactCall();
@@ -389,7 +389,7 @@ function renderContacts(body, id) {
     });
     const status = node("span", call ? call.connected ? "通话中" : "拨号中…" : "未接通", "record-origin");
     status.setAttribute("role", "status");
-    controls.append(dial, status);
+    controls.append(contactNumberButton(id), dial, status);
     body.append(controls);
     if (!call?.connected) return;
     if (id !== "ping") {
@@ -508,6 +508,8 @@ function renderWebPage(body, section, id, params) {
         phoneNumber.value = "";
         phoneFeedback.hidden = true;
         knownContacts.clear();
+        savedPhoneContacts.clear();
+        phoneSaveNotice.textContent = "";
         renderContactDirectory();
         for (const id of contactIds) {
           delete contactMessages[id];

@@ -7,6 +7,8 @@ const bookmarksPanel = document.querySelector("#browser-bookmarks");
 const contactsList = document.querySelector("#browser-contacts-list");
 const contactsToggle = document.querySelector("#browser-contacts-toggle");
 const contactsPanel = document.querySelector("#browser-contacts");
+const desktopPhone = document.querySelector("#desktop-phone");
+const phoneSaveNotice = document.querySelector("#phone-save-notice");
 const dialer = document.querySelector("#browser-dialer");
 const phoneKeypad = document.querySelector("#browser-keypad");
 const phoneNumber = document.querySelector("#phone-number");
@@ -93,6 +95,7 @@ const nursePosts = [
 const forumPages = new Set(["forum", "thread", "profile", "inbox"]);
 const bookmarks = new Map();
 const knownContacts = new Set();
+const savedPhoneContacts = new Set();
 const contactDirectory = new Map([
   ["inbox", HospitalForum.author + " · 站内私信"],
   ...contactIds.map(id => ["contacts/" + id, WebContacts[id].title]),
@@ -114,6 +117,7 @@ let reportComplete = false;
 let archiveAccessed = archiveSessionOpen;
 let activeCall;
 let connectTimer;
+let phoneNoticeTimer;
 
 try {
   const storedBookmarks = localStorage.getItem(bookmarksKey);
@@ -149,6 +153,9 @@ try {
     for (const route of Array.isArray(saved.knownContacts) ? saved.knownContacts : []) {
       if (contactDirectory.has(route)) knownContacts.add(route);
     }
+    for (const id of saved.savedPhoneContacts ?? []) {
+      if (WebContacts[id]?.phone && knownContacts.has("contacts/" + id)) savedPhoneContacts.add(id);
+    }
     if (forumStep) knownContacts.add("inbox");
     if (pingClues.has("diary")) knownContacts.add("contacts/ping");
     for (const id of contactIds) {
@@ -176,6 +183,7 @@ function save() {
       forumStep, forumFollowed, pingClues: [...pingClues], archiveCredentialsVerified: archiveAccessed,
       albumAccountOpen, albumArchiveOpened, albumMessageForwarded, contactMessages, contactDrafts, ending, endingContact, reportComplete,
       correspondenceAuthorized, memorialOpened, recentSearches, knownContacts: [...knownContacts],
+      savedPhoneContacts: [...savedPhoneContacts],
     }));
   } catch {}
 }
@@ -365,21 +373,53 @@ function saveBookmarks() {
 }
 
 function renderContactDirectory() {
-  const links = [...knownContacts].map(route => {
+  const links = [];
+  for (const route of knownContacts) {
+    const id = route.split("/")[1];
+    const contact = WebContacts[id];
+    if (contact?.phone && !savedPhoneContacts.has(id)) continue;
     const item = node("li");
     const link = tabLink(contactDirectory.get(route), route, "browser-contact-link");
-    showContactNumber(link, route);
     item.append(link);
-    return item;
-  });
-  contactsList.replaceChildren(...(links.length ? links : [node("li", "这里会显示你在网页上找到的联络方式。")]));
+    if (contact?.phone) {
+      link.append(node("span", formatContactNumber(contact.phone), "browser-contact-number"));
+      const call = button("拨打");
+      call.className = "phone-call-button";
+      call.setAttribute("aria-label", "拨打" + contact.title);
+      call.addEventListener("click", () => placePhoneCall(id));
+      item.append(call);
+    }
+    links.push(item);
+  }
+  contactsList.replaceChildren(...(links.length ? links : [node("li", "双击调查网页上的电话号码，即可存入通讯录。")]));
 }
 
-function showContactNumber(anchor, route) {
-  const number = WebContacts[route.split("/")[1]]?.phone;
-  if (number && !anchor.querySelector(".browser-contact-number")) {
-    anchor.append(node("span", number.slice(0, 4) + " " + number.slice(4), "browser-contact-number"));
+function formatContactNumber(number) {
+  return number.slice(0, 4) + " " + number.slice(4);
+}
+
+function contactNumberButton(id) {
+  const contact = WebContacts[id];
+  const number = button(formatContactNumber(contact.phone));
+  number.className = "contact-save-number";
+  number.title = "双击存入手机通讯录";
+  number.setAttribute("aria-label", contact.title + "，" + number.textContent + "，双击存入手机通讯录");
+  function saveNumber() {
+    const saved = savedPhoneContacts.has(id);
+    if (!saved) {
+      savedPhoneContacts.add(id);
+      save();
+      renderContactDirectory();
+    }
+    phoneSaveNotice.textContent = contact.title + (saved ? " 已在通讯录中" : " 已存入手机通讯录");
+    clearTimeout(phoneNoticeTimer);
+    phoneNoticeTimer = setTimeout(() => { phoneSaveNotice.textContent = ""; }, 2400);
   }
+  number.addEventListener("dblclick", saveNumber);
+  number.addEventListener("click", event => {
+    if (event.detail === 0) saveNumber(); // Native keyboard or assistive activation.
+  });
+  return number;
 }
 
 function rememberVisibleContacts(section) {
@@ -390,7 +430,10 @@ function rememberVisibleContacts(section) {
       const route = anchor.hash.slice(1).split("?")[0];
       if (contactDirectory.has(route) && anchor.getClientRects().length) {
         knownContacts.add(route);
-        showContactNumber(anchor, route);
+        const id = route.split("/")[1];
+        if (WebContacts[id]?.phone && !anchor.nextElementSibling?.classList.contains("contact-save-number")) {
+          anchor.after(contactNumberButton(id));
+        }
       }
     }
   }
@@ -429,17 +472,20 @@ for (const digit of ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "退格"]
   phoneKeypad.append(key);
 }
 phoneNumber.addEventListener("input", () => { phoneFeedback.hidden = true; });
-dialer.addEventListener("submit", event => {
-  event.preventDefault();
-  const number = phoneNumber.value.normalize("NFKC").replace(/[\s()-]/gu, "");
-  const recipient = contactIds.find(id => WebContacts[id].phone === number);
-  if (recipient && dialContact(recipient)) {
+function placePhoneCall(id) {
+  if (dialContact(id)) {
     setBrowserPanel(contactsPanel, contactsToggle, false);
     phoneFeedback.hidden = true;
   } else {
     phoneFeedback.textContent = "无法接通。请核对已取得的号码。";
     phoneFeedback.hidden = false;
   }
+}
+dialer.addEventListener("submit", event => {
+  event.preventDefault();
+  const number = phoneNumber.value.normalize("NFKC").replace(/[\s()-]/gu, "");
+  const recipient = contactIds.find(id => WebContacts[id].phone === number);
+  placePhoneCall(recipient);
 });
 
 function renderBookmarks() {
@@ -1043,9 +1089,19 @@ function setStartMenu(open) {
 function setBrowserPanel(panel, toggle, open) {
   panel.hidden = !open;
   toggle.setAttribute("aria-expanded", String(open));
-  if (open && panel === contactsPanel) phoneNumber.focus();
+  if (panel === contactsPanel) {
+    desktopPhone.setAttribute("aria-expanded", String(open));
+    if (open) phoneNumber.focus({preventScroll: true});
+  }
 }
 
+function closePhone() {
+  setBrowserPanel(contactsPanel, contactsToggle, false);
+  (browser.hidden ? desktopPhone : contactsToggle).focus();
+}
+
+desktopPhone.addEventListener("click", () => setBrowserPanel(contactsPanel, contactsToggle, contactsPanel.hidden));
+document.querySelector("#phone-close").addEventListener("click", closePhone);
 startMenuButton.addEventListener("click", () => setStartMenu(startMenu.hidden));
 for (const [panel, toggle] of browserPanels) {
   toggle.addEventListener("click", () => setBrowserPanel(panel, toggle, panel.hidden));
@@ -1053,6 +1109,7 @@ for (const [panel, toggle] of browserPanels) {
 document.addEventListener("click", event => {
   if (!event.target.closest("#desktop-start, #start-menu-button")) setStartMenu(false);
   for (const [panel, toggle] of browserPanels) {
+    if (panel === contactsPanel && desktopPhone.contains(event.target)) continue;
     if (!toggle.contains(event.target) && (!panel.contains(event.target) || event.target.closest("a"))) {
       setBrowserPanel(panel, toggle, false);
     }
@@ -1066,8 +1123,11 @@ document.addEventListener("keydown", event => {
   if (event.key === "Escape") {
     for (const [panel, toggle] of browserPanels) {
       if (!panel.hidden) {
-        setBrowserPanel(panel, toggle, false);
-        toggle.focus();
+        if (panel === contactsPanel) closePhone();
+        else {
+          setBrowserPanel(panel, toggle, false);
+          toggle.focus();
+        }
       }
     }
   }
@@ -1101,7 +1161,7 @@ followButton.addEventListener("click", () => {
 document.querySelector("#browser-new-tab").addEventListener("click", () => openTab());
 backButton.addEventListener("click", () => changeBrowserHistory(-1));
 forwardButton.addEventListener("click", () => changeBrowserHistory(1));
-browser.addEventListener("click", event => {
+document.addEventListener("click", event => {
   const anchor = event.target.closest("a[data-new-tab]");
   if (!anchor || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   event.preventDefault();

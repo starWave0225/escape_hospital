@@ -4,6 +4,7 @@
   const stage = new URLSearchParams(location.search).get("stage");
   const ending = ["group", "mother", "rescued", "truth"].includes(stage) ? stage : undefined;
   const opened = stage !== "fresh" && stage !== "inbox";
+  const phoneContacts = opened ? ["group", "mother", "ping", "katty", "police"] : [];
   const state = {
     forumStep: stage === "fresh" ? 0 : 1,
     albumAccountOpen: opened,
@@ -12,7 +13,8 @@
     correspondenceAuthorized: opened,
     memorialOpened: opened,
     pingClues: opened ? ["diary", "receipt", "room", "transfer-verified"] : [],
-    knownContacts: opened ? ["inbox", "contacts/group", "contacts/mother", "contacts/ping", "contacts/katty", "contacts/police", "contacts/report"] : [],
+    knownContacts: opened ? ["inbox", ...phoneContacts.map(id => "contacts/" + id), "contacts/report"] : [],
+    savedPhoneContacts: phoneContacts,
     ending,
     endingContact: {group: "group", mother: "mother", rescued: "police", truth: "report"}[ending],
     reportComplete: ending === "truth",
