@@ -1,0 +1,25 @@
+dist/web-contacts.js
+  s_98aa5ba7265f49::t_174d045db1e6f9 35-36
+  s_98aa5ba7265f49::t_380b4812ffa710 37
+dist/investigation.js
+  s_98aa5ba7265f49::t_174d045db1e6f9 122-131
+  s_98aa5ba7265f49::t_c4e8e3f04f2d2e 132-134
+dist/web-flow.js
+  s_98aa5ba7265f49::t_c56d2a34b917b6 396-398,403,511
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7a4b8ac5f10ce72b7f752e2d38466fbb5d400bc9",
+  "prompts": {},
+  "sessions": {
+    "s_98aa5ba7265f49": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22a5c-3c85-77b1-8438-ed7866a72f9c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "starWave0225 <165939231+starWave0225@users.noreply.github.com>"
+    }
+  }
+}
