@@ -247,10 +247,11 @@ function getRoute() {
   const [path, query] = location.hash.slice(1).split("?");
   const [section, id] = (Object.hasOwn(legacyRoutes, path) ? legacyRoutes[path] : path).split("/");
   if (!section || section === "desktop") return { section: "desktop" };
+  const params = new URLSearchParams(query);
   return {
     section: Object.hasOwn(sections, section) ? section : "start",
-    id,
-    params: new URLSearchParams(query),
+    id: section === "blog" ? blogTabId(id, params) : id,
+    params,
   };
 }
 
@@ -261,6 +262,8 @@ function domainFor(section) {
 function addressFor(section, id, params) {
   const domain = domainFor(section);
   if (!domain) return "";
+  if (section === "blog" && (id === "fengping" || id?.startsWith("ping-"))) return domain + "/blog/fengping";
+  if (section === "blog" && id === "fengru") return domain + "/blog/fengru";
   const query = params.toString();
   return domain + "/" + section + (id ? "/" + id : "") + (query ? "?" + query : "");
 }
@@ -987,10 +990,14 @@ function changeBrowserHistory(direction) {
 }
 
 function render(focusHeading = false) {
+  const { section, id, params } = getRoute();
+  if (section === "blog" && (id?.startsWith("ping-") || id === "fengping" || id === "fengru")) {
+    const hash = "#" + blogRoute(id);
+    if (location.hash !== hash) history.replaceState(history.state, "", new URL(hash, location.href));
+  }
   const routeChanged = location.hash !== lastRenderedHash;
   if (routeChanged) stopCaseMusic();
   lastRenderedHash = location.hash;
-  const { section, id, params } = getRoute();
   const inArchiveHome = section === "archive" && !id;
   if (!inArchiveHome) closeArchiveAltar();
   desktop.hidden = section !== "desktop";
@@ -1044,7 +1051,9 @@ function render(focusHeading = false) {
     directory: "查找院区",
   }[section] ?? "页面未找到";
 
-  const tabTitle = section === "search" && query ? query + " · 搜索" : title;
+  const tabTitle = section === "company" && id === "workspace" && openingProgress.companySignedIn && params.has("doc")
+    ? bolanOfficeFile(params).title
+    : section === "search" && query ? query + " · 搜索" : title;
   syncTabs(location.hash, tabTitle);
   document.title = title + " · " + sections[section];
   const address = addressFor(section, id, params);
@@ -1099,7 +1108,7 @@ function render(focusHeading = false) {
     }
   }
   rememberVisibleContacts(section);
-  const bookmarkRoute = addressRoute(address);
+  const bookmarkRoute = section === "blog" && id?.startsWith("ping-") ? blogRoute(id) : addressRoute(address);
   activeBookmark = bookmarkRoute ? {route: bookmarkRoute, title: tabTitle} : undefined;
   updateBookmarkButton();
   for (const tab of document.querySelectorAll("[data-page]")) {

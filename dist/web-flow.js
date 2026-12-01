@@ -122,6 +122,13 @@ function renderWebBlocks(body, blocks, section) {
       photo.decoding = "async";
       figure.append(photo, node("figcaption", detail));
       body.append(figure);
+    } else if (type === "transfer-stub") {
+      const fold = node("details", "", "archive-transfer-stub");
+      const slip = node("div", "", "archive-transfer-paper");
+      slip.append(node("small", "转送底稿　JH-0620"), node("samp", transferCode));
+      fold.append(node("summary", text), slip, tabLink("打开地图", "map"),
+        tabLink("查找这批转运回执", "transfer"));
+      body.append(fold);
     } else if (type === "messages") renderCaseMessages(body, text);
     else if (type === "shore-photo") {
       const envelope = node("details", "", "source-note");
@@ -349,7 +356,8 @@ function renderTransfer(body, id, params) {
     body.append(feedback);
     return;
   }
-  if (!pingClues.has("receipt")) {
+  const hasArchiveCode = archiveAccessed && normalized === transferCode;
+  if (!pingClues.has("receipt") && !hasArchiveCode) {
     renderV3AccessNotice(body, "receipt");
     return;
   }
@@ -606,7 +614,8 @@ function renderWebPage(body, section, id, params) {
   const webPage = webSites[section].pages[id ?? ""];
   if (!canReadV3Page(webPage.access)) renderV3AccessNotice(body, webPage.access);
   else if (section === "blog" && renderOpeningBlog(body, id)) return;
-  else if (section === "company" && ["admin", "workspace"].includes(id)) renderCompanyAccount(body, id);
+  else if (section === "company" && ["admin", "workspace"].includes(id)) renderCompanyAccount(body);
+  else if (section === "clinical" && id === "inquiry") renderClinicalInquiry(body, params);
   else if (section === "clinical" && id === "login") renderClinicalLogin(body);
   else if (section === "memorial" && !id) renderMemorialSearch(body);
   else if (section === "evidence" && id === "ward-camera") {

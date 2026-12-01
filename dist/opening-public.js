@@ -91,13 +91,14 @@ function installOpeningPublic(sites) {
     domain: "jinghai-medical.local", title: "京海医疗系统", skin: "clinic",
     description: "成员医院、跨区精神卫生协作机构与医疗档案门户。",
     keywords: ["京海医疗系统", "京海医疗系统官网", "下属医院名录", "精神科 精神病院 精神卫生 医院 地址 邮编", "京海医疗门户"],
-    navigation: [["官网首页", "clinical"], ["医院名录", "clinical/directory"], ["医疗门户", "clinical/login"]],
+    navigation: [["官网首页", "clinical"], ["医院名录", "clinical/directory"], ["事故公示", "clinical/inquiry"], ["医疗门户", "clinical/login"]],
     pages: {
       ...sites.clinical?.pages,
       "": {title: "京海医疗系统 · 公共服务", blocks: [
         ["p", "住院转介及就诊资料由各院区分别管理。请按医院的登记全称查找地址。"],
         ["link", "查看下属医院及跨区协作机构名录", "clinical/directory"],
         ["link", "惠民医院 · 教学与公示", "huimin"],
+        ["link", "医疗事故处理公示 · 按编号查询", "clinical/inquiry"],
         ["link", "医疗门户 · 档案查阅", "clinical/login"],
       ]},
       directory: {
@@ -238,8 +239,8 @@ function installOpeningPublic(sites) {
   sites.press.pages["wang-duoli"].aliases = ["王多丽 医疗事故", "王多丽 手术 事故报道", "Rose 惠民医院"];
   sites.press.pages["wang-duoli"].blocks.push(
     ["h", "家属补交的住院资料"],
-    ["p", "4 月 22 日，家属同意刊载住院资料袋的题签。袋口已封，照片所能辨认的只有院名、姓名与病例索引。"],
-    ["fields", [["题签抄录", "京海惠民医院 · 王多丽"], ["病例索引", "HM-0418"]]],
+    ["p", "4 月 22 日，家属同意刊载资料袋的题签。袋口已封，题签上留有院名、姓名和事故调查编号。"],
+    ["fields", [["题签抄录", "京海惠民医院 · 王多丽"], ["事故调查编号", "HM-0418"]]],
     ["link", "惠民医院所属机构 · 京海医疗系统", "clinical"],
   );
   sites.press.pages["lin-hai"].blocks.push(["link", "旧访谈 · 林海、林博览同台", "company/brothers"]);

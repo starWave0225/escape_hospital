@@ -35,17 +35,15 @@ function renderV3AccessNotice(body, access) {
 }
 
 function renderV3Site(container, section, id, params, title) {
+  if (section === "blog") return renderBlogSpace(container, id, params, title);
   const site = webSites[section];
   const page = site.pages[id ?? ""];
   const active = section + (id ? "/" + id : "");
   const frame = node("div", "", "v3-site");
   frame.dataset.skin = site.skin;
-  if (section === "blog") frame.dataset.blogOwner = id === "fengru" ? "ru" : "ping";
   const masthead = node("header", "", "v3-masthead");
   const toolbar = node("div", "", "v3-wrap v3-toolbar");
-  const isNewBlog = section === "blog" && (id === "fengping" || id === "fengru" || id?.startsWith("ping-"));
-  const home = isNewBlog ? "blog/" + (id === "fengru" ? "fengru" : "fengping") : section;
-  const wordmark = link(site.title, home, "v3-wordmark");
+  const wordmark = link(site.title, section, "v3-wordmark");
   const nav = node("nav", "", "v3-navigation");
   nav.setAttribute("aria-label", "站内导航");
   for (const [label, route] of site.navigation) {
@@ -61,19 +59,14 @@ function renderV3Site(container, section, id, params, title) {
   const heading = node("h1", title);
   heading.tabIndex = -1;
   frame.append(masthead);
-  if (section === "blog" && (!id || id === "fengping" || id === "fengru")) {
-    article.append(buildPersonalBlogCover(frame.dataset.blogOwner, heading, page.byline));
-  } else {
-    if (!id && institutionHomePhotos[section]) frame.append(buildInstitutionBanner(section, heading));
-    else article.append(heading);
-    if (page.byline && canReadV3Page(page.access)) article.append(node("p", page.byline, "v3-byline"));
-  }
+  if (!id && institutionHomePhotos[section]) frame.append(buildInstitutionBanner(section, heading));
+  else article.append(heading);
+  if (page.byline && canReadV3Page(page.access)) article.append(node("p", page.byline, "v3-byline"));
   const body = node("div", "", "source-body v3-content");
   renderWebPage(body, section, id, params);
   article.append(body);
   layout.append(article);
   frame.append(layout);
-  if (section === "blog" && id === "fengru") frame.append(renderFengRuWindowsill(body));
   container.replaceChildren(frame);
   return heading;
 }

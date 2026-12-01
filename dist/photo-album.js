@@ -1,16 +1,16 @@
 "use strict";
 
 const albumPhotoDirectory = "assets/feng-ping-photos-v2/";
-const albumPhotos = [
+const publicAlbumPhotos = [
   { file: "school-tree", caption: "学校的树" },
   { file: "windowsill-cat", caption: "窗台上的猫" },
-  {
-    file: "lin-bolan-briefcase", thumbnail: "lin-bolan-briefcase-preview", size: [1448, 1086],
-    caption: "林叔叔又在加班，严肃得像我们教导主任哈哈哈。",
-  },
   { file: "feng-ru-cooking", caption: "妈妈在做饭" },
   { file: "lin-yi-on-sofa", caption: "哥哥又睡着了" },
 ];
+const overtimePhoto = {
+  file: "lin-bolan-briefcase", thumbnail: "lin-bolan-briefcase-preview", size: [1448, 1086],
+  caption: "林叔叔又在加班，严肃得像我们教导主任哈哈哈。",
+};
 const privateAlbumPhotos = [
   { file: "private/blue-jacket-selfie-v2", caption: "镜子前" },
   { file: "private/old-birthday-album", caption: "七岁那天" },
@@ -64,12 +64,30 @@ function renderSealedAlbum(body) {
 
 function renderPhotoAlbum(body, id) {
   const privateAlbum = id === "private";
-  const singleFile = { bear: "lin-yi-on-sofa", overtime: "lin-bolan-briefcase" }[id];
-  const photos = privateAlbum ? privateAlbumPhotos : albumPhotos.filter(photo => singleFile ? photo.file === singleFile : photo.file !== "lin-bolan-briefcase");
+  let photos = publicAlbumPhotos;
+  if (privateAlbum) photos = privateAlbumPhotos;
+  else if (id === "overtime") photos = [overtimePhoto];
+  else if (id === "bear") photos = publicAlbumPhotos.filter(photo => photo.file === "lin-yi-on-sofa");
   if (privateAlbum) body.append(node("p", "2024 年初上传", "record-origin"));
   else body.append(node("p", "光影社区 · Ping_0518", "record-origin"));
+  renderPhotoGallery(body, photos);
+  if (photos !== publicAlbumPhotos) body.append(link("返回公开相册", "album"));
+  if (privateAlbum) body.append(link("仅自己可见 · 林叔叔又在加班", "album/overtime"), tabLink("把这组照片附到给林一的私信", "inbox?attach=album/private"),
+    link("打开「还没有去过的海」", "album/sealed"));
+  if (photos === publicAlbumPhotos) {
+    body.append(link("小萍的时光盒子", "album/blog"),
+      tabLink("个人博客首页", "blog"),
+      link("还没有去过的海", "album/sealed"),
+      tabLink("联系相册主人", "contacts/ping"),
+      tabLink("校园摄影展存档", "school/exhibition"));
+    body.append(albumAccountOpen ? link("私密相册", "album/private") : link("登录私密账号", "album/login"));
+  }
+  body.append(tabLink("查看冯萍的联系电话", "contacts/ping"));
+}
+
+function renderPhotoGallery(body, photos) {
   const gallery = node("ul", "", "photo-album-grid");
-  if (singleFile) gallery.classList.add("photo-album-grid--single");
+  if (photos.length === 1) gallery.classList.add("photo-album-grid--single");
   const viewer = node("dialog", "", "album-viewer");
   const header = node("header", "", "album-viewer-header");
   const caption = node("p", "", "album-viewer-caption");
@@ -161,17 +179,5 @@ function renderPhotoAlbum(body, id) {
     gallery.append(item);
   }
 
-  body.append(gallery);
-  if (privateAlbum || singleFile) body.append(link("返回公开相册", "album"));
-  if (privateAlbum) body.append(link("仅自己可见 · 林叔叔又在加班", "album/overtime"), tabLink("把这组照片附到给林一的私信", "inbox?attach=album/private"),
-    link("打开「还没有去过的海」", "album/sealed"));
-  if (!privateAlbum && !singleFile) {
-    body.append(link("小萍的时光盒子", "album/blog"),
-      tabLink("个人博客首页", "blog"),
-      link("还没有去过的海", "album/sealed"),
-      tabLink("联系相册主人", "contacts/ping"),
-      tabLink("校园摄影展存档", "school/exhibition"));
-    body.append(albumAccountOpen ? link("私密相册", "album/private") : link("登录私密账号", "album/login"));
-  }
-  body.append(tabLink("查看冯萍的联系电话", "contacts/ping"), viewer);
+  body.append(gallery, viewer);
 }

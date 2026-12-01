@@ -20,7 +20,7 @@ const openingRoutes = new Set([
   "press/wang-duoli", "health-watch/night-transfer", "alumni/lin-yi", "alumni/overseas-update", "alumni/spring-volunteers",
   "feng", "feng/classroom", "feng/questions", "parenting", "school/fengping-profile", "school/transfer-thread",
   ...Object.keys(openingPhones).map(id => "contacts/" + id),
-  ...["fengping", "fengru", "ping-board", ...Object.keys(pingShelf)].map(id => "blog/" + id),
+  ...["fengping", "fengru", "ping-board", "ping-albums", "ping-public", "ping-music", ...Object.keys(pingPrivatePages)].map(blogRoute),
   ...["places", "huimin", "clinical", "people", "radio", "weekend"].flatMap(section =>
     Object.keys(webSites[section].pages).map(id => section + (id ? "/" + id : ""))),
 ]);
@@ -63,7 +63,7 @@ function openPage(label, route, stage = "", className = "") {
 }
 
 function previewPage(route, title, site, options = {}) {
-  const [base] = route.split("?");
+  const base = route.startsWith("blog/fengping?tab=") ? route : route.split("?")[0];
   return {
     route, base, title, site: site.title, domain: site.domain,
     latest: options.latest ?? (latestRoutes.has(base) ||
@@ -136,13 +136,15 @@ for (const [file, title, route] of [
   ["lin-yi-on-sofa", "哥哥又睡着了", "album/bear"],
   ["private/blue-jacket-selfie-v2", "私密自拍 · 浅蓝外套", "album/private"],
 ]) addImage("assets/feng-ping-photos-v2/" + file + ".jpg", title, route);
+addImage(familyTvPhoto, "小萍拍的妈妈和哥哥 · 看《潜伏》", "blog/fengping");
 addImage(caseImages.birthday, "七岁生日照 · 正面", "album/private");
 addImage("assets/evidence/lin-hai-funeral-hall-v2.webp", "林海灵堂 · 全屏图", "archive");
 addImage("assets/evidence/ward-303-visits-poster.jpg", "303 观察室监控 · 画面截帧", "evidence/ward-camera");
 
 for (const [section, site] of Object.entries(webSites)) {
   for (const [id, page] of Object.entries(site.pages)) {
-    const route = section + (id ? "/" + id : "");
+    if (section === "blog" && id === "ping-family") continue;
+    const route = section === "blog" ? blogRoute(id) : section + (id ? "/" + id : "");
     const entry = previewPage(route, page.title, site, {access: page.access, note: page.byline, terms: page.aliases ?? (!id ? site.keywords : [])});
     catalogue.push(entry);
     for (const [type, path, caption] of (page.blocks ?? [])) {

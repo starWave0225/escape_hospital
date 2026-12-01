@@ -162,6 +162,9 @@ function formatInstitutionDirectory(body) {
 }
 
 function renderInstitutionSite(container, section, id, params, renderContent) {
+  if (section === "company" && id === "workspace" && openingProgress.companySignedIn) {
+    return renderBolanOffice(container, params);
+  }
   const theme = institutionSites[section];
   const query = params.get("q")?.trim();
   const title = id ? webSites[section]?.pages[id]?.title : institutionHomeTitles[section];

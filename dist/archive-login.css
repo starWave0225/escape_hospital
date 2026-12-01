@@ -75,6 +75,27 @@
 .archive-login-symbols span:nth-child(n+171) { color: #d81717; }
 .archive-login-symbols span:nth-child(53n + 29) { color: #a71719; }
 
+.archive-transfer-stub { margin: 1rem 0; }
+.archive-transfer-stub summary { cursor: pointer; }
+.archive-transfer-paper {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: .75rem 0;
+  padding: .65rem 1rem;
+  border-inline-start: 3px solid #a08d70;
+  background: #e5decb;
+  color: #342d25;
+}
+.investigation .source-body .archive-transfer-paper small { color: #5d503f; }
+.archive-transfer-paper samp {
+  display: block;
+  margin-top: .3rem;
+  font-size: clamp(.85rem, 2.5vw, 1.1rem);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .archive-altar-dialog {
   position: fixed;
   inset: 0;

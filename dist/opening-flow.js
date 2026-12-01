@@ -18,14 +18,16 @@ const openingPhones = {
 
 function installOpeningEntrances(sites) {
   sites.company.pages.admin = {title: "管理员登录", indexed: false, blocks: []};
-  sites.company.pages.workspace = {title: "林博览的个人空间", indexed: false, blocks: []};
+  sites.company.pages.workspace = {title: "国内业务办公室 · 林博览", indexed: false, blocks: []};
+  sites.clinical.pages.inquiry = {title: "医疗事故处理公示", blocks: [], aliases: ["医疗事故 调查编号 事故公示"]};
   sites.clinical.pages.login = {title: "医疗门户 · 查阅入口", indexed: false, blocks: []};
   sites.clinical.pages.operation = {
-    title: "王多丽 · 四月手术登记", access: "clinical", indexed: false,
+    title: "王多丽 · 四月手术调查摘要", indexed: false,
     blocks: [
-      ["fields", [["患者", "王多丽"], ["登记单位", "惠民医院"], ["登记号", "HM-0418"], ["手术日期", "2026 年 4 月 18 日"], ["关联术前复核件", "QD-0418"]]],
-      ["p", "病区在手术前收到一次来电。值班护士把通话记在术前复核件内，纸质原件另行归档。"],
-      ["link", "返回门户查询", "clinical/login"],
+      ["fields", [["事故调查编号", "HM-0418"], ["登记单位", "京海惠民医院"], ["手术日期", "2026 年 4 月 18 日"], ["关联术前复核件", "QD-0418"]]],
+      ["p", "王多丽女士原定由李鹤铭医生主刀。术前变更单记载，应家属林海要求，改由曲医生主刀。"],
+      ["p", "王多丽女士在手术中死亡。曲医生因履职失当被停职。"],
+      ["link", "返回事故公示查询", "clinical/inquiry"],
     ],
   };
   sites.archive.pages["hospital-slip"] = {
@@ -49,9 +51,11 @@ function enterBolanAccount(username, password, destination = "archive") {
   if (username !== openingFacts.adminUser.toLowerCase()) return false;
   const regular = openingArchivePassword();
   if (password === regular) {
+    setArchiveSession(false);
     openingProgress.companySignedIn = true;
     save();
-    goBrowser("#company/workspace");
+    const route = getRoute();
+    goBrowser(route.section === "company" && route.id === "workspace" ? location.hash : "#company/workspace");
     return true;
   }
   if (password !== Array.from(regular).reverse().join("")) return false;
@@ -62,23 +66,13 @@ function enterBolanAccount(username, password, destination = "archive") {
   return true;
 }
 
-function renderCompanyAccount(body, id) {
-  if (id === "workspace" && openingProgress.companySignedIn) {
-    renderWebBlocks(body, [
-      ["h", "林博览 · 工作随笔"],
-      ["p", "第一次去如初看课，小教室还漏雨。孩子们挪了桌子，继续举手问问题。那天我跟冯老师说，这件事可以一直做下去。"],
-      ["p", "哥哥把国内业务交给我已经很多年。旧采访寄来一张照片，镜头前他还在说：家里最让我放心的是博览。"],
-      ["h", "置顶便签"], ["quote", "旧游戏，签名照旧。口令从末位往前读一次。"],
-      ["link", "回到登录页", "company/admin"],
-    ], "company");
-    return;
-  }
+function renderCompanyAccount(body) {
   const name = loginCredential("company-account", "账号");
   const password = loginCredential("company-password", "密码", "password");
   const form = node("form", "", "lookup-form");
   const reply = node("p", "", "web-reply");
   reply.setAttribute("role", "status");
-  form.append(name.field, password.field, button("进入个人空间", "submit"), reply);
+  form.append(name.field, password.field, button("进入办公室", "submit"), reply);
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (enterBolanAccount(credentialValue(name.input), credentialValue(password.input))) return;
@@ -87,7 +81,29 @@ function renderCompanyAccount(body, id) {
   body.append(form);
 }
 
+function renderClinicalInquiry(body, params) {
+  const form = node("form", "", "lookup-form");
+  const field = loginCredential("clinical-inquiry-number", "事故调查编号");
+  const code = params.get("code") || "";
+  field.input.value = code;
+  form.append(field.field, button("查询公示", "submit"));
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    goBrowser("#clinical/inquiry?" + new URLSearchParams({code: field.input.value.trim()}));
+  });
+  body.append(form);
+  if (!code) return;
+  if (/^HM[\s-]*0418$/iu.test(code.normalize("NFKC"))) {
+    body.append(link("HM-0418 · 王多丽手术调查摘要", "clinical/operation"));
+  } else {
+    const feedback = node("p", "未找到这份公示。请核对来函或报道配图上以 HM 开头的调查编号。", "web-reply");
+    feedback.setAttribute("role", "status");
+    body.append(feedback);
+  }
+}
+
 function renderClinicalLogin(body) {
+  body.append(link("医疗事故处理公示 · 按编号查询", "clinical/inquiry"));
   const form = node("form", "", "lookup-form");
   const feedback = node("p", "", "web-reply");
   feedback.setAttribute("role", "status");
@@ -98,7 +114,7 @@ function renderClinicalLogin(body) {
     event.preventDefault();
     if (authorized) {
       feedback.replaceChildren();
-      if (/王多丽|手术|(?:HM|QD)[-－]?0418/i.test(key.input.value)) feedback.append(link("王多丽 · 四月手术登记", "clinical/operation"));
+      if (/王多丽|手术|(?:HM|QD)[-－]?0418/i.test(key.input.value)) feedback.append(link("王多丽 · 四月手术调查摘要", "clinical/operation"));
       else feedback.textContent = "没有可查阅的登记。可按公开报道中的患者姓名查询。";
     } else if (credentialValue(key.input) === openingFacts.medicalPass.toLowerCase()) {
       openingProgress.clinicalOpen = true;
