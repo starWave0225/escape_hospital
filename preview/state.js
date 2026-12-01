@@ -4,15 +4,16 @@
   const stage = new URLSearchParams(location.search).get("stage");
   const ending = ["group", "mother", "rescued", "truth"].includes(stage) ? stage : undefined;
   const opened = stage !== "fresh" && stage !== "inbox";
-  const phoneContacts = opened ? ["group", "mother", "ping", "katty", "police"] : [];
+  const phoneContacts = opened ? ["group", "mother", "ping", "katty", "police", "nurse", "liyi", "linchen", "xinyu", "linhua"] : [];
   const state = {
+    openingProgress: opened ? {companySignedIn:true, clinicalOpen:true} : {},
     forumStep: stage === "fresh" ? 0 : 1,
     albumAccountOpen: opened,
     albumArchiveOpened: opened,
     albumMessageForwarded: opened,
     correspondenceAuthorized: opened,
     memorialOpened: opened,
-    pingClues: opened ? ["diary", "receipt", "room", "transfer-verified"] : [],
+    pingClues: stage === "receipt" ? ["diary", "receipt"] : opened ? ["diary", "receipt", "room", "transfer-verified"] : [],
     knownContacts: opened ? ["inbox", ...phoneContacts.map(id => "contacts/" + id), "contacts/report"] : [],
     savedPhoneContacts: phoneContacts,
     ending,

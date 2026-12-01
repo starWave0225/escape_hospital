@@ -1,0 +1,78 @@
+.blog-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: .8rem;
+  margin: 1.2rem 0;
+}
+.investigation .blog-shelf-item {
+  --cover: #e5eadc;
+  --spine: #71805a;
+  display: grid;
+  align-content: end;
+  gap: .45rem;
+  min-height: 6.3rem;
+  padding: 1.1rem 1.3rem;
+  color: #333933;
+  background: var(--cover);
+  border: 1px solid #51483233;
+  border-inline-start: .45rem double var(--spine);
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: inset 3px 0 0 #fffc, 0 2px 0 #dad6ca;
+  font: 650 1.25rem/1.4 var(--serif);
+  text-decoration: none;
+}
+.blog-shelf-item:nth-child(2) { --cover: #f2e5d6; --spine: #a57848; }
+.blog-shelf-item:nth-child(3) { --cover: #e4e9ed; --spine: #738493; }
+.blog-shelf-item:nth-child(4) { --cover: #e8e4e3; --spine: #807574; }
+.investigation .blog-shelf-item:is(:hover, :focus-visible) { outline: 2px solid var(--spine); outline-offset: 2px; }
+.blog-shelf-item small { color: #4e524b; font: 400 .76rem/1.5 var(--sans); }
+.blog-print, .blog-score {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: 1.35rem 0;
+  padding: .55rem;
+  border: 1px solid #d9d1c0;
+  box-shadow: 0 2px 4px #554d3815;
+  background: #fffef9;
+}
+.blog-print img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 28rem;
+  height: auto;
+}
+.blog-print figcaption, .blog-score figcaption {
+  max-width: 43em;
+  padding: .45rem .25rem .1rem;
+  font: 400 .83rem/1.7 var(--sans);
+  color: #56554e;
+}
+.blog-score {
+  width: min(100%, 26rem);
+  padding: .65rem 1rem;
+  background: repeating-linear-gradient(#fffff2 0 1.6rem, #dddcc8 1.6rem calc(1.6rem + 1px));
+}
+.blog-score .blog-music-notes { font: 600 1.45rem/1.6 ui-monospace, monospace; }
+.blog-score p:last-child { font: .87rem/1.85 var(--serif); }
+.blog-enlargement summary { width: fit-content; cursor: pointer; color: var(--v3-brand); }
+.blog-enlargement[open] .blog-print { width: min(100%, 36rem); margin-top: .5rem; }
+.blog-enlargement img {
+  width: 100%;
+  height: clamp(10rem, 33vw, 15rem);
+  object-fit: none;
+  object-position: 88% bottom;
+}
+.blog-choices { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: .9rem; }
+.blog-question .feedback { flex-basis: 100%; margin-block: .15rem 0; }
+.blog-question .feedback:empty { display: none; }
+.blog-sticker {
+  width: fit-content;
+  padding: .7rem 1.15rem;
+  border: 1px dashed #99895c;
+  border-radius: .25rem;
+  background: #fbf1c9;
+  color: #443c2a;
+  font-family: ui-monospace, monospace;
+}

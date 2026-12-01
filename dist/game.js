@@ -851,7 +851,7 @@ wardQteAction.addEventListener("click", () => {
   }
   wardIntro.close();
   if (HospitalStory.collectItem("knife")) {
-    get("story-notice").textContent = "束缚已磨开，餐刀已放入背包。";
+    get("story-notice").textContent = "林一收好床垫下的折纸。上面写着「笨笨熊，别睡了。」";
   }
 });
 
@@ -885,8 +885,6 @@ function buildInteractionCues() {
   }
   const doors = scene.doors.filter((portal) => !portal.hallucination || sanityStage === "visions");
   const storySpots = HospitalStory.hotspots(sceneId, scene.back + 30);
-  const linHua = LinHua.create(sceneId, scene, storySpots, HospitalStory.hasRecord("wristHua"), drawCharacter);
-  if (linHua) itemSprites.push(linHua);
   sceneInteractions = [...doors, ...items, ...storySpots];
   if (scene.hideout) {
     const { type, outline } = scene.hideout;

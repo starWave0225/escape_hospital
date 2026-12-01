@@ -256,6 +256,8 @@ function renderPressArticle(content, id, pages, category) {
     if (photos.length) body.append(pressPhoto(photos[0], photos[0][1]));
     renderWebBlocks(body, blocks, "press");
   }
+  if (id === "lin-family" && forumStep && !pingClues.has("identity")) body.append(tabLink("带着图集回到删帖备忘", "inbox"));
+  if (id === "duoli-inquiry") renderSourceNote(body, "press-reply");
   story.append(header, body);
   layout.append(story);
 

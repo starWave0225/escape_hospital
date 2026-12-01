@@ -1,6 +1,7 @@
 "use strict";
 
 function canReadV3Page(access) {
+  if (access === "clinical") return openingProgress.clinicalOpen === true;
   if (access === "forum") return forumStep > 0;
   if (access === "album") return albumAccountOpen && albumArchiveOpened;
   if (access === "shared") return correspondenceAuthorized;
@@ -17,6 +18,7 @@ function canReadV3Page(access) {
 
 function renderV3AccessNotice(body, access) {
   const [message, label, route] = {
+    clinical: ["此登记须通过医疗门户查阅。", "前往医疗门户", "clinical/login"],
     forum: ["暂无可查看的回信。", "查看论坛私信", "inbox"],
     album: ["这条留言来自私密账号。", "打开「还没有去过的海」", "album/sealed"],
     shared: ["当前访客尚未获得林一的通信授权。", "查看论坛私信", "inbox"],
@@ -40,7 +42,9 @@ function renderV3Site(container, section, id, params, title) {
   frame.dataset.skin = site.skin;
   const masthead = node("header", "", "v3-masthead");
   const toolbar = node("div", "", "v3-wrap v3-toolbar");
-  const wordmark = link(site.title, section, "v3-wordmark");
+  const isNewBlog = section === "blog" && (id === "fengping" || id === "fengru" || id?.startsWith("ping-"));
+  const home = isNewBlog ? "blog/" + (id === "fengru" ? "fengru" : "fengping") : section;
+  const wordmark = link(site.title, home, "v3-wordmark");
   const nav = node("nav", "", "v3-navigation");
   nav.setAttribute("aria-label", "站内导航");
   for (const [label, route] of site.navigation) {

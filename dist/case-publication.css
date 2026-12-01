@@ -1,3 +1,24 @@
+.source-note {
+  margin-block: 1.4rem;
+  padding: .9rem clamp(.8rem, 3vw, 1.5rem);
+  border: 1px solid #c4cbd2;
+  border-inline-start: 3px solid #718292;
+  border-radius: .25rem;
+  color: #202c39;
+  background: #f7f8f6;
+  line-height: 1.65;
+}
+.source-note h3 { margin: .15rem 0 .5rem; font-size: 1.05rem; }
+.source-note small { color: #4e6456; }
+.source-note-form fieldset { display: grid; gap: .35rem; margin: .5rem 0 .75rem; padding: 0; border: 0; }
+.source-note-form legend { margin-bottom: .3rem; font-weight: 650; }
+.source-note-form label { display: flex; align-items: baseline; gap: .5rem; cursor: pointer; }
+.source-note-form input { flex: none; }
+.source-note-form .feedback:empty, .source-note .feedback:empty { display: none; }
+.driver-trip { padding-block: .6rem; border-top: 1px dashed #b6b9bb; }
+.driver-trip summary, .diary-imprint summary, .source-note summary { cursor: pointer; }
+.diary-imprint { margin-block: 1rem; padding: .55rem; color: #594737; background: #e7dac364; }
+.case-message-form select { max-width: 100%; }
 .case-search-history {
   display: flex;
   flex-wrap: wrap;

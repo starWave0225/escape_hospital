@@ -192,7 +192,12 @@ const PostcodeMap = (() => {
     const panel = element("section", "", "map-lookup-panel");
     const feedback = element("p", message, "map-lookup-feedback");
     feedback.setAttribute("role", "status");
-    panel.append(feedback, ...matches.map(resultCard));
+    if (/松桥路|早春|包子/.test(query)) {
+      feedback.textContent = "京海街道商户";
+      const shop = element("a", "松桥路早春包子铺 · 商户资料与食客点评", "lead-card");
+      shop.href = "#places/buns";
+      panel.append(feedback, shop, ...matches.map(resultCard));
+    } else panel.append(feedback, ...matches.map(resultCard));
     layout.append(figure, panel);
     const toolbar = element("header", "", "map-site-toolbar");
     toolbar.append(heading, form);

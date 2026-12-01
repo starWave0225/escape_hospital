@@ -189,18 +189,10 @@ function renderArchiveLogin(container, destination) {
   form.append(consent, notice, enter, feedback);
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const archivePassword = ruchuProjectCode.replaceAll("-", "").toLowerCase() + "-0513";
-    if (credentialValue(username.input) !== "lb017" || credentialValue(password.input) !== archivePassword) {
-      feedback.textContent = "用户名或密码不正确。请核对旧档案的登录凭据。";
-      password.input.focus();
-      password.input.select();
-      return;
-    }
-    setArchiveSession(true);
-    archiveAccessed = true;
-    save();
-    if (destination.split("?")[0] === "archive") openArchiveAltar(true);
-    goBrowser("#" + destination);
+    if (enterBolanAccount(credentialValue(username.input), credentialValue(password.input), destination)) return;
+    feedback.textContent = "用户名或密码不正确。请核对旧档案的登录凭据。";
+    password.input.focus();
+    password.input.select();
   });
 
   const symbols = node("div", "", "archive-login-symbols");

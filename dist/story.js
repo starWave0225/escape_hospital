@@ -4,9 +4,9 @@ const HospitalStory = (() => {
     [id, { name, description }]
   ));
   const endings = {
-    captured: ["遗传灾厄", "林一被押回 201。几周后，林晨、林心雨和林一先后死在院里。林画后来独自逃出，得到的却只有家人早已离院的答复。媒体镜头前，冯如痛哭。林博览站在她身后。冯如死后，集团再没有对外提起这所医院。\n2035 年秋，二十八岁的冯萍走进集团会议室。董事会说，她会是林博览的接班人。"],
-    home: ["入虎穴，进肚子", "冯如替林一关好车门。一路上，他问过两次父亲在哪里，母亲都说，博览会照顾他。\n他回到熟悉的家，在自己的床上沉沉睡去。从那以后，他再也没有醒来。"],
-    rescued: ["恶意", "警车和救护车赶到东侧后勤门。林一把房号交给救援人员，与林画留在院外。林晨和林海被送往另一家医院。林心雨未能获救。\n电话那头，Katty 听见林画叫了一声‘妈’。这一次，她们可以慢慢说话了。"],
+    captured: ["遗传灾厄", "林一被带回 201。青山康宁把探视来电转给集团，外面再也没人能直接同他通话。记者接到的最后一句答复仍是「已转交家属」。"],
+    home: ["入虎穴，进肚子", "冯如替林一关好车门。一路上，他问过两次父亲在哪里，母亲都说，博览会照顾他。\n他回到熟悉的家，在自己的床上沉沉睡去。翌日，冯如只回了一句「他在休息」。此后，谁也没再听见林一本人说话。"],
+    rescued: ["林一获救", "接应人员在青山康宁东侧后勤门找到林一，他报出父亲和弟妹留下的病房记录。Katty 从海外打来电话，这次接线的人让林一自己说了声平安。"],
   };
   const memorySanityFloor = 18;
   const patrolRoles = { "1F": "doctor", "2F": "nurse", "3F": "nurse", B1: "doctor" };
@@ -33,6 +33,7 @@ const HospitalStory = (() => {
     records = new Set(Array.isArray(data.documents) ? data.documents.filter((id) => Object.hasOwn(documents, id)) : []);
     remembered = new Set(Array.isArray(data.memories) ? data.memories.filter((id) => Object.hasOwn(memories, id)) : []);
     equipment = new Set(Array.isArray(data.equipment) ? data.equipment.filter((id) => Object.hasOwn(tools, id)) : []);
+    if (equipment.has("knife")) records.add("note");
     calledHome = data.calledHome === true;
     powerOn = data.powerOn === true;
     basementOpened = data.basementOpened === true;
@@ -56,11 +57,11 @@ const HospitalStory = (() => {
       return "从 B02 后勤门接应救援，或折返补查证据";
     }
     if (records.has("forumPost")) {
-      if (records.has("transfer")) return "用 303 的手机给 Katty 打电话，报出地址和房号";
+      if (records.has("transfer")) return "回 202 用值班室手机联系 Katty，报出地址和房号";
       if (equipment.has("archiveKey")) return "到 302 找转送单，查清医院地址和病房号";
       return "到 202 找档案室钥匙，再查医院地址和病房号";
     }
-    if (records.has("nurseBirthday") || records.has("transfer")) return "去 303 与林画会合，查看护士留下的手机";
+    if (records.has("nurseBirthday") || records.has("transfer")) return "到 202 值班室查看护士留下的手机";
     if (calledHome) return "冯如在 103 等你，也可以继续找家人";
     if (equipment.has("archiveKey")) return "上三楼查档案，或用 202 的电话求助";
     return "到 202 找电话和钥匙，或下楼查看正门";
@@ -116,7 +117,7 @@ const HospitalStory = (() => {
   }
 
   function callKatty() {
-    panel("拨给 Katty", "林画报出母亲在集团海外办公室的号码。林一拨通电话，把手机递给林画。\n‘妈，我在医院。我哥也在这儿。去接 301 的林晨，还有 303 的爸爸。’\n林一接过电话，摊开转送单。", [["报上地址和房号", () => {
+    panel("拨给 Katty", "回单上有集团海外办公室的号码。林一拨过去。Katty 听完他的名字，说：「林画在这边看病。我可以联系京海的人。告诉我他们该去哪里找你？」林一打开转送单。", [["报上地址和房号", () => {
       collect("call", "board");
       get("story-dialog").close();
       stopPursuit();
@@ -131,8 +132,8 @@ const HospitalStory = (() => {
       ? ["给 Katty 打电话", callKatty]
       : ["继续找转送单", () => get("story-dialog").close()];
     const plan = hasTransfer
-      ? "林画说，直接打给她妈妈 Katty，再把转送单上的地址和房号报过去。"
-      : "林画说，还得直接打给她妈妈 Katty。先去 302 找转送单，把院区地址和病房号查清楚。";
+      ? "林一想起回单上的 Katty。有了门牌，终于能告诉院外的人从哪里接应。"
+      : "交接夹里有海外办公室的联系方式。还得去 302 找转送单，查清院区与房号。";
     panel("求救帖已发布", `「${HospitalForum.post}」\n\n${plan}`, [nextStep]);
     const link = document.createElement("a");
     link.className = "quiet forum-thread-link";
@@ -157,7 +158,7 @@ const HospitalStory = (() => {
     const lockHint = records.has("nurseBirthday")
       ? "林一想起 202 值班室抽屉里的交班便笺。"
       : "护士在走廊另一头交班。202 值班室可能留着她的东西。";
-    panel("护士的手机", `推车上的手机还连着充电线。屏幕亮起，锁屏提示写着「生日（月日）」。\n${lockHint}`, []);
+    panel("护士的手机", `值班室的椅子空着，桌上的手机还连着充电线。屏幕亮起，锁屏提示写着「生日（月日）」。\n${lockHint}`, []);
     const form = document.createElement("form");
     form.className = "phone-unlock";
     form.noValidate = true;
@@ -225,7 +226,7 @@ const HospitalStory = (() => {
     const close = () => get("story-dialog").close();
     switch (id) {
       case "meet":
-        panel("楼梯口的女孩", "她盯着林一的腕带。\n‘你是林一？爸爸给我看过你的毕业照。我叫林画。五月他们把我们四个人都送来了，我有一阵子没见到林晨和林心雨了。’\n她把自己的腕带解下来递给他。\n‘要找人接我们，就打给集团海外办公室的 Katty。她是我妈。我去 301 找林晨，等会儿在 303 碰头。’", [["收好腕带，去找电话", () => {
+        panel("二楼夜班交接夹", "夹子背面压着一张海外诊疗回单。林画五月已经离开京海。经办人 Katty 留了办公室号码，旁边有人写着：「病区电话由值班室转接。」", [["收好回单，去找电话", () => {
           collect("wristHua");
           close();
           refresh();
@@ -255,12 +256,12 @@ const HospitalStory = (() => {
         notify("三楼应急灯已亮。可以在灯下查档和行动。");
         break;
       case "rescue":
-        if (!records.has("wristHua")) return notify("先在二楼楼梯口找到林画。");
+        if (!records.has("wristHua")) return notify("先到二楼楼梯口查看夜班交接夹。");
         useNursePhone();
         break;
       case "exit":
         if (!equipment.has("exitKey")) return notify("后勤门上了锁。备用钥匙在隔壁 B03 设备间。");
-        if (!records.has("call")) return notify("外面只有卸货通道。先让院外的人知道家人的房号。可去 303 与林画求援。");
+        if (!records.has("call")) return notify("先让院外的人知道住院门牌。可以回 202 值班室求援。");
         panel("东侧后勤门", completeFindings().length === findings.length
           ? "门外传来接应的车声。你手上的材料已经足以还原全部经过。开门后将进入尾声。"
           : "门外传来接应的车声。你可以现在出去救人，也可以趁还有机会回去查阅剩下的证据。", [["回医院补查", close], ["开门接应救援", () => finish("rescued")]]);
@@ -284,6 +285,7 @@ const HospitalStory = (() => {
 
   function collectItem(id) {
     if (!canCollect(id)) return false;
+    if (id === "knife") records.add("note");
     if (Object.hasOwn(tools, id)) equipment.add(id);
     else collect(id);
     refresh();
@@ -513,9 +515,13 @@ const HospitalStory = (() => {
     playEndingCG();
   }
 
+  function endingTitle() {
+    return ending === "rescued" && completeFindings().length === findings.length ? "恶意" : endings[ending][0];
+  }
+
   function playEndingCG() {
     const wasPlaying = !music.paused;
-    EndingCG.play(ending, endings[ending][0], {
+    EndingCG.play(ending, endingTitle(), {
       complete: completeFindings().length === findings.length,
       volume: music.volume,
       pauseMusic: () => music.pause(),
@@ -525,7 +531,8 @@ const HospitalStory = (() => {
 
   function showEnding() {
     if (!ending) return;
-    const [title, opening] = endings[ending];
+    const title = endingTitle();
+    const opening = endings[ending][1];
     const replay = ["重播结局动画", playEndingCG];
     const restart = ["重新开始", () => restartFromEnding()];
     const review = ["回看文档", () => {
@@ -537,14 +544,14 @@ const HospitalStory = (() => {
     const summary = confirmed.length === findings.length ? "完整真相已查明" : `已查明 ${confirmed.length} / ${findings.length} 组真相`;
     if (!epilogue) {
       const choose = (choice) => { epilogue = choice; save(); showEnding(); };
-      return panel(title, `${opening}\n\n${summary}`, [["检举林博览和冯如", () => choose("report")], ["与林博览对质", () => choose("confront")], replay], true);
+      return panel(title, `${opening}\n\n${summary}`, [["向警方提交调查材料", () => choose("report")], ["与林博览对质", () => choose("confront")], replay], true);
     }
     const response = epilogue === "report"
-      ? "林一把带出来的材料逐份交给调查人员。轮到那条接机记录时，他停了片刻，才说出签字人的名字。"
+      ? "林一把带出来的材料逐份交给调查人员。轮到那条接机记录时，他认出了老周。至于床垫下的刀和折纸，他只讲了自己摸到它们的经过。"
       : "隔着探视室的玻璃，林一问林博览：‘你以前来接我放学的时候，也想过会有今天吗？’对方抬了一下眼睛，没有回答。";
     const known = confirmed.map(({ title, conclusion }) => `${title}\n${conclusion}`);
     const unknown = findings.filter((finding) => !confirmed.includes(finding)).map((finding) => finding.title);
-    panel(title, [response, summary, ...known, unknown.length ? "仍待查证：" + unknown.join("、") : "", "送行录像的最后几秒，林一听见那首歌还在唱。"].filter(Boolean).join("\n\n"), [replay, review, restart], true);
+    panel(title, [response, summary, ...known, unknown.length ? "仍待查证：" + unknown.join("、") : "", "林一把那张折得很小的纸留了下来。"].filter(Boolean).join("\n\n"), [replay, review, restart], true);
   }
 
   return { read, data, items, canCollect, collectItem, hasRecord: (id) => records.has(id),

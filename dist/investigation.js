@@ -17,7 +17,7 @@ const browserPanels = [[contactsPanel, contactsToggle], [bookmarksPanel, bookmar
 const stateKey = "escape-hospital-web-case-v2";
 const bookmarksKey = "escape-hospital-browser-bookmarks";
 const watcherAccount = {
-  name: "松桥北", joinedAt: "2026-06-21 02:50",
+  name: "松桥北", joinedAt: "2026-06-23 02:50",
   reply: "帖子里有病人的事，先别到处转。有具体地址可以私发我，我帮你问。",
 };
 const helpThread = {
@@ -34,13 +34,13 @@ const familyRumor = {
     ["午休别找我", "都没说住哪家医院，怎么就传成一家人得了同一种病？"],
   ],
 };
-const forumThreads = [ForumLegends[0], helpThread, familyRumor, ...ForumLegends.slice(1)];
+const forumThreads = [ForumLegends[0], helpThread, familyRumor, ...ForumLegends.slice(1), ...nurseThreads];
 const forumCategories = [...new Set(forumThreads.map(thread => thread.category))];
 const featuredThreads = new Set(["ferry-last-stop", "library-receipt", "bridge-sound"]);
 const forumViews = { all: "看帖", featured: "精品", photos: "图片" };
 const threadById = new Map(forumThreads.map((thread, index) => [thread.id, { ...thread,
   activity: thread.id === helpThread.id ? HospitalForum.published.slice(-5)
-    : ["23:51", "", "23:40", "23:32", "23:08", "22:54", "22:13", "21:36"][index],
+    : thread.activity ?? ["23:51", "", "23:40", "23:32", "23:08", "22:54", "22:13", "21:36"][index],
 }]));
 const desktop = document.querySelector("#desktop-view");
 const browser = document.querySelector("#browser-view");
@@ -68,7 +68,7 @@ const sections = {
   profile: HospitalForum.name + " · 账号发帖记录",
   inbox: HospitalForum.name + " · 站内私信",
   career: "LinkedIn · 公开档案",
-  directory: "京海市立医院 · 院区信息",
+  directory: "青山康宁疗养中心 · 院区信息",
   ...Object.fromEntries(Object.entries(webSites).map(([route, site]) => [route, site.title])),
 };
 const virtualSites = {
@@ -88,10 +88,6 @@ const linYiProfile = {
   description: "京海 · 2026 届硕士毕业生 · 求职中",
   keywords: "领英 公开档案 求职 京海 回国 留学 海外硕士 林一京海 海岬大学 国际企业管理硕士",
 };
-const nursePosts = [
-  ["松桥路哪家店清早开门？", "我在**松桥路**倒夜班。从**住院部**出来快七点了，哪儿还能买到热包子？"],
-  ["六月夜班", "今晚上接了个留学生。**刚读完海外硕士，六月回的京海**。行李箱还在护士站，他一直问能不能给家里打个电话。"],
-];
 const forumPages = new Set(["forum", "thread", "profile", "inbox"]);
 const bookmarks = new Map();
 const knownContacts = new Set();
@@ -103,6 +99,9 @@ const contactDirectory = new Map([
 const pingClues = new Set();
 const contactMessages = Object.create(null);
 const contactDrafts = Object.create(null);
+const readSources = new Set();
+let openingProgress = {};
+let resumeRoute = "";
 let forumStep = 0;
 let forumFollowed = false;
 let albumAccountOpen = false;
@@ -150,13 +149,16 @@ try {
 try {
   const saved = JSON.parse(localStorage.getItem(stateKey));
   if (saved) {
+    if (saved.openingProgress && typeof saved.openingProgress === "object" && !Array.isArray(saved.openingProgress)) openingProgress = saved.openingProgress;
+    if (typeof saved.resumeRoute === "string" && /^#[a-z]/.test(saved.resumeRoute)) resumeRoute = saved.resumeRoute;
+    for (const route of saved.readSources ?? []) if (readingSources.has(route)) readSources.add(route);
     forumStep = saved.forumStep > 0 ? 1 : 0;
     forumFollowed = saved.forumFollowed === true;
     albumAccountOpen = saved.albumAccountOpen === true;
     albumArchiveOpened = saved.albumArchiveOpened === true;
     albumMessageForwarded = albumArchiveOpened && saved.albumMessageForwarded === true;
     for (const clue of saved.pingClues ?? []) {
-      if (["diary", "receipt", "room", "shared-album", "transfer-verified"].includes(clue)) pingClues.add(clue);
+      if (["diary", "receipt", "room", "shared-album", "transfer-verified", "timing", ...Object.keys(sourceNotes)].includes(clue)) pingClues.add(clue);
     }
     if (pingClues.has("room")) pingClues.add("transfer-verified");
     if (!Object.hasOwn(saved, "albumArchiveOpened") && pingClues.has("diary")) pingClues.add("shared-album");
@@ -175,7 +177,14 @@ try {
       const previous = saved.contactMessages?.[id];
       const messages = (Array.isArray(previous) ? previous : [previous])
         .filter(entry => typeof entry?.message === "string" && typeof entry.reply === "string");
-      if (messages.length) contactMessages[id] = messages.slice(-20);
+      if (messages.length) contactMessages[id] = messages.slice(-20).map(entry => {
+        let { reply } = entry;
+        if (id === "katty" && reply.includes("她帮我们接到了他")) reply = WebContacts.katty.success;
+        if (id === "report" && reply.startsWith("还要补交这几项的原件或录音")) {
+          reply = reply.replace("王多丽的手术与冯如签字", "王多丽的手术与知情记录").replace("接班安排", "审计与动机");
+        }
+        return { ...entry, reply };
+      });
       const draft = saved.contactDrafts?.[id];
       if (typeof draft === "string") contactDrafts[id] = draft.slice(0, 8000);
       else if (id === "report" && !saved.reportComplete && messages.length) {
@@ -193,7 +202,7 @@ try {
 function save() {
   try {
     localStorage.setItem(stateKey, JSON.stringify({
-      forumStep, forumFollowed, pingClues: [...pingClues], archiveCredentialsVerified: archiveAccessed,
+      resumeRoute, openingProgress, readSources: [...readSources], forumStep, forumFollowed, pingClues: [...pingClues], archiveCredentialsVerified: archiveAccessed,
       albumAccountOpen, albumArchiveOpened, albumMessageForwarded, contactMessages, contactDrafts, ending, endingContact, reportComplete,
       correspondenceAuthorized, memorialOpened, recentSearches, knownContacts: [...knownContacts],
       savedPhoneContacts: [...savedPhoneContacts],
@@ -268,7 +277,7 @@ function addressRoute(value) {
   if (!id) return section + query;
   if (section === "thread" && threadById.has(id)) return section + "/" + id + query;
   if (section === "profile" && id === "watcher") return "profile/watcher" + query;
-  if (section === "career" && id === "lin-yi") return "career/lin-yi" + query;
+  if (section === "career" && ["lin-yi", "bai-xiaohe"].includes(id)) return "career/" + id + query;
   if (webSites[section] && Object.hasOwn(webSites[section].pages, id)) return section + "/" + id + query;
   return undefined;
 }
@@ -287,7 +296,7 @@ function forumThreadKeywords(thread) {
 }
 
 function nurseProfileKeywords() {
-  return [HospitalForum.author, ...nursePosts.flat()].join(" ");
+  return nurseThreads.map(forumThreadKeywords).join(" ");
 }
 
 function isPublished(thread) {
@@ -303,7 +312,7 @@ function searchResults(query) {
     ["career", "LinkedIn", "职业社交网站，可查找个人公开档案和职业动态。", [
       [linYiProfile.name, linYiProfile.description, linYiProfile.keywords].join(" "),
     ]],
-    ["directory", "京海市立医院", "市立医院的院区与门诊信息。", ["住院部 东院区 西院区 松桥路 榕安路"]],
+    ["directory", "青山康宁疗养中心", "青山康宁的院区与门诊信息。", ["住院部 东院区 西院区 松桥路 榕安路"]],
     ["map", PostcodeMap.region + "地图", "查询岛内街道地址和六位邮编。", PostcodeMap.keywords],
     ...Object.entries(webSites).filter(([, site]) => site.searchable !== false)
       .map(([route, site]) => [route, site.title, site.description, site.keywords ?? []]),
@@ -630,7 +639,7 @@ function showThread(body, id, params) {
   }
   if (id === helpThread.id && forumStep >= 1) {
     const notice = node("section", "", "forum-topic forum-deleted");
-    notice.append(node("p", "该帖已被发帖人删除。"), link("查看发帖人资料", "profile"), link("打开站内私信", "inbox"));
+    notice.append(node("p", "404 · 该帖已被发帖人删除。"), link("查看发帖人资料", "profile"), link("打开站内私信", "inbox"));
     body.append(notice);
     return;
   }
@@ -647,8 +656,8 @@ function showThread(body, id, params) {
     const authorPanel = node("div", "", "forum-author");
     const avatar = node("span", Array.from(author)[0], "forum-avatar");
     avatar.setAttribute("aria-hidden", "true");
-    const authorName = id === helpThread.id
-      ? link(author, isHelpPost ? "profile" : "profile/watcher", "forum-user") : node("span", author, "forum-user");
+    const authorName = author === HospitalForum.author ? link(author, "profile", "forum-user")
+      : id === helpThread.id ? link(author, "profile/watcher", "forum-user") : node("span", author, "forum-user");
     if (isHelpPost) {
       const avatarLink = link("", "profile", "forum-avatar-link");
       avatarLink.setAttribute("aria-label", "查看" + author + "的资料");
@@ -731,48 +740,55 @@ function showProfile(body, id) {
   account.append(avatar, details);
   body.append(
     account,
-    ...nursePosts.flatMap(([title, text]) => [node("h3", title), marked("p", text)]),
+    ...nurseThreads.flatMap(thread => [link(thread.title, "thread/" + thread.id), marked("p", thread.posts[0][1])]),
     link("打开站内私信", "inbox"),
     tabLink("在新标签页打开京海搜索", "search"),
   );
   if (forumStep === 0) body.append(link("回到求助帖", "thread/help"));
-  else body.append(link("打开医院院区目录", "directory"));
+  else body.append(link("查看原帖状态", "thread/help"));
 }
 
-function showInbox(body) {
+function showInbox(body, params) {
   body.append(node("p", "你与「" + HospitalForum.author + "」之间的站内消息。", "record-origin"));
-  const message = "你好，你是**京海**的**林一**吗？能看见医院名字吗？";
+  const questions = [
+    "你是京海的林一吗？你还安全吗？",
+    "我看到了你发的帖子。要怎么联系你叔叔？",
+    "你说那里是家医院。你看得见医院的名字吗？",
+  ];
   const original = node("details");
   original.append(node("summary", "查看求助原文"),
     node("p", HospitalForum.published, "record-origin"),
     marked("blockquote", HospitalForum.post.replace("京海的林一", "**京海的林一**")));
   body.append(original);
   if (forumStep === 0) {
-    const ask = button("发送私信");
-    ask.addEventListener("click", () => {
-      forumStep = 1;
-      save();
-      render(true);
+    body.append(node("h3", "给楼主发一条私信"));
+    const choices = node("div", "", "forum-thread-actions");
+    questions.forEach((question, index) => {
+      const ask = button(question);
+      ask.addEventListener("click", () => {
+        openingProgress.nurseQuestion = index;
+        forumStep = 1;
+        save();
+        render(true);
+      });
+      choices.append(ask);
     });
-    body.append(marked("p", message, "forum-outgoing"), ask);
+    body.append(choices);
     return;
   }
   body.append(
-    marked("p", message, "forum-outgoing"),
-    node("p", albumMessageForwarded ? "已读" : "已读 · 尚无回复", "record-origin"),
-    node("p", "关联帖子已被发帖人删除。", "forum-deleted"),
+    node("p", questions[openingProgress.nurseQuestion] ?? questions[0], "forum-outgoing"),
+    node("p", "白茶bxh：什么帖子？我刚拿回手机。等一下……这不是我发的。别再发消息了。", "web-reply"),
+    node("p", albumMessageForwarded ? "已读" : "已读 · 对方已将你拉黑", "record-origin"),
+    node("p", "关联帖子已被发帖人删除。对方已关闭与你的私信，无法继续发送。", "forum-deleted"),
     link("查看发帖人资料", "profile"),
-    tabLink("集团联络处的回信", "correspondence/bolan"),
-    tabLink("校友会留存的生日旧照", "alumni/birthday"),
   );
-  if (!albumArchiveOpened) {
-    body.append(tabLink("搜索「林一 京海」", searchRoute("林一 京海")));
-    return;
-  }
+  if (!albumArchiveOpened && !params.has("attach")) return;
+  body.append(node("h3", "林一的调查通信"));
   if (albumMessageForwarded) {
     body.append(marked("p", "我看到这个账号发了三句话，时间是 " + albumMessageDate + "。\n\n" + albumMessage, "forum-outgoing"),
       node("p", HospitalForum.author + " · 新消息", "record-origin"),
-      marked("p", "你怎么知道我妹妹的账号？\n那个账号应该早就没人用了。\n……你刚刚说，是什么时候发的？", "web-reply"));
+      marked("p", "三点十六……我发完帖才过了半个钟头。\n她以前也在这个点给我发过消息。我手机里还留着，你想看看吗？", "web-reply"));
     if (!correspondenceAuthorized) {
       const request = button("请求林一共享往来记录");
       request.addEventListener("click", () => {
@@ -787,13 +803,37 @@ function showInbox(body) {
     }
     return;
   }
-  const forward = button("把找到的留言发给林一");
-  forward.addEventListener("click", () => {
-    albumMessageForwarded = true;
-    save();
-    render(true);
+  const form = node("form", "", "lookup-form");
+  const label = node("label", "给林一捎个网页");
+  const source = node("input");
+  source.id = label.htmlFor = "inbox-source";
+  source.required = true;
+  source.placeholder = "粘贴游戏地址栏里的网址";
+  const attached = params.get("attach");
+  if (["alumni/birthday", "album/private", "blog/update"].includes(attached)) {
+    const [section, id] = attached.split("/");
+    source.value = addressFor(section, id, new URLSearchParams());
+  }
+  const reply = node("p", "", "web-reply");
+  reply.setAttribute("role", "status");
+  reply.hidden = true;
+  form.append(label, source, button("发送网页", "submit"));
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const routes = evidenceLinks(source.value.trim());
+    if (albumArchiveOpened && (routes.has("album/sealed") || routes.has("blog/update"))) {
+      albumMessageForwarded = true;
+      save();
+      render(true);
+      return;
+    }
+    reply.hidden = false;
+    if (routes.has("alumni/birthday")) reply.textContent = "这是我交给校友会的。那年蜡烛断了一截，小萍坚持也要点上。你在哪儿看到她最近写的东西了？";
+    else if (albumAccountOpen && routes.has("album/private")) reply.textContent = "这件蓝外套我认得。可这批照片很早就上传了。你看见她留字了吗？";
+    else if (routes.has("school/memorial")) reply.textContent = "校刊那篇我读过。那是二〇二三年的事了。你说的消息是什么时候写的？";
+    else reply.textContent = "我这边只能看一眼。把你想让我读的那条原文单独发过来，好吗？";
   });
-  body.append(forward);
+  body.append(form, reply);
 }
 
 function showCareerHome(body, query) {
@@ -820,6 +860,8 @@ function showCareerHome(body, query) {
   if (query) {
     const terms = normalizeSearch(query).split(/\s+/u);
     const profileText = [linYiProfile.name, linYiProfile.description, linYiProfile.keywords].join(" ");
+    const nurseMatch = textMatches([openingNurseProfile.title, ...openingNurseProfile.aliases].join(" "), terms);
+    if (nurseMatch) home.append(link(openingNurseProfile.title, "career/bai-xiaohe", "professional-search-result"));
     if (textMatches(profileText, terms)) {
       const result = node("article", "", "professional-search-result");
       const avatar = node("span", "LY", "professional-mini-avatar");
@@ -829,7 +871,7 @@ function showCareerHome(body, query) {
       details.append(link(linYiProfile.name, "career/lin-yi", "record-link"), node("p", linYiProfile.description));
       result.append(avatar, details);
       home.append(result);
-    } else if (!["京海", "海岬", "硕士", "企业管理", "林"].some(term => query.includes(term))) {
+    } else if (!nurseMatch && !["京海", "海岬", "硕士", "企业管理", "林"].some(term => query.includes(term))) {
       home.append(node("p", "没有找到对应的公开档案。"));
     }
     if (["京海", "海岬", "硕士", "企业管理", "林"].some(term => query.includes(term))) {
@@ -862,6 +904,7 @@ function showCareer(body) {
   const activity = node("section", "", "professional-section");
   activity.append(node("h3", "近期动态"), marked("p", "毕业了，**六月回京海**。想找企业管理方向的工作，有合适的岗位欢迎联系。"),
     tabLink("京海校友交流会｜旧图集", "press/lin-family"));
+  activity.append(node("p", "校友采访简历写着，父亲林海在京海创办了林氏集团。"));
   body.append(hero, education, activity);
 }
 
@@ -956,6 +999,14 @@ function render(focusHeading = false) {
   taskbarEdge.setAttribute("aria-label", browser.hidden ? "打开 Microsoft Edge" : "最小化 Microsoft Edge");
   if (section === "desktop") {
     document.title = "地狱无门 · 桌面";
+    const alert = document.querySelector("#case-notification");
+    if (resumeRoute || forumStep || ending) {
+      alert.querySelector("small").textContent = "Microsoft Edge · 上次调查";
+      const [site, record = ""] = resumeRoute.slice(1).split("?")[0].split("/");
+      alert.querySelector("strong").textContent = webSites[site]?.pages?.[record]?.title || sections[site] ||
+        (ending ? WebContacts.endings[ending].title : "京海街坊 · 站内私信");
+      alert.querySelector("span").textContent = "回到调查";
+    }
     if (focusHeading) desktop.querySelector("[data-open-browser]").focus();
     return;
   }
@@ -967,11 +1018,17 @@ function render(focusHeading = false) {
   }
   const sitePages = webSites[section]?.pages;
   const webPage = sitePages && Object.hasOwn(sitePages, id ?? "") ? sitePages[id ?? ""] : undefined;
+  if (routeChanged) {
+    resumeRoute = location.hash;
+    const route = section + "/" + id;
+    if (readingSources.has(route) && canReadV3Page(webPage?.access) && (section !== "archive" || archiveSessionOpen)) readSources.add(route);
+    save();
+  }
   const inPress = section === "press" && webPage;
   const inInstitution = institutionSections.has(section) && (webPage || section === "directory");
   const inV3Site = webSites[section]?.skin && webPage;
   const inArchiveLogin = section === "archive" && Boolean(webPage) && (id === "login" || !archiveSessionOpen);
-  const inAlbumLogin = section === "album" && (id === "login" || (!albumAccountOpen && ["sealed", "private"].includes(id)));
+  const inAlbumLogin = section === "album" && (id === "login" || (!albumAccountOpen && ["sealed", "private", "overtime"].includes(id)));
   const title = inArchiveLogin ? "个人档案登录"
     : inAlbumLogin ? webSites.album.pages.login.title
     : section === "contacts" && id && webPage && !knownContacts.has("contacts/" + id) ? "联络方式未取得"
@@ -983,7 +1040,7 @@ function render(focusHeading = false) {
     thread: id === helpThread.id && forumStep ? "帖子已删除" : threadById.get(id)?.title ?? "帖子不存在",
     profile: (id === "watcher" ? watcherAccount.name : HospitalForum.author) + " · 个人主页",
     inbox: "站内私信",
-    career: id === "lin-yi" ? linYiProfile.name : "LinkedIn",
+    career: id === "lin-yi" ? linYiProfile.name : id === "bai-xiaohe" ? openingNurseProfile.title : "LinkedIn",
     directory: "查找院区",
   }[section] ?? "页面未找到";
 
@@ -1066,15 +1123,20 @@ function renderStandardPage(body, section, id, query, params, webPage) {
       goBrowser("#map" + (value ? "?" + new URLSearchParams({ q: value }) : ""));
     });
   } else if (section === "career") {
-    if (id === "lin-yi") showCareer(body);
+    if (id === "bai-xiaohe") {
+      const entry = node("article", "", "professional-section");
+      entry.append(node("h2", openingNurseProfile.title));
+      renderWebBlocks(entry, openingNurseProfile.blocks, "career");
+      body.append(entry);
+    } else if (id === "lin-yi") showCareer(body);
     else showCareerHome(body, query);
   } else if (section === "forum") showForumBoard(body, params);
   else if (section === "thread") showThread(body, id, params);
   else if (section === "profile") showProfile(body, id);
-  else if (section === "inbox") showInbox(body);
+  else if (section === "inbox") showInbox(body, params);
   else if (section === "album" && webPage && id !== "blog") {
-    if (id === "login" || (!albumAccountOpen && ["sealed", "private"].includes(id))) {
-      renderAlbumLogin(body, id === "private" ? "album/private" : "album/sealed");
+    if (id === "login" || (!albumAccountOpen && ["sealed", "private", "overtime"].includes(id))) {
+      renderAlbumLogin(body, id === "login" ? "album/sealed" : "album/" + id);
     } else if (id === "sealed") {
       renderSealedAlbum(body);
       renderCaseMusic(body, "旧照片", "album-score.mp3");
@@ -1145,14 +1207,18 @@ document.addEventListener("keydown", event => {
     }
   }
 });
+function resumeInvestigation() {
+  goBrowser(activeTab?.history[activeTab.position] || resumeRoute || (ending ? "#endings/" + ending : forumStep ? "#inbox" : "#thread/help"));
+}
+document.querySelector("#case-notification").addEventListener("click", resumeInvestigation);
 taskbarEdge.addEventListener("click", () => {
-  if (browser.hidden) goBrowser(activeTab?.history[activeTab.position] ?? (forumStep ? "#inbox" : "#thread/help"));
+  if (browser.hidden) resumeInvestigation();
   else goBrowser("#desktop");
 });
 for (const shortcut of document.querySelectorAll("[data-open-browser]")) {
   shortcut.addEventListener("click", () => {
     setStartMenu(false);
-    goBrowser(activeTab?.history[activeTab.position] ?? (forumStep ? "#inbox" : "#thread/help"));
+    resumeInvestigation();
   });
 }
 for (const shortcut of document.querySelectorAll("[data-open-map]")) {

@@ -14,7 +14,7 @@ const institutionSites = {
     navigation: [["查企业", "registry"]],
   },
   directory: {
-    brand: "京海市立医院", mark: "+", detail: "JINGHAI MUNICIPAL HOSPITAL",
+    brand: "青山康宁疗养中心", mark: "+", detail: "QINGSHAN CARE CENTER",
     navigation: [["院区导航", "directory"]],
   },
   feng: {

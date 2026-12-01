@@ -7,11 +7,25 @@ const search = document.querySelector("#preview-search");
 const countLabel = document.querySelector("#page-count");
 const images = new Map();
 const mediaRoutes = new Map([
+  ["company/brothers", "founders-interview"],
   ["album", "sound-album"], ["album/sealed", "sound-album"],
   ["archive", "sound-altar"], ["archive/login", "sound-altar"],
   ["endings/truth", "sound-return"], ["evidence/ward-camera", "sound-camera"],
 ]);
+const openingRoutes = new Set([
+  "thread/help", "profile", "inbox", "career", "career/lin-yi", "career/bai-xiaohe", "map", "directory",
+  ...nurseThreads.map(thread => "thread/" + thread.id),
+  "company", "company/health", "company/representative", "company/team", "company/brothers", "company/family",
+  "company/statement", "company/community-contacts", "company/admin", "company/workspace", "archive/hospital-slip",
+  "press/wang-duoli", "health-watch/night-transfer", "alumni/lin-yi", "alumni/overseas-update", "alumni/spring-volunteers",
+  "feng", "feng/classroom", "feng/questions", "parenting", "school/fengping-profile", "school/transfer-thread",
+  ...Object.keys(openingPhones).map(id => "contacts/" + id),
+  ...["fengping", "fengru", "ping-board", ...Object.keys(pingShelf)].map(id => "blog/" + id),
+  ...["places", "huimin", "clinical", "people", "radio", "weekend"].flatMap(section =>
+    Object.keys(webSites[section].pages).map(id => section + (id ? "/" + id : ""))),
+]);
 const latestRoutes = new Set([
+  ...openingRoutes,
   "start", "thread/help", "inbox", "profile", "career", "career/lin-yi", "directory",
   "university", "university/project", "university/sponsorship", "press", "press/wang-duoli", "press/case-report",
   "school", "school/exhibition", "school/memorial", "blog", "blog/uncle", "blog/gift", "blog/update",
@@ -63,7 +77,7 @@ function previewPage(route, title, site, options = {}) {
 const portal = {title: "京海搜索与浏览器", domain: "jinghai-search.local"};
 const forum = {title: HospitalForum.name, domain: "jinghai-bbs.local"};
 const career = {title: "领英", domain: "linkedin.local"};
-const directory = {title: "京海市立医院", domain: "jinghai-hospital.local"};
+const directory = {title: "青山康宁疗养中心", domain: "jinghai-hospital.local"};
 const mapSite = {title: "岬汀群岛地图", domain: "maps.local"};
 const catalogue = [
   previewPage("start", "京海搜索首页", portal),
@@ -73,7 +87,8 @@ const catalogue = [
   previewPage("forum", "都市传说板", forum, {stage: "fresh"}),
   previewPage("thread/help", "林一的求救帖", forum, {note: "原始求救与发送私信"}),
   previewPage("thread/help", "求救帖 · 删除后", forum, {stage: "inbox", latest: true}),
-  previewPage("profile", "夜班白茶 · 公开动态", forum),
+  previewPage("profile", "白茶bxh · 公开动态", forum),
+  ...nurseThreads.map(thread => previewPage("thread/" + thread.id, thread.title, forum, {terms: [thread.author, thread.title]})),
   previewPage("profile/watcher", "松桥北 · 公开动态", forum),
   previewPage("inbox", "站内私信 · 发帖已失联", forum, {stage: "inbox", latest: true}),
   previewPage("inbox", "站内私信 · 找到冯萍账号后", forum, {note: "新留言、回复与授权通信"}),
@@ -82,12 +97,16 @@ const catalogue = [
   previewPage("career", "领英 · 搜索公开档案", career),
   previewPage("career?q=" + encodeURIComponent("林一 京海"), "领英 · 查找林一的结果", career, {latest: true}),
   previewPage("career/lin-yi", "林一的公开档案", career),
+  previewPage("career/bai-xiaohe", openingNurseProfile.title, career, {latest:true, terms:openingNurseProfile.aliases}),
   previewPage("directory", "院区和门诊名录", directory),
   previewPage("map", "查地址或邮编", mapSite),
-  previewPage("map?q=969623", "地图查询 · 纸面目的地", mapSite, {latest: true}),
+  ...PostcodeMap.destinations.map(place => previewPage("map?" + new URLSearchParams({q: place.name}),
+    place.name + " · 地图", mapSite, {latest: true, terms: [place.name, place.address, place.postal]})),
 ];
 
 const media = [
+  {id: "founders-interview", title: "林海与林博览的创业访谈", kind: "video", source: "assets/evidence/founders-interview.mp4",
+    note: "两位创办人口述早年经历，档案照配字幕。", route: "company/brothers", page: "查看视频与逐段文字稿"},
   {id: "sound-album", title: "《旧照片》", kind: "audio", source: "assets/evidence/album-score.mp3",
     note: "原创拨弦音色主题，用于冯萍的相册。", route: "album", page: "公开相册"},
   {id: "sound-altar", title: "灵堂丧乐", kind: "audio", source: "assets/evidence/funeral-music-v2.mp3",
@@ -106,9 +125,9 @@ function addImage(path, title, route, stage = "") {
 
 addImage(caseImages.birthday, "七岁生日照 · 正面", "alumni/birthday");
 addImage(caseImages.birthdayBack, "七岁生日照 · 背面", "alumni/birthday");
-addImage(caseImages.campus, "京海市立医院东院区入口", "directory");
+addImage(caseImages.campus, "青山康宁疗养中心东院区入口", "directory");
 addImage(caseImages.folder, "如初旧项目 · 纸质档案", "feng/project-attachment");
-addImage(caseImages.shore, "《归途》海边", "endings/truth", "truth");
+addImage(caseImages.shore, "《归途》海边", "correspondence/mail", "truth");
 for (const [file, title, route] of [
   ["school-tree", "学校的树", "blog/tree"],
   ["windowsill-cat", "窗台上的猫", "blog/cat"],
@@ -124,7 +143,7 @@ addImage("assets/evidence/ward-303-visits-poster.jpg", "303 观察室监控 · �
 for (const [section, site] of Object.entries(webSites)) {
   for (const [id, page] of Object.entries(site.pages)) {
     const route = section + (id ? "/" + id : "");
-    const entry = previewPage(route, page.title, site, {access: page.access, note: page.byline, terms: page.aliases});
+    const entry = previewPage(route, page.title, site, {access: page.access, note: page.byline, terms: page.aliases ?? (!id ? site.keywords : [])});
     catalogue.push(entry);
     for (const [type, path, caption] of (page.blocks ?? [])) {
       if (type === "image") addImage(path, caption, route, entry.stage);
@@ -139,7 +158,8 @@ for (const [id, photos] of Object.entries(pressPhotos)) {
 catalogue.push(
   previewPage("album/sealed", "还没有去过的海 · 上锁", webSites.album, {stage:"fresh", latest:true}),
   previewPage("feng/projects?code=" + ruchuProjectCode, "如初教育旧项目 · RC-23-017 查询结果", webSites.feng, {latest:true}),
-  previewPage("transfer?code=" + transferCode, "转运校验 · 原始联络点", webSites.transfer, {latest:true}),
+  previewPage("transfer/05", "行李箱在哪个护士站？", webSites.transfer, {stage:"receipt", latest:true}),
+  previewPage("transfer?code=" + transferCode, "转运校验 · 已核对接应地点", webSites.transfer, {latest:true}),
   previewPage("evidence?q=E-0620", "案件资料查询 · E-0620", webSites.evidence, {latest:true}),
   ...["group", "mother", "rescued"].map(ending => previewPage("press/case-report",
     "京海案件特别报道 · " + WebContacts.endings[ending].title, webSites.press, {stage:ending, latest:true})),
@@ -154,15 +174,16 @@ for (const [index, image] of [...images.values()].entries()) {
 }
 const siteNames = [...new Set(catalogue.map(page => page.site))];
 for (const site of siteNames) groupFilter.append(new Option(site, site));
-const latestCount = catalogue.filter(page => page.latest).length;
+if (new URLSearchParams(location.search).get("scope") === "opening") scopeFilter.value = "opening";
 
 function renderPages() {
   const terms = search.value.normalize("NFKC").trim().toLowerCase().split(/\s+/u).filter(Boolean);
-  const matches = catalogue.filter(page => (scopeFilter.value === "all" || page.latest) &&
+  const scoped = catalogue.filter(page => scopeFilter.value === "opening" ? openingRoutes.has(page.base) : scopeFilter.value === "all" || page.latest);
+  const matches = scoped.filter(page =>
     (!groupFilter.value || page.site === groupFilter.value) &&
     terms.every(term => [page.title, page.site, page.route, page.domain, page.note, ...page.terms]
       .join(" ").normalize("NFKC").toLowerCase().includes(term)));
-  const total = scopeFilter.value === "all" ? catalogue.length : latestCount;
+  const total = scoped.length;
   pageGroups.replaceChildren();
   countLabel.textContent = "显示 " + matches.length + " 项，共 " + total + " 项。";
   if (!matches.length) pageGroups.append(el("p", "没有符合条件的网页。试试切到「全部网页」或清空站点条件。"));
@@ -177,13 +198,18 @@ function renderPages() {
       const card = el("li", "", "page-card");
       card.append(openPage(page.title, page.route, page.stage));
       if (page.note) card.append(el("p", page.note));
+      if (scopeFilter.value === "opening" && page.terms.length) {
+        const words = el("details");
+        words.append(el("summary", "查看关键词"), el("p", page.terms.join("　·　")));
+        card.append(words);
+      }
       if (withImages.has(page.base)) {
         const shortcut = el("a", "图片", "asset-link");
         shortcut.href = "#" + withImages.get(page.base);
         card.append(shortcut);
       }
       if (mediaRoutes.has(page.base)) {
-        const shortcut = el("a", page.base === "evidence/ward-camera" ? "监控" : "配乐", "asset-link");
+        const shortcut = el("a", page.base === "company/brothers" ? "访谈视频" : page.base === "evidence/ward-camera" ? "监控" : "配乐", "asset-link");
         shortcut.href = "#" + mediaRoutes.get(page.base);
         if (withImages.has(page.base)) card.append(document.createTextNode("　"));
         card.append(shortcut);

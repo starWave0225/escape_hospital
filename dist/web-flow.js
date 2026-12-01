@@ -10,7 +10,8 @@ function normalizeTransferCode(query) {
   return query.normalize("NFKC").replace(/[\s,、;]+/gu, "");
 }
 
-const contactIds = ["group", "mother", "ping", "katty", "police", "report"];
+Object.assign(WebContacts, openingPhones);
+const contactIds = Object.keys(WebContacts).filter(id => id !== "endings");
 const webSites = {
   ...WebPublicSites,
   ...WebEvidenceSites,
@@ -38,6 +39,9 @@ for (const [site, pages] of Object.entries(V3PageAdditions)) {
   webSites[site] = { ...webSites[site], pages: { ...webSites[site].pages, ...pages } };
 }
 installCasePublication(webSites);
+installOpeningPublic(webSites);
+installOpeningBlog(webSites);
+installOpeningEntrances(webSites);
 
 function marked(tag, text, className) {
   const element = node(tag, "", className);
@@ -98,6 +102,17 @@ function renderWebBlocks(body, blocks, section) {
       }
       fields.append(rows);
       body.append(fields);
+    } else if (type === "video") {
+      const figure = node("figure", "", "v3-inline-photo");
+      const clip = node("video");
+      clip.controls = true;
+      clip.playsInline = true;
+      clip.preload = "metadata";
+      clip.src = text;
+      clip.setAttribute("aria-label", detail);
+      clip.style.maxWidth = "100%";
+      figure.append(clip, node("figcaption", detail));
+      body.append(figure);
     } else if (type === "image") {
       const figure = node("figure", "", "v3-inline-photo");
       if (variant) figure.dataset.variant = variant;
@@ -108,6 +123,19 @@ function renderWebBlocks(body, blocks, section) {
       figure.append(photo, node("figcaption", detail));
       body.append(figure);
     } else if (type === "messages") renderCaseMessages(body, text);
+    else if (type === "shore-photo") {
+      const envelope = node("details", "", "source-note");
+      envelope.append(node("summary", "几个月后，跟林一去海边"));
+      renderWebBlocks(envelope, [["image", caseImages.shore, text]], section);
+      body.append(envelope);
+    }
+    else if (type === "birthday-photo") renderBirthdayPhoto(body);
+    else if (type === "diary-imprint") {
+      const fold = node("details", "", "diary-imprint");
+      fold.append(node("summary", text + " · " + detail + "　把薄纸举到灯前"),
+        node("p", "从纸背看清的铅笔字　" + [...detail].reverse().join("")));
+      body.append(fold);
+    }
     else if (type === "diary-note") body.append(marked("p", text, "diary-note"));
     else if (type === "diary-photo") {
       const photo = node("figure", "", "diary-snapshot");
@@ -206,6 +234,60 @@ function canViewEnding(id) {
   return Boolean(ending) && (ending === id || (ending === "truth" && id === "rescued"));
 }
 
+function renderPickupSlip(body) {
+  const slip = node("section", "", "pickup-carbon");
+  slip.append(node("h3", "05 · 夜班签收底联"), node("p", "青山康宁疗养中心留存联　｜　6 月 20 日夜"));
+  renderWebBlocks(slip, [["fields", [
+    ["接收班组", "住院夜班"],
+    ["随身物品", "海岬大学行李牌，拉杆箱一只，暂放护士站。"],
+    ["院区", "复写纸错开半格，只印下了框线。"],
+  ]]], "transfer");
+  body.append(slip);
+  renderPickupAddress(body, "receipt");
+}
+
+function renderPickupAddress(body, source) {
+  if (pingClues.has("transfer-verified")) {
+    body.append(node("p", "已核对接应地点 · 青山康宁疗养中心东院区住院部，松桥路 18 号。", "complete-note"),
+      tabLink("京海警方求助入口", "contacts/police"),
+      tabLink("翻找林画的院外联系人", "press/lin-hua"), tabLink("集团公开联络处", "company"),
+      tabLink("查找母亲的联络方式", "parenting"));
+    if (pingClues.has("diary")) body.append(tabLink("向共享人核对床位", "contacts/ping"));
+    return;
+  }
+  body.append(tabLink("查青山康宁院区名录", "directory"),
+    tabLink("回看「白茶bxh」的公开动态", "profile"));
+  const form = node("form", "", "lookup-form");
+  const label = node("label", "我的接应地点");
+  const select = node("select");
+  select.id = label.htmlFor = "pickup-address";
+  select.required = true;
+  select.add(new Option("选择门牌", ""));
+  const places = [
+    ["榕安路 36 号", source === "driver" ? "西院区有床位。司机把箱子从哪条路卸下来的？" : "西院区有住院床位。但暂存行李箱的护士提到过下夜班买早点的那条路，再看一眼她的旧帖。"],
+    ["松桥路 18 号", ""],
+    ["松桥路 66 号", "路名对得上。这处门诊当天收诊就关门了，收条上盖的是哪个部门的章？"],
+    ...(source === "receipt" ? [[transferRows.at(-1).address, "这是回执正面预填的目的地。底联上真正签收行李的是京海的班组。"]] : []),
+  ];
+  for (const [address] of places) select.add(new Option(address, address));
+  const feedback = node("p", "", "feedback");
+  feedback.setAttribute("role", "status");
+  form.append(label, select, button("核对接应地点", "submit"));
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const place = places.find(([address]) => address === select.value);
+    if (!place) return;
+    if (place[1]) {
+      feedback.textContent = place[1];
+      return;
+    }
+    pingClues.add("transfer-verified");
+    save();
+    render(true);
+  });
+  body.append(form, feedback);
+}
+
 function renderTransfer(body, id, params) {
   if (id) {
     const { passenger, name, postal, address } = transferRows[Number(id) - 1];
@@ -219,11 +301,12 @@ function renderTransfer(body, id, params) {
     }
     body.append(fields, tabLink("在地图查这个邮编", "map?" + new URLSearchParams({ q: postal })),
       link("打开同批回执查询", "transfer"));
+    if (id === "05") body.append(link("翻到夜班签收底联", "transfer?code=" + postal));
     return;
   }
 
   const form = node("form", "", "lookup-form");
-  const label = node("label", "同批回执号码");
+  const label = node("label", "回执邮编或整批号码");
   label.htmlFor = "transfer-code";
   const input = node("input");
   input.id = label.htmlFor;
@@ -237,7 +320,7 @@ function renderTransfer(body, id, params) {
     event.preventDefault();
     goBrowser("#transfer?" + new URLSearchParams({ code: normalizeTransferCode(input.value) }));
   });
-  body.append(marked("p", "按回执编号 **01 至 05** 核对目的地邮编，共 **30 位**。输入时可用空格分隔。"), form);
+  body.append(node("p", "持有共享联可按该联邮编调阅签收底联。整批查询请依 01 至 05 顺序输入五组邮编。"), form);
   const batch = node("details", "", "case-attachment-group");
   batch.open = !params.has("code");
   batch.append(node("summary", "查看本批回执 · JH-0620"));
@@ -256,11 +339,11 @@ function renderTransfer(body, id, params) {
   body.append(batch);
   if (!params.has("code")) return;
   const normalized = normalizeTransferCode(query);
-  if (normalized !== transferCode) {
+  if (normalized !== transferCode && normalized !== transferRows.at(-1).postal) {
     const text = /^\d{30}$/.test(normalized) ? "查不到这批回执。看一下编号顺序。"
-      : /^\d{6}$/.test(normalized) ? "这里只有一张回执的邮编。单个邮编可以在地图上查询。"
+      : /^\d{6}$/.test(normalized) ? "此号码没有可调阅的夜班签收底联。纸面目的地可在地图上查询。"
       : /^\d{24}$/.test(normalized) ? "还少一联回执。公开附件止于 04。"
-      : "请填齐同批五张回执上的 30 位号码。";
+      : "请核对共享联的六位邮编，或填写同批五张回执的整组号码。";
     const feedback = node("p", text, "feedback");
     feedback.setAttribute("role", "status");
     body.append(feedback);
@@ -270,23 +353,45 @@ function renderTransfer(body, id, params) {
     renderV3AccessNotice(body, "receipt");
     return;
   }
-  pingClues.add("transfer-verified");
-  save();
-  const lastPostal = transferRows.at(-1).postal;
-  body.append(node("h3", "05 · 原始联络点"),
-    marked("p", "姓名 **林一**。内部地址码 **" + lastPostal + "**。接转地点为 **京海市立医院东院区住院部，松桥路 18 号**。", "complete-note"),
-    marked("p", "回执已核验。可致电说明实际接转地点。"),
-    tabLink("查京海市立医院的公开名录", "directory"),
-    tabLink("向共享人核对接转记录", "contacts/ping"),
-    tabLink("京海警方求助入口", "contacts/police"));
+  renderPickupSlip(body);
 }
 
 const reportSections = [
-  ["送院与交班", ["archive/transfer", "evidence/admissions", "evidence/handover", "evidence/pickup", "evidence/consent"]],
-  ["补品的发放和检验", ["archive/medicine", "evidence/dispatch", "evidence/lab"]],
-  ["王多丽的手术与冯如签字", ["archive/surgery", "archive/control", "evidence/operation", "evidence/payment", "evidence/escort"]],
-  ["接班安排", ["archive/letter", "evidence/board"]],
+  ["送院与交班", [
+    ["archive/transfer", "evidence/pickup", "evidence/consent"],
+    ["archive/transfer", "evidence/admissions", "evidence/handover"],
+    ["archive/transfer", "correspondence/chat-2026", "evidence/consent"],
+  ]],
+  ["补品的发放和检验", [
+    ["evidence/lab", "evidence/dispatch"],
+    ["evidence/lab", "archive/medicine", "evidence/handover"],
+  ]],
+  ["王多丽的手术与知情记录", [
+    ["archive/surgery", "evidence/operation", "evidence/payment"],
+    ["archive/surgery", "evidence/operation", "archive/control", "evidence/escort"],
+  ]],
+  ["审计与动机", [["archive/audit-2024", "evidence/board", "evidence/ward-camera"]]],
 ];
+
+const reportQuestions = {
+  "archive/transfer": "值班员接到了谁的指令？",
+  "correspondence/chat-2026": "林一在落地前亲口说过什么？",
+  "evidence/pickup": "机场记录能证明他几点才落地吗？",
+  "evidence/consent": "登记表什么时候就已勾了本人同意？",
+  "evidence/admissions": "五月那一批人由谁一起签进医院？",
+  "evidence/handover": "当班人员实际记下了什么？",
+  "evidence/lab": "那一批的留样检验得出了什么结果？",
+  "evidence/dispatch": "收到检验回执以后，谁签字让这批货继续发？",
+  "archive/medicine": "是谁要求照原单继续发放的？",
+  "archive/surgery": "是谁在改期前打了那通电话？",
+  "evidence/operation": "术前意见和实际执行的日期对得上吗？",
+  "evidence/payment": "同一件号的款项由谁经手？",
+  "archive/control": "冯如在林一回国前承认知道了什么？",
+  "evidence/escort": "冯如得知儿子被送院后，申请了什么？",
+  "archive/audit-2024": "哪份计划把关联交易、公益资金和医疗投资列入复查？",
+  "evidence/ward-camera": "在父亲床边，谁亲口说起哥哥的阴影？",
+  "evidence/board": "林海准备让哪一代人接手国内业务？",
+};
 
 function evidenceLinks(message) {
   return new Set(message.split(/[\s,，;；、]+/u).map(part => {
@@ -299,8 +404,8 @@ function evidenceLinks(message) {
 
 function hasOriginalPost(text) {
   const compact = text.normalize("NFKC").replace(/\s+/gu, "");
-  return (compact.includes("我是京海的林一") && compact.includes("我被困在一处医院")) ||
-    evidenceLinks(text).has("thread/help");
+  return (compact.includes("我是京海的林一") && (compact.includes("我被困住了") || compact.includes("我被困在一处医院"))) ||
+    (compact.includes("值班室") && compact.includes("表叔") && compact.includes("林博览")) || evidenceLinks(text).has("thread/help");
 }
 
 function reportReferenceText(value) {
@@ -310,20 +415,30 @@ function reportReferenceText(value) {
 function missingReportSections(text) {
   const links = evidenceLinks(text);
   const references = reportReferenceText(text);
-  return reportSections.filter(([, records]) => records.some(route => {
+  function cited(route) {
     const [section, id] = route.split("/");
     const record = webSites[section].pages[id];
-    if (!canReadV3Page(record.access) || (section === "archive" && !archiveAccessed)) return true;
-    return !links.has(route) && !references.includes(reportReferenceText(record.title));
-  })).map(([subject]) => subject);
+    if (!canReadV3Page(record.access) || (section === "archive" && !archiveAccessed)) return false;
+    return links.has(route) || references.includes(reportReferenceText(record.title));
+  }
+  const questions = [];
+  for (const [subject, alternatives] of reportSections) {
+    const gaps = alternatives.map(chain => chain.filter(route => !cited(route)));
+    if (gaps.some(missing => !missing.length)) continue;
+    const [nearest] = gaps.sort((a, b) => a.length - b.length);
+    questions.push(subject + "｜" + reportQuestions[nearest[0]]);
+  }
+  return questions;
 }
 
 function replyFromPing(text) {
   const compact = text.normalize("NFKC").replace(/\s+/gu, "");
-  if (pingClues.has("diary") && compact.includes("院外康复转运")) {
+  const cited = evidenceLinks(text);
+  if (pingClues.has("diary") && (compact.includes("院外康复转运") || cited.has("registry/project") || cited.has("company/transport"))) {
     pingClues.add("receipt");
     return "这张是 **05**，我藏了一份。付款单也在下面。日记上三处页脚的字是我留的，顺序在最后一页。";
   }
+  if (pingClues.has("diary") && (cited.has("feng/project-attachment") || normalizeProjectCode(text) === ruchuProjectCode)) return "我记得那八次阅读课。你看签收联最后一栏，后来核对联系人时，又查过哪个项目？";
   if (hasOriginalPost(text)) {
     pingClues.add("diary");
     return WebContacts.ping.success;
@@ -344,7 +459,7 @@ function renderContacts(body, id) {
   const contact = WebContacts[id];
   const call = activeCall?.id === id ? activeCall : undefined;
   body.append(marked("p", contact.summary));
-  if (!contact.phone || call?.connected) body.append(marked("p", contact.initial, "web-reply"));
+  if (contact.initial && (!contact.phone || call?.connected) && !(id === "nurse" && openingProgress.nurseHungUp)) body.append(marked("p", contact.initial, "web-reply"));
   const received = contactMessages[id] ?? [];
   for (const exchange of received) {
     body.append(node("p", exchange.message, "forum-outgoing"),
@@ -387,23 +502,28 @@ function renderContacts(body, id) {
         render(true);
       } else dialContact(id);
     });
-    const status = node("span", call ? call.connected ? "通话中" : "拨号中…" : "未接通", "record-origin");
+    const unanswered = contact.unanswered || (id === "nurse" && openingProgress.nurseHungUp);
+    const status = node("span", call?.connected && unanswered ? "无人接听" : call ? call.connected ? "通话中" : "拨号中…" : "未接通", "record-origin");
     status.setAttribute("role", "status");
     controls.append(contactNumberButton(id), dial, status);
     body.append(controls);
-    if (!call?.connected) return;
+    if (!call?.connected || unanswered) return;
+    if (renderOpeningPhone(body, id, call)) return;
     if (id !== "ping") {
       const emergency = id === "police" && !ending;
       const ask = button(emergency ? "报告林一被困" : "询问林一的情况");
       ask.addEventListener("click", () => recordExchange(emergency ? "我看到一条求救帖。发帖的人说自己叫林一，被困在医院里。" : "请问你知道林一现在的情况吗？", ending === "rescued"
         ? "现场已经完成接应，后续请等警方的消息。" : contact.blocked));
       controls.append(ask);
+      const handoff = button("问地址会交给谁");
+      handoff.addEventListener("click", () => recordExchange("如果我告诉你地点，接下来谁会收到？", contact.handoff));
+      if (!ending) controls.append(handoff);
     }
     if (pingClues.has("transfer-verified")) {
       const disclose = button(id === "police" && !ending ? "报警并告知林一的地址" : "告知林一的地址");
       disclose.addEventListener("click", () => {
         const previousRoom = pingClues.has("room");
-        const address = "林一在京海市立医院东院区住院部，松桥路 18 号。" + (previousRoom ? "床位是 201。" : "");
+        const address = "林一在青山康宁疗养中心东院区住院部，松桥路 18 号。" + (previousRoom ? "床位是 201。" : "");
         if (id === "ping") {
           pingClues.add("room");
           recordExchange(address, "我问到了。东院区住院部，**201**。告诉院外能接应的人。别提我的名字。");
@@ -436,6 +556,25 @@ function renderContacts(body, id) {
     message.placeholder = "写下情况，可注明原件标题或粘贴材料网址。";
   }
   form.append(label, message);
+  if (id === "report" && bookmarks.size) {
+    const picker = node("select");
+    picker.setAttribute("aria-label", "从收藏夹引用原件");
+    picker.add(new Option("从收藏夹引用原件…", ""));
+    for (const [route, title] of bookmarks) picker.add(new Option(title, route));
+    picker.addEventListener("change", () => {
+      if (!picker.value) return;
+      const [path, query] = picker.value.split("?");
+      const [section, id] = path.split("/");
+      const citation = addressFor(section, id, new URLSearchParams(query));
+      if (citation && !evidenceLinks(message.value).has(path)) {
+        message.value = (message.value.trimEnd() + "\n" + citation).trimStart();
+        message.dispatchEvent(new Event("input"));
+      }
+      picker.value = "";
+      message.focus();
+    });
+    form.append(picker);
+  }
   form.append(button(contact.phone ? "说出这句话" : "确认提交调查报告", "submit"));
   form.addEventListener("submit", event => {
     event.preventDefault();
@@ -456,7 +595,7 @@ function renderContacts(body, id) {
           reply = contact.success;
           outcome = "truth";
         } else reply = "材料收到了。若林一还有危险，请从紧急求助入口提交地址。";
-      } else reply = "还要补交这几项的原件或录音：**" + missing.join("、") + "**。";
+      } else reply = "本次已核实 " + (reportSections.length - missing.length) + " 组。请沿以下疑点补充出处。\n\n" + missing.join("\n");
     }
     recordExchange(text, reply, outcome);
   });
@@ -466,6 +605,9 @@ function renderContacts(body, id) {
 function renderWebPage(body, section, id, params) {
   const webPage = webSites[section].pages[id ?? ""];
   if (!canReadV3Page(webPage.access)) renderV3AccessNotice(body, webPage.access);
+  else if (section === "blog" && renderOpeningBlog(body, id)) return;
+  else if (section === "company" && ["admin", "workspace"].includes(id)) renderCompanyAccount(body, id);
+  else if (section === "clinical" && id === "login") renderClinicalLogin(body);
   else if (section === "memorial" && !id) renderMemorialSearch(body);
   else if (section === "evidence" && id === "ward-camera") {
     renderWardCamera(body);
@@ -482,9 +624,25 @@ function renderWebPage(body, section, id, params) {
       body.append(marked("p", result.text, "complete-note"));
       renderWebBlocks(body, caseEndingScenes[id], section);
       body.append(tabLink("查看京海晚报后续报道", "press/case-report"));
+      if (id === "group" || id === "mother") {
+        const reconsider = button("回到告知地址前");
+        reconsider.addEventListener("click", () => {
+          const recipient = endingContact || id;
+          contactMessages[recipient]?.pop();
+          ending = undefined;
+          endingContact = undefined;
+          save();
+          goBrowser("#contacts/" + recipient);
+        });
+        body.append(reconsider);
+      }
+      if (id === "rescued") body.append(marked("blockquote", "林一：我在床垫下面摸到一张折纸，旁边就是那把刀。陈护士那晚当班，你可以问她。我也同意把纸条交给你们。"),
+        tabLink("问陈念当晚看到什么", "evidence/nurse-statement"),
+        tabLink("回到妹妹留过号码的公开相册", "album"));
+      if (id === "truth" && pingClues.has("witness")) body.append(node("p", "结案附记｜那张折纸和 03:42 的登记各装进一个证物袋。陈念在你整理的笔录旁签了字。林一留下了纸条的复印件。"));
       if (id === "truth") {
         renderCaseMusic(body, "归途", "return-score.mp3", true);
-        body.append(tabLink("查看未寄出的信", "correspondence/mail"));
+        body.append(tabLink("拆开写着「给哥哥」的信", "correspondence/mail"));
       }
       if (id === "rescued" || id === "truth") body.append(
         tabLink("查看救援记录", "evidence/rescue"), link("警方收证", "contacts/report"),
@@ -496,7 +654,10 @@ function renderWebPage(body, section, id, params) {
       const restart = button("从求救帖重来");
       restart.className = "web-note-action";
       restart.addEventListener("click", () => {
+        openingProgress = {};
         forumStep = 0;
+        readSources.clear();
+        resumeRoute = "";
         pingClues.clear();
         albumAccountOpen = false;
         albumArchiveOpened = false;
@@ -541,6 +702,22 @@ function renderWebPage(body, section, id, params) {
       if (query) return;
     }
     renderWebBlocks(body, webSites[section].pages[id ?? ""].blocks, section);
+    if (section === "feng" && id === "project-attachment" && openingProgress.blogEmployee) {
+      const envelope = node("details", "", "source-note");
+      envelope.append(node("summary", "同一账号贴纸 · 展开归档员的抄录"),
+        node("p", "旧副本：档案号去掉里面的横线，接一条短横线；最后四位抄林海休养公告的月日。"),
+        tabLink("核对林氏集团公告", "company/health"));
+      body.append(envelope);
+    }
+    if (section === "company" && id === "team" && pingClues.has("diary")) {
+      body.append(node("p", "旧版通讯录附页　林海 LH003　林博览 " + openingFacts.adminUser + "　Katty KT028"));
+    }
+    if (section === "correspondence" && id === "chat-2026") {
+      body.append(reportAttachment("把落地前的对话附入报告草稿", "6 月 20 日 18:35，林一说飞机仍在排队降落。", ["correspondence/chat-2026"]));
+    }
+    if (archiveAccessed && timingSources.includes(section + "/" + id)) body.append(tabLink("回到 E-0620 对时表", "archive/transfer"));
+    if (section === "archive" && id === "transfer") renderTimeComparison(body);
+    if (section === "evidence" && id === "nurse-statement") renderSourceNote(body, "witness");
     if (id && section === "registry") body.append(link("返回站内搜索", section));
   }
 }

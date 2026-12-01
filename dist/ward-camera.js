@@ -3,9 +3,9 @@
 const wardCameraMedia = new URL("assets/evidence/", document.currentScript.src);
 const wardCameraDialogue = [
   { start: 13, end: 17, text: "哥，你以前总说，我这辈子不愁吃穿。" },
-  { start: 17, end: 22, text: "可是你有没有想过，我从来就不想只是不愁吃穿？" },
+  { start: 17, end: 22, text: "可是你有没有想过，这些是我想要的吗？" },
   { start: 22, end: 29, text: "我努力了一辈子，所有人都觉得，那是因为我有个好哥哥。" },
-  { start: 29, end: 33, text: "你对我越好，我就越像个笑话。" },
+  { start: 29, end: 33, text: "只有你不在了，我才有机会展示我自己的能力，我才能从你的阴影里出来。" },
 ];
 const wardCameraVisits = [[0, "05 月 28 日"], [5, "06 月 09 日"], [10, "06 月 18 日"]];
 

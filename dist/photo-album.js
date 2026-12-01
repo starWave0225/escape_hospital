@@ -16,11 +16,11 @@ const privateAlbumPhotos = [
   { file: "private/old-birthday-album", caption: "七岁那天" },
 ];
 const albumMessage = "哥哥真的回来了。\n可是妈妈不敢救他。\n我得想想办法。";
-const albumMessageDate = "2026 年 6 月 21 日 03:16";
+const albumMessageDate = "2026 年 6 月 23 日 03:16";
 
 function renderAlbumMessage(body) {
   body.append(node("p", "Ping_0518 · " + albumMessageDate, "record-origin"),
-    marked("blockquote", albumMessage), tabLink("回京海街坊的站内私信", "inbox"));
+    marked("blockquote", albumMessage), tabLink("把这条留言附到给林一的私信", "inbox?attach=blog/update"));
 }
 
 function renderAlbumLogin(body, destination) {
@@ -38,7 +38,9 @@ function renderAlbumLogin(body, destination) {
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (credentialValue(username.input) !== "ping_0518" || credentialValue(password.input) !== "kanhai20140518") {
-      feedback.textContent = "用户名或密码不正确。";
+      feedback.textContent = credentialValue(username.input) !== "ping_0518"
+        ? "看看校园摄影展的投稿署名，旧账号里保留了下划线。"
+        : "账号认出来了。再看日志里的约定和照片背注，日期要写全年、月、日。";
       password.input.focus();
       password.input.select();
       return;
@@ -63,7 +65,7 @@ function renderSealedAlbum(body) {
 function renderPhotoAlbum(body, id) {
   const privateAlbum = id === "private";
   const singleFile = { bear: "lin-yi-on-sofa", overtime: "lin-bolan-briefcase" }[id];
-  const photos = privateAlbum ? privateAlbumPhotos : albumPhotos.filter(photo => !singleFile || photo.file === singleFile);
+  const photos = privateAlbum ? privateAlbumPhotos : albumPhotos.filter(photo => singleFile ? photo.file === singleFile : photo.file !== "lin-bolan-briefcase");
   if (privateAlbum) body.append(node("p", "2024 年初上传", "record-origin"));
   else body.append(node("p", "光影社区 · Ping_0518", "record-origin"));
   const gallery = node("ul", "", "photo-album-grid");
@@ -161,7 +163,8 @@ function renderPhotoAlbum(body, id) {
 
   body.append(gallery);
   if (privateAlbum || singleFile) body.append(link("返回公开相册", "album"));
-  if (privateAlbum) body.append(link("打开「还没有去过的海」", "album/sealed"));
+  if (privateAlbum) body.append(link("仅自己可见 · 林叔叔又在加班", "album/overtime"), tabLink("把这组照片附到给林一的私信", "inbox?attach=album/private"),
+    link("打开「还没有去过的海」", "album/sealed"));
   if (!privateAlbum && !singleFile) {
     body.append(link("小萍的时光盒子", "album/blog"),
       tabLink("个人博客首页", "blog"),

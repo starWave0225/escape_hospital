@@ -577,6 +577,18 @@
 .investigation .records-site[data-records="transport"] .web-record > * { padding-block: .45rem; border-bottom: 1px solid var(--paper-line); }
 .investigation .records-site[data-records="transport"] .web-record :nth-last-child(-n+2) { border-bottom: 0; }
 .records-site[data-records="transport"] :is(input, dd:last-child) { font-variant-numeric: tabular-nums; }
+.records-site .pickup-carbon {
+  margin-block: 1.25rem;
+  padding: 1rem clamp(.85rem, 3vw, 1.6rem) 1.35rem;
+  border: 1px solid #a3b5bc;
+  border-bottom-style: dashed;
+  background: #edf3f4;
+  color: #284759;
+  box-shadow: 2px 3px 0 #d6e0de;
+}
+.records-site .pickup-carbon table { width: 100%; border-collapse: collapse; }
+.records-site .pickup-carbon :is(th, td) { padding: .55rem; border: 1px solid #b8c8cb; text-align: left; }
+.records-site .pickup-carbon th { white-space: nowrap; }
 
 .investigation .case-page:has([data-records="receipt"]) {
   --records-band: #493b35;

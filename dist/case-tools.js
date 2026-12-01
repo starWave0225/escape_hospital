@@ -32,7 +32,8 @@ function caseSearchText(value) {
 function casePublicPages() {
   const entries = [
     ["career/lin-yi", "林一 · Lin Yi", ["林一 京海", "lin yi", "2026 海外硕士 北桥大学 海岬大学"], "公开履历与毕业动态。"],
-    ["profile", "夜班白茶 · 公开动态", [nurseProfileKeywords()], "京海街坊用户的公开发帖记录。"],
+    ["career/bai-xiaohe", openingNurseProfile.title, openingNurseProfile.aliases, "京海医疗系统精神科护理 · 惠民医院实习经历。"],
+    ["profile", "白茶bxh · 公开动态", [nurseProfileKeywords()], "京海街坊用户的公开发帖记录。"],
     ...forumThreads.filter(isPublished).map(thread => ["thread/" + thread.id, thread.title,
       [forumThreadKeywords(thread)], thread.author + " · " + thread.category]),
   ];
@@ -47,8 +48,6 @@ function casePublicPages() {
       entries.push([section + "/" + id, page.title, [...(page.aliases ?? []), site.title, text], summary]);
     }
   }
-  entries.push(["feng/projects?code=" + ruchuProjectCode, "如初教育 · 旧项目查询", [ruchuProjectCode],
-    "如初教育历史项目摘要。"]);
   return entries;
 }
 
@@ -59,6 +58,9 @@ function rankCaseSearch(query, sites) {
   const terms = needle.split(" ");
   const candidates = [...sites.map(([destination, title, description, keywords]) =>
     [destination, title, keywords, description]), ...casePublicPages()];
+  if (normalizeProjectCode(query) === normalizeProjectCode(ruchuProjectCode)) {
+    candidates.unshift(["feng/projects?code=" + ruchuProjectCode, "如初教育 · 旧项目查询", [query], "如初教育历史项目摘要。"]);
+  }
   return candidates.map(([destination, title, words, description]) => {
     const domain = domainFor(destination.split(/[/?]/u)[0]);
     const heading = caseSearchText(title);

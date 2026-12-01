@@ -58,6 +58,25 @@
   text-shadow: 0 1px 4px #000;
   overflow-wrap: anywhere;
 }
+.desktop-alert {
+  position: absolute;
+  right: clamp(1rem, 3vw, 2rem);
+  bottom: 5rem;
+  display: grid;
+  gap: .36rem;
+  width: min(21rem, calc(100% - 2rem));
+  padding: 1rem 1.2rem;
+  border: 1px solid #aecff050;
+  border-radius: .65rem;
+  color: #f5f8ff;
+  background: #162b43f7;
+  box-shadow: 0 .5rem 1.8rem #070f264d;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.desktop-alert small, .desktop-alert span { color: #c9def4; font-size: .8rem; }
+.desktop-alert:focus-visible, .desktop-alert:hover { outline: 2px solid #95c9ff; }
 .desktop-shortcut:hover, .desktop-shortcut:focus-visible { border-color: #c7ddff38; background: #a4ccff1c; }
 .phone-app-icon {
   display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: .65rem;
