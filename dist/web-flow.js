@@ -393,13 +393,14 @@ function renderContacts(body, id) {
     body.append(controls);
     if (!call?.connected) return;
     if (id !== "ping") {
-      const ask = button("询问林一的情况");
-      ask.addEventListener("click", () => recordExchange("请问你知道林一现在的情况吗？", ending === "rescued"
+      const emergency = id === "police" && !ending;
+      const ask = button(emergency ? "报告林一被困" : "询问林一的情况");
+      ask.addEventListener("click", () => recordExchange(emergency ? "我看到一条求救帖。发帖的人说自己叫林一，被困在医院里。" : "请问你知道林一现在的情况吗？", ending === "rescued"
         ? "现场已经完成接应，后续请等警方的消息。" : contact.blocked));
       controls.append(ask);
     }
     if (pingClues.has("transfer-verified")) {
-      const disclose = button("告知林一的地址");
+      const disclose = button(id === "police" && !ending ? "报警并告知林一的地址" : "告知林一的地址");
       disclose.addEventListener("click", () => {
         const previousRoom = pingClues.has("room");
         const address = "林一在京海市立医院东院区住院部，松桥路 18 号。" + (previousRoom ? "床位是 201。" : "");
@@ -507,8 +508,7 @@ function renderWebPage(body, section, id, params) {
         endContactCall();
         phoneNumber.value = "";
         phoneFeedback.hidden = true;
-        knownContacts.clear();
-        savedPhoneContacts.clear();
+        resetContacts();
         phoneSaveNotice.textContent = "";
         renderContactDirectory();
         for (const id of contactIds) {

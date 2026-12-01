@@ -119,6 +119,19 @@ let activeCall;
 let connectTimer;
 let phoneNoticeTimer;
 
+function resetContacts() {
+  knownContacts.clear();
+  savedPhoneContacts.clear();
+  for (const id of contactIds) {
+    if (WebContacts[id].inPhoneByDefault) {
+      knownContacts.add("contacts/" + id);
+      savedPhoneContacts.add(id);
+    }
+  }
+}
+
+resetContacts();
+
 try {
   const storedBookmarks = localStorage.getItem(bookmarksKey);
   const entries = storedBookmarks === null
@@ -391,11 +404,11 @@ function renderContactDirectory() {
     }
     links.push(item);
   }
-  contactsList.replaceChildren(...(links.length ? links : [node("li", "双击调查网页上的电话号码，即可存入通讯录。")]));
+  contactsList.replaceChildren(...links);
 }
 
 function formatContactNumber(number) {
-  return number.slice(0, 4) + " " + number.slice(4);
+  return number.replace(/^(\d{4})(\d{4})$/, "$1 $2");
 }
 
 function contactNumberButton(id) {
