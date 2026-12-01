@@ -23,6 +23,27 @@ function installOpeningBlog(sites) {
   }
 }
 
+function buildPersonalBlogCover(owner, heading, byline) {
+  const cover = node("header", "", "blog-cover");
+  const title = node("div", "", "blog-cover-title");
+  title.append(heading);
+  if (owner === "ping") title.append(node("p", byline, "v3-byline"));
+  const prints = node("div", "", "blog-cover-prints");
+  const files = owner === "ping"
+    ? [albumPhotoDirectory + "school-tree.jpg", albumPhotoDirectory + "windowsill-cat.jpg"]
+    : ["assets/diary/window-teacup.webp"];
+  for (const file of files) {
+    const print = node("span", "", "blog-cover-print");
+    const image = node("img");
+    image.alt = "";
+    image.src = file;
+    print.append(image);
+    prints.append(print);
+  }
+  cover.append(title, prints);
+  return cover;
+}
+
 function blogAnswer(value) {
   return String(value).normalize("NFKC").replace(/[\s\p{P}]/gu, "");
 }
@@ -222,6 +243,79 @@ function blogBoard(body) {
   body.append(link("回到小萍的空间", "blog/fengping"));
 }
 
+function fengRuPrivateDiary(body) {
+  const entries = node("section", "", "ru-private-diary");
+  const title = node("h3", "锁起来的几页");
+  title.tabIndex = -1;
+  entries.append(title);
+  renderWebBlocks(entries, [
+    ["h", "冬至 · 多的一副筷子"],
+    ["p", "林海又从海外寄了卡片。照片上人人跟前都有一碗汤。我也给小萍盛了一碗，放在她那个位置。小一收桌子的时候，我说先放着。等他睡了，我一个人把冷汤喝掉。"],
+    ["h", "三月 · 衣袖"],
+    ["p", "今天想起小一上学那会儿，一听见楼道里有人用钥匙就去开门。林海大概从来没听见过，一扇门开了又关是什么声音。我把那张全家福翻过去了。"],
+    ["p", "小萍那件蓝外套洗得发白，右边袖子沾了墨。我想问她怎么弄的，低头才发现笔在我右手里。"],
+    ["h", "夜里 · 已经发出的消息"],
+    ["p", "早上小一回了一句「我没忘」。我往上翻，昨晚两点发出去的是「笨笨熊，你还欠我一趟海」。我记得两点起来给小萍盖过被子。那句话是什么时候打的？我把手机扣在桌上，没舍得删。"],
+  ], "blog");
+  const margin = node("details", "", "ru-diary-margin");
+  margin.append(node("summary", "页角的铅笔字"),
+    node("p", "五月，替博览抄过一遍旧档口令。怕下次把横线落了，照原样记在这里：" + openingArchivePassword()));
+  entries.append(margin);
+  body.append(entries);
+  return title;
+}
+
+function renderFengRuWindowsill(body) {
+  const size = 3;
+  // Wick locations in birthday-windowsill.webp, measured as percentages, back row first.
+  const wicks = [
+    [61.24, 20.5], [67.20, 20.4], [72.67, 20.7],
+    [60.97, 32.2], [67.43, 32.4], [73.30, 32.3],
+    [61.32, 44.8], [67.49, 45.2], [73.56, 44.8],
+  ];
+  const lit = openingProgress.fengRuCandleGrid ?? Array(wicks.length).fill(true);
+  const footer = node("footer", "", "ru-candles");
+  const scene = node("div", "", "ru-windowsill");
+  scene.setAttribute("role", "group");
+  scene.setAttribute("aria-label", "窗台上的蜡烛，按从后到前、从左到右排列");
+  const status = node("span", "", "ru-candle-status");
+  status.setAttribute("role", "status");
+  footer.append(scene, status);
+
+  const candles = wicks.map(([x, y], index) => {
+    const candle = button("");
+    candle.className = "ru-candle";
+    candle.setAttribute("aria-label", "第 " + (index + 1) + " 支蜡烛");
+    candle.style.left = x + "%";
+    candle.style.top = y + "%";
+    candle.addEventListener("click", () => {
+      const row = Math.floor(index / size);
+      const column = index % size;
+      for (let next = 0; next < lit.length; next++) {
+        const distance = Math.abs(Math.floor(next / size) - row) + Math.abs(next % size - column);
+        if (distance <= 1) lit[next] = !lit[next];
+      }
+      openingProgress.fengRuCandleGrid = lit;
+      save();
+      const diary = update();
+      if (diary) diary.focus();
+    });
+    scene.append(candle);
+    return candle;
+  });
+  function update() {
+    const remaining = lit.filter(Boolean).length;
+    candles.forEach((candle, index) => {
+      candle.setAttribute("aria-pressed", String(lit[index]));
+      candle.disabled = remaining === 0;
+    });
+    status.textContent = remaining ? "亮着 " + remaining + " 支" : "蜡烛都熄了。";
+    if (remaining === 0) return fengRuPrivateDiary(body);
+  }
+  update();
+  return footer;
+}
+
 function renderOpeningBlog(body, id) {
   if (id === "fengping") blogHome(body);
   else if (id === "ping-board") blogBoard(body);
@@ -231,6 +325,7 @@ function renderOpeningBlog(body, id) {
       ["h", "下班晚了"], ["p", "林海走了以后，小一还是爱在放学的人堆里找他。我告诉他，想就想，没什么不好意思的。今天我下班晚，博览替我去接，带他绕了远路去吃馄饨。到家时小一把打包的那碗捂得热热的，说是留给妹妹的。"],
       ["h", "两张课桌"], ["p", "第一间教室是借来的。椅子脚有点晃，我拿旧日历垫住，孩子们来时谁也没发现。下个月要是还能招到一个班，就把窗边那张桌子换了。"],
     ], "blog");
+    body.append(node("p", "小萍总要等最后一点火光灭了，才肯许愿。", "ru-margin-note"));
   } else return false;
   return true;
 }

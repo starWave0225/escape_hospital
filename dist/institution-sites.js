@@ -38,6 +38,32 @@ const institutionHomeTitles = {
   parenting: "《育儿经》｜冯如谈家里两个孩子",
 };
 
+const institutionHomePhotos = {
+  clinical: "clinical",
+  huimin: "huimin",
+  "care-center": "qingshan",
+  directory: "qingshan",
+  "health-register": "health-register",
+  "care-guide": "care-guide",
+  "health-watch": "health-watch",
+  company: "lin-group",
+  feng: "ruchu",
+  foundation: "foundation",
+};
+
+function buildInstitutionBanner(section, heading) {
+  const banner = node("header", "", "site-home-banner");
+  const image = document.createElement("img");
+  image.alt = "";
+  image.width = 1680;
+  image.height = 672;
+  image.src = "assets/homepages/" + institutionHomePhotos[section] + ".webp";
+  const inner = node("div", "", "site-home-banner-inner");
+  inner.append(heading);
+  banner.append(image, inner);
+  return banner;
+}
+
 function buildInstitutionHeader(section, id, theme) {
   const bar = node("header", "", "institution-bar");
   const inner = node("div", "", "institution-inner institution-bar-inner");
@@ -63,6 +89,11 @@ function buildInstitutionHeader(section, id, theme) {
 }
 
 function buildInstitutionHeading(section, id, title, query) {
+  const heading = node("h2", title, "institution-heading");
+  heading.tabIndex = -1;
+  if (!id && institutionHomePhotos[section]) {
+    return { hero: buildInstitutionBanner(section, heading), heading };
+  }
   const hero = node("header", "", "institution-hero");
   const inner = node("div", "", "institution-inner institution-hero-inner");
   const copy = node("div", "", "institution-hero-copy");
@@ -75,11 +106,9 @@ function buildInstitutionHeading(section, id, title, query) {
     copy.append(path);
   }
 
-  const heading = node("h2", title, "institution-heading");
-  heading.tabIndex = -1;
   copy.append(heading);
   inner.append(copy);
-  if (section === "parenting" || (section === "feng" && !id)) inner.append(buildFounderPortrait(section));
+  if (section === "parenting") inner.append(buildFounderPortrait(section));
   hero.append(inner);
   return { hero, heading, copy };
 }
@@ -153,6 +182,7 @@ function renderInstitutionSite(container, section, id, params, renderContent) {
     body.prepend(node("h3", "研究生项目"));
   }
   if (section === "company" && !id) formatInstitutionAnnouncements(body);
+  if (section === "feng" && !id) body.prepend(buildFounderPortrait(section));
   if (section === "directory") formatInstitutionDirectory(body);
   site.append(bar, hero, body);
   container.replaceChildren(site);

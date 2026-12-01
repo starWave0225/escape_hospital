@@ -40,6 +40,7 @@ function renderV3Site(container, section, id, params, title) {
   const active = section + (id ? "/" + id : "");
   const frame = node("div", "", "v3-site");
   frame.dataset.skin = site.skin;
+  if (section === "blog") frame.dataset.blogOwner = id === "fengru" ? "ru" : "ping";
   const masthead = node("header", "", "v3-masthead");
   const toolbar = node("div", "", "v3-wrap v3-toolbar");
   const isNewBlog = section === "blog" && (id === "fengping" || id === "fengru" || id?.startsWith("ping-"));
@@ -59,13 +60,20 @@ function renderV3Site(container, section, id, params, title) {
   const article = node("article", "", "v3-article");
   const heading = node("h1", title);
   heading.tabIndex = -1;
-  article.append(heading);
-  if (page.byline && canReadV3Page(page.access)) article.append(node("p", page.byline, "v3-byline"));
+  frame.append(masthead);
+  if (section === "blog" && (!id || id === "fengping" || id === "fengru")) {
+    article.append(buildPersonalBlogCover(frame.dataset.blogOwner, heading, page.byline));
+  } else {
+    if (!id && institutionHomePhotos[section]) frame.append(buildInstitutionBanner(section, heading));
+    else article.append(heading);
+    if (page.byline && canReadV3Page(page.access)) article.append(node("p", page.byline, "v3-byline"));
+  }
   const body = node("div", "", "source-body v3-content");
   renderWebPage(body, section, id, params);
   article.append(body);
   layout.append(article);
-  frame.append(masthead, layout);
+  frame.append(layout);
+  if (section === "blog" && id === "fengru") frame.append(renderFengRuWindowsill(body));
   container.replaceChildren(frame);
   return heading;
 }

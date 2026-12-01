@@ -1,0 +1,30 @@
+Generated with built-in ImageGen. Each prompt uses the common prefix followed by the scene description.
+
+Use case: ads-marketing. Original photorealistic homepage banner image only for a fictional contemporary Chinese institution in a browser mystery game. Single cinematic wide 2.5:1 horizontal photograph. Main subjects and faces in right half, middle vertical band, so an HTML title can sit on the left over a quiet or shadowed area; keep subjects well inside right edge. Natural, believable, art-directed public-facing photography. Absolutely no lettering, signage, logos, graphical overlays, borders, dates, watermarks, text, split panels or UI.
+
+clinical.webp
+Architectural editorial wide photograph for the Jinghai municipal healthcare network. Long sunlit modern hospital atrium with a folded white ceiling, floor-to-ceiling clerestories and jade-tinted glass balustrades. Two tiny staff in blue scrubs walk away along the right-hand mezzanine, light and civic scale are the subject.
+
+huimin.webp
+Human-centered brochure photograph for Huimin teaching hospital. At a clinical practice station near a window, a middle-aged Chinese nurse educator in a white coat shows two adult trainees in understated blue scrubs how to correctly wrap a manual blood pressure cuff around a trainee's forearm. The three form a candid attentive group on the right, recognizable cuff and fabric, naturally posed hands, pale blue tiling behind. No patient details.
+
+qingshan.webp
+Serene brochure landscape photograph of the Qingshan rehabilitation center therapeutic garden, a simple low pale-brick garden pavilion and timber-covered accessible arcade on right, mature osmanthus and maples, gentle curved barrier-free garden path and dappled morning sunlight. Green canopy fills upper part. An ordinary modest mainland Chinese convalescent center, not a luxury hotel; completely unmarked grounds.
+
+lin-group.webp
+An annual-report architectural photograph for the Lin Group in the fictional Chinese coastal city of Jinghai. Seen from a waterfront pedestrian quay, a distinctive but credible twin-volume modern glass and bronze-fin headquarters on the right, and across the quiet river to the left a muted blue morning port skyline. Refined cool indigo and warm bronze reflections, human scale, elegant horizontal river line, no recognizable real landmark.
+
+ruchu.webp
+Documentary photograph for a small Chinese family education and cultural company. A sunny lived-in community classroom. In the right half an adult Chinese tutor crouches beside a shared child-height table where two pupils seen in three-quarter back view are making brightly colored paper birds and reading simple picture books. Warm honey wood, old cream paint, afternoon window light. The quiet teaching moment matters; no one poses for camera.
+
+foundation.webp
+Public-service documentary photograph for a Jinghai charitable foundation's community reading project. At an open-air neighbourhood book exchange beneath trees, young adult Chinese volunteers pass a stack of colourful thin children's picture books across a folding table to a visiting family. Natural civic event, wicker book crate in foreground, light tan canvas canopy, soft late-afternoon light, activity in right half.
+
+health-register.webp
+Restrained architectural photograph for the public medical registration office of Jinghai. A tidy municipal service hall, repeated pale oak bays and glazed counter windows receding in perspective, one adult citizen speaking to a seated clerk at the far right, cool slate-blue and warm paper tones. No readable signs, screens, posters, or papers.
+
+care-guide.webp
+Gentle editorial photograph for a Chinese family health education website. In a light neighbourhood consultation room a Chinese female adult clinician sits at eye level with an older Chinese woman in everyday clothes and listens, hands relaxed. Clear wall behind, soft sage and oatmeal palette, candid respectful moment, figures in right half, no medical records or text.
+
+health-watch.webp
+Documentary editorial photograph for a city health news publication. A reporter seen obliquely from behind holding a small plain audio recorder toward an adult Chinese health worker in a pale coat speaking outdoors on a shaded urban clinic terrace. Both anonymous, on the right, fresh green trees and hospital windows in bokeh, natural press photograph, no logos or text.
