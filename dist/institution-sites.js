@@ -6,8 +6,10 @@ const institutionSites = {
     navigation: [["研究生院", "university"], ["研究生项目", "university/project"], ["合作伙伴与奖助", "university/sponsorship"]],
   },
   company: {
-    brand: "林氏集团", mark: "林", detail: "LIN GROUP",
-    navigation: [["集团首页", "company"], ["公司公告", "company/health"], ["项目归档", "company/transport"], ["联系我们", "contacts/group"]],
+    brand: "林氏集团", mark: "", detail: "LIN GROUP",
+    navigation: [["首页", "company"],
+      ...Object.entries(companyChannels).map(([id, channel]) => [channel.title, "company/" + id]),
+      ["管理员登录", "company/admin"]],
   },
   registry: {
     brand: "企查查", mark: "查", detail: "企业信息查询",
@@ -51,6 +53,16 @@ const institutionHomePhotos = {
   foundation: "foundation",
 };
 
+function officePhoto(asset, caption) {
+  const photo = node("div", "", "office-photo");
+  photo.style.backgroundImage = "url(assets/homepages/" + asset + ".webp)";
+  const watching = openingProgress.companyFailures >= 3;
+  photo.classList.toggle("watching", watching);
+  photo.setAttribute("role", "img");
+  photo.setAttribute("aria-label", watching ? "照片里的人面无表情地望向镜头" : caption);
+  return photo;
+}
+
 function buildInstitutionBanner(section, heading) {
   const banner = node("header", "", "site-home-banner");
   const image = document.createElement("img");
@@ -80,7 +92,6 @@ function buildInstitutionHeader(section, id, theme) {
   for (const [label, route] of theme.navigation) {
     const anchor = route.split("/")[0] === section ? link(label, route, "institution-nav-link") : tabLink(label, route, "institution-nav-link");
     if (route === activeRoute) anchor.setAttribute("aria-current", "page");
-    else if (section === "company" && id === "representative" && route === "company/health") anchor.setAttribute("aria-current", "location");
     navigation.append(anchor);
   }
   inner.append(brand, navigation);
@@ -129,22 +140,6 @@ function buildFounderPortrait(section) {
   return portrait;
 }
 
-const institutionAnnouncements = {
-  "#company/health": ["2026-05-13", "05 / 13"],
-  "#company/representative": ["2026-05-26", "05 / 26"],
-};
-
-function formatInstitutionAnnouncements(body) {
-  for (const anchor of body.querySelectorAll(":scope > a")) {
-    const date = institutionAnnouncements[anchor.getAttribute("href")];
-    if (!date) continue;
-    const time = node("time", date[1], "institution-announcement-date");
-    time.dateTime = date[0];
-    anchor.classList.add("institution-announcement");
-    anchor.prepend(time);
-  }
-}
-
 function formatInstitutionDirectory(body) {
   const headings = [...body.querySelectorAll(":scope > h3")];
   if (!headings.length) return;
@@ -165,6 +160,7 @@ function renderInstitutionSite(container, section, id, params, renderContent) {
   if (section === "company" && id === "workspace" && openingProgress.companySignedIn) {
     return renderBolanOffice(container, params);
   }
+  if (section === "company") return renderCompanySite(container, id, renderContent);
   const theme = institutionSites[section];
   const query = params.get("q")?.trim();
   const title = id ? webSites[section]?.pages[id]?.title : institutionHomeTitles[section];
@@ -184,10 +180,130 @@ function renderInstitutionSite(container, section, id, params, renderContent) {
     }
     body.prepend(node("h3", "研究生项目"));
   }
-  if (section === "company" && !id) formatInstitutionAnnouncements(body);
   if (section === "feng" && !id) body.prepend(buildFounderPortrait(section));
   if (section === "directory") formatInstitutionDirectory(body);
   site.append(bar, hero, body);
+  container.replaceChildren(site);
+  return heading;
+}
+
+function companyList(articles) {
+  const list = node("div", "", "company-list");
+  for (const [label, id] of articles) {
+    const row = link("", "company/" + id, "company-row");
+    row.append(node("small", label), node("strong", webSites.company.pages[id].title));
+    list.append(row);
+  }
+  return list;
+}
+
+function companyReport() {
+  const report = link("", "company/offices", "company-report");
+  report.append(officePhoto("office-reporter", "记者在京海港滨水步道出镜"),
+    node("small", "全球业务　/　驻站报道"), node("strong", webSites.company.pages.offices.title));
+  return report;
+}
+
+function renderCompanyHome(site, heading) {
+  const hero = node("section", "", "company-hero");
+  const backdrop = node("div", "", "company-backdrop");
+  const inner = node("div", "", "institution-inner company-hero-inner");
+  const copy = node("div", "", "company-slide");
+  copy.setAttribute("aria-live", "polite");
+  const controls = node("div", "", "company-controls");
+  const select = index => {
+    const [topic, title, summary, action, id, asset] = companySlides[index];
+    backdrop.dataset.asset = asset;
+    backdrop.replaceChildren();
+    if (asset !== "lin-group") backdrop.append(officePhoto(asset, topic));
+    heading.textContent = title;
+    copy.replaceChildren(heading, node("p", summary), link(action, "company/" + id, "company-action"));
+    for (const [i, control] of [...controls.children].entries()) {
+      control.setAttribute("aria-pressed", String(i === index));
+    }
+  };
+  companySlides.forEach(([topic], index) => {
+    const control = button(topic);
+    control.addEventListener("click", () => select(index));
+    controls.append(control);
+  });
+  select(0);
+  inner.append(copy, controls);
+  hero.append(backdrop, inner);
+
+  const news = node("section", "", "institution-inner company-news");
+  const columns = node("div", "", "company-news-columns");
+  const notices = node("div");
+  const header = node("div", "", "company-news-header");
+  header.append(node("h3", "集团公告"), link("全部公告　→", "company/announcements", "company-more"));
+  notices.append(header, companyList(companyChannels.announcements.articles));
+  columns.append(companyReport(), notices);
+  news.append(columns);
+  const features = node("div", "", "company-features");
+  for (const [id, story] of [["about", "brothers"], ["community", "family"]]) {
+    const card = link("", "company/" + story, "company-feature");
+    card.append(node("small", companyChannels[id].title), node("strong", webSites.company.pages[story].title));
+    features.append(card);
+  }
+  news.append(features);
+  site.append(hero, news);
+}
+
+function renderCompanyChannel(body, id) {
+  const channel = companyChannels[id];
+  body.append(node("p", channel.intro, "company-intro"));
+  if (id === "business") {
+    const offices = node("div", "", "company-offices");
+    for (const [asset, name, service] of [
+      ["office-jinghai", "京海办公室", "供应商遴选、样品确认、批次品控与出运协调"],
+      ["office-overseas", "海外办公室", "订单受理、到港验收、本地交付与售后服务"],
+    ]) {
+      const office = node("article");
+      office.append(officePhoto(asset, name), node("h3", name), node("p", service));
+      offices.append(office);
+    }
+    body.append(offices);
+  }
+  body.append(companyList(channel.articles));
+}
+
+function renderCompanySite(container, id, renderContent) {
+  const site = node("div", "", "institution-site company-site");
+  site.dataset.site = "company";
+  site.dataset.page = id || "home";
+  const channel = Object.keys(companyChannels).find(key =>
+    companyChannels[key].articles.some(([, article]) => article === id));
+  const bar = buildInstitutionHeader("company", id, institutionSites.company);
+  if (channel) bar.querySelector('a[href="#company/' + channel + '"]').setAttribute("aria-current", "location");
+  site.append(bar);
+
+  let heading;
+  if (!id) {
+    heading = node("h2");
+    heading.tabIndex = -1;
+    renderCompanyHome(site, heading);
+  } else {
+    const header = buildInstitutionHeading("company", id, webSites.company.pages[id].title);
+    heading = header.heading;
+    const crumbs = header.hero.querySelector(".institution-crumbs");
+    crumbs.lastElementChild.remove();
+    if (channel) crumbs.append(link(companyChannels[channel].title, "company/" + channel, "institution-crumb-home"));
+    const body = node("div", "", "source-body institution-content institution-inner");
+    if (Object.hasOwn(companyChannels, id)) renderCompanyChannel(body, id);
+    else {
+      body.classList.add("company-article");
+      renderContent(body);
+      if (channel) body.append(link("←　返回" + companyChannels[channel].title, "company/" + channel, "company-return"));
+    }
+    site.append(header.hero, body);
+  }
+  const footer = node("footer", "", "company-footer");
+  const links = node("nav", "", "institution-inner");
+  links.setAttribute("aria-label", "林氏集团页脚导航");
+  links.append(link("© 林氏集团　LIN GROUP", "company", "company-copyright"));
+  for (const [label, route] of institutionSites.company.navigation.slice(1)) links.append(link(label, route, "company-footer-link"));
+  footer.append(links);
+  site.append(footer);
   container.replaceChildren(site);
   return heading;
 }

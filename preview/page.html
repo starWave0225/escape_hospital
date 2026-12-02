@@ -9,14 +9,14 @@
   <meta name="description" content="京海街坊的都市传说板，讨论京海本地怪谈、旧闻和亲身经历。">
   <title>都市传说板 · 京海街坊</title>
   <link rel="stylesheet" href="investigation.css?v=7">
-  <link rel="stylesheet" href="desktop.css?v=7">
-  <link rel="stylesheet" href="forum.css?v=3">
+  <link rel="stylesheet" href="desktop.css?v=8">
+  <link rel="stylesheet" href="forum.css?v=4">
   <link rel="stylesheet" href="profile.css?v=3">
-  <link rel="stylesheet" href="map-lookup.css?v=2">
-  <link rel="stylesheet" href="web-flow.css?v=7">
+  <link rel="stylesheet" href="map-lookup.css?v=3">
+  <link rel="stylesheet" href="web-flow.css?v=9">
   <link rel="stylesheet" href="records-site.css?v=5">
   <link rel="stylesheet" href="press-site.css?v=4">
-  <link rel="stylesheet" href="institution-sites.css?v=2">
+  <link rel="stylesheet" href="institution-sites.css?v=4">
   <link rel="stylesheet" href="bolan-office.css?v=1">
   <link rel="stylesheet" href="photo-album.css?v=4">
   <link rel="stylesheet" href="web-v3-sites.css">
@@ -24,35 +24,35 @@
   <link rel="stylesheet" href="ward-camera.css">
   <link rel="stylesheet" href="archive-login.css?v=6">
   <link rel="stylesheet" href="case-publication.css?v=4">
-  <script src="forum-thread.js?v=6" defer></script>
+  <script src="forum-thread.js?v=8" defer></script>
   <script src="forum-legends.js?v=2" defer></script>
-  <script src="map-lookup.js?v=3" defer></script>
+  <script src="map-lookup.js?v=5" defer></script>
   <script src="web-public.js?v=10" defer></script>
   <script src="web-evidence.js?v=13" defer></script>
   <script src="web-v3-pages.js?v=4" defer></script>
   <script src="case-publication.js?v=2" defer></script>
   <script src="web-contacts.js?v=9" defer></script>
-  <script src="opening-flow.js?v=2" defer></script>
-  <script src="opening-public.js?v=2" defer></script>
+  <script src="opening-flow.js?v=3" defer></script>
+  <script src="opening-public.js?v=6" defer></script>
   <script src="blog-piano.js?v=4" defer></script>
-  <script src="opening-blog.js?v=15" defer></script>
-  <script src="web-flow.js?v=27" defer></script>
-  <script src="source-notes.js?v=3" defer></script>
-  <script src="case-tools.js?v=6" defer></script>
+  <script src="opening-blog.js?v=20" defer></script>
+  <script src="web-flow.js?v=29" defer></script>
+  <script src="source-notes.js?v=4" defer></script>
+  <script src="case-tools.js?v=8" defer></script>
   <script src="records-site.js?v=4" defer></script>
   <script src="diary.js" defer></script>
   <script src="press-site.js?v=8" defer></script>
-  <script src="institution-sites.js?v=5" defer></script>
-  <script src="bolan-office.js?v=1" defer></script>
+  <script src="institution-sites.js?v=8" defer></script>
+  <script src="bolan-office.js?v=2" defer></script>
   <script src="photo-album.js?v=11" defer></script>
   <script src="web-v3-sites.js?v=10" defer></script>
   <script src="ward-camera.js?v=2" defer></script>
   <script src="archive-login.js?v=6" defer></script>
-  <script src="investigation.js?v=30" defer></script>
+  <script src="investigation.js?v=35" defer></script>
 </head>
 <body class="investigation">
   <main class="desktop-view" id="desktop-view" aria-label="Windows 11 桌面">
-    <button class="desktop-alert" type="button" id="case-notification"><small>京海街坊 · 02:47</small><strong>有人在值班室发了一条求救帖</strong><span>打开帖子</span></button>
+    <button class="desktop-alert" type="button" id="case-notification"><small>京海街坊 · 02:47</small><strong>有一条新帖</strong><span>打开帖子</span></button>
     <div class="desktop-shortcuts">
       <button type="button" class="desktop-shortcut" data-open-browser>
         <span class="desktop-icon" aria-hidden="true"></span>
@@ -139,19 +139,28 @@
   </div>
   <aside class="browser-panel" id="browser-contacts" aria-labelledby="browser-contacts-heading" hidden>
     <header class="phone-heading">
-      <h2 id="browser-contacts-heading">手机</h2>
+      <h2 id="browser-contacts-heading">通讯录</h2>
       <button type="button" id="phone-close" aria-label="关闭手机">×</button>
     </header>
-    <h3 class="browser-contact-heading">通讯录</h3>
-    <ul id="browser-contacts-list"></ul>
-    <small>双击调查网页上的电话号码，可添加联系人。</small>
-    <form class="browser-dialer" id="browser-dialer">
-      <label for="phone-number">电话号码</label>
-      <input id="phone-number" type="tel" inputmode="tel" autocomplete="off" maxlength="24">
-      <div class="browser-keypad" id="browser-keypad" aria-label="拨号盘"></div>
-      <button type="submit">拨打</button>
-      <p id="phone-feedback" role="status" hidden></p>
-    </form>
+    <section class="phone-pane" id="phone-directory" role="tabpanel" aria-labelledby="directory-tab">
+      <ul id="browser-contacts-list"></ul>
+      <small>双击网页上的电话号码即可添加联系人。</small>
+    </section>
+    <section class="phone-pane" id="phone-pad" role="tabpanel" aria-labelledby="dialer-tab" hidden>
+      <form class="browser-dialer" id="browser-dialer">
+        <input id="phone-number" aria-label="电话号码" type="tel" inputmode="tel" autocomplete="off" maxlength="24">
+        <div class="browser-keypad" id="browser-keypad" aria-label="拨号盘"></div>
+        <div class="phone-actions">
+          <button type="submit" class="phone-handset" aria-label="拨打"></button>
+          <button type="button" id="phone-delete" aria-label="退格">⌫</button>
+        </div>
+      </form>
+    </section>
+    <p id="phone-feedback" role="status" hidden></p>
+    <div class="phone-tabs" role="tablist" aria-label="手机">
+      <button type="button" role="tab" id="directory-tab" aria-controls="phone-directory" aria-selected="true">通讯录</button>
+      <button type="button" role="tab" id="dialer-tab" aria-controls="phone-pad" aria-selected="false" tabindex="-1">拨号键盘</button>
+    </div>
   </aside>
   <p class="phone-save-notice" id="phone-save-notice" role="status"></p>
   <section class="desktop-start" id="desktop-start" aria-label="开始菜单" hidden>

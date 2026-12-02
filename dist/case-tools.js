@@ -18,62 +18,9 @@ function credentialValue(input) {
   return input.value.normalize("NFKC").trim().toLowerCase();
 }
 
-const caseCodeAliases = {
-  "林一": ["lin yi"],
-  "青山康宁": ["青山疗养院", "青山康宁疗养院"],
-  "往生纪念馆": ["网络纪念馆", "网上纪念馆"],
-};
-
 function caseSearchText(value) {
   return normalizeSearch(value).replace(/^[“”‘’「」『』《》"']+|[“”‘’「」『』《》"']+$/gu, "")
     .trim().replace(/[‐‑‒–—−]/gu, "-").replace(/\s+/gu, " ");
-}
-
-function casePublicPages() {
-  const entries = [
-    ["career/lin-yi", "林一 · Lin Yi", ["林一 京海", "lin yi", "2026 海外硕士 北桥大学 海岬大学"], "公开履历与毕业动态。"],
-    ["career/bai-xiaohe", openingNurseProfile.title, openingNurseProfile.aliases, "京海医疗系统精神科护理 · 惠民医院实习经历。"],
-    ["profile", "白茶bxh · 公开动态", [nurseProfileKeywords()], "京海街坊用户的公开发帖记录。"],
-    ...forumThreads.filter(isPublished).map(thread => ["thread/" + thread.id, thread.title,
-      [forumThreadKeywords(thread)], thread.author + " · " + thread.category]),
-  ];
-  for (const [section, site] of Object.entries(webSites)) {
-    if (site.searchable === false || ["transfer", "contacts"].includes(section)) continue;
-    for (const [id, page] of Object.entries(site.pages)) {
-      if (!id || page.access || page.indexed === false) continue;
-      const text = (page.blocks ?? []).filter(([type]) => ["p", "h", "fields", "quote"].includes(type))
-        .map(([, value]) => Array.isArray(value) ? value.flat().join(" ") : value).join(" ").replaceAll("**", "");
-      const summary = page.description ?? page.byline ?? (page.blocks ?? []).find(([type]) => type === "p")?.[1]?.replaceAll("**", "")
-        ?? site.description;
-      entries.push([section + "/" + id, page.title, [...(page.aliases ?? []), site.title, text], summary]);
-    }
-  }
-  return entries;
-}
-
-function rankCaseSearch(query, sites) {
-  const original = caseSearchText(query);
-  const matchedAlias = Object.entries(caseCodeAliases).find(([, values]) => values.includes(original));
-  const needle = matchedAlias?.[0] ?? original;
-  const terms = needle.split(" ");
-  const candidates = [...sites.map(([destination, title, description, keywords]) =>
-    [destination, title, keywords, description]), ...casePublicPages()];
-  if (normalizeProjectCode(query) === normalizeProjectCode(ruchuProjectCode)) {
-    candidates.unshift(["feng/projects?code=" + ruchuProjectCode, "如初教育 · 旧项目查询", [query], "如初教育历史项目摘要。"]);
-  }
-  return candidates.map(([destination, title, words, description]) => {
-    const domain = domainFor(destination.split(/[/?]/u)[0]);
-    const heading = caseSearchText(title);
-    const aliases = words.map(caseSearchText);
-    const text = [heading, domain, ...aliases].join(" ");
-    const compact = value => value.replace(/\s/gu, "");
-    const matches = terms.every(term => text.includes(term)) || compact(text).includes(compact(needle));
-    const scope = destination.includes("/") ? 0 : 2;
-    const score = matches ? 1 + scope + (heading === needle ? 19 : 0) +
-      (heading.includes(needle) ? 7 : 0) + (aliases.includes(needle) ? 14 : 0) +
-      terms.filter(term => heading.includes(term)).length * 2 : 0;
-    return { destination, title, description: description?.slice(0, 125) ?? "", domain, score };
-  }).filter(item => item.score).sort((left, right) => right.score - left.score).slice(0, 22);
 }
 
 function renderCaseMessages(body, messages) {

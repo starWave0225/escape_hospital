@@ -2,7 +2,7 @@
 
 const openingNurseProfile = {
   title: "白小菏｜精神科护理 · 京海医疗系统",
-  description: "公开职业履历。现任护理方向、实习经历与工作联络方式。",
+  description: "公开职业履历。现任护理方向、实习经历。",
   aliases: ["白小菏", "白小菏 领英", "白小菏 电话", "Bai Xiaohe", "京海医疗系统 精神科护理"],
   blocks: [
     ["image", "assets/portraits/night-nurse.webp", "白小菏 · 职业档案头像", "portrait"],
@@ -10,7 +10,6 @@ const openingNurseProfile = {
     ["fields", [["任职机构", "京海医疗系统护理部"], ["岗位", "精神科护理 · 住院夜班机动支援"], ["轮班地点", "由护理部按月派驻成员单位"]]],
     ["h", "实习与荣誉"],
     ["p", "2023 年在惠民医院完成临床实习，获年度优秀实习医护。"],
-    ["link", "工作联络电话", "contacts/nurse"],
     ["link", "任职机构 · 京海医疗系统", "clinical"],
   ],
 };
@@ -37,23 +36,22 @@ function installOpeningPublic(sites) {
         blocks: [
           ["fields", [["地址", "京海市松桥路 32 号，公交站旁"], ["营业时间", "05:30—11:00，周一休息"], ["招牌", "鲜肉包、笋丁包、小米粥"]]],
           ["h", "食客评论"],
-          ["messages", [
-            ["2026/06/18", "车窗起雾 · ★★★★★", "赶第一班车，老板把粥杯的盖子又给我拧了一下。"],
-            ["2026/06/09", "白茶bxh · ★★★★★", "下夜班走过来，正碰上第二笼。笋丁包还能吃到脆，留到中午的那个就没有这么好了。"],
-          ]],
-          ["link", "白茶bxh · 查看此食客的地图主页", "places/white-tea"],
-          ["messages", [
-            ["2026/05/28", "松桥老许 · ★★★★☆", "早点来，八点以后素包常常买不到。"],
-            ["2026/05/10", "两站下车 · ★★★★★", "头回来认错了门。找蒸笼那边，旁边蓝棚子是修伞的。"],
+          ["reviews", [
+            ["06/22", "三路末班", "★★★★★", "昨天头一次带我爸来。他说十几年前也是这个味道。"],
+            ["06/18", "车窗起雾", "★★★★★", "赶第一班车，老板把粥杯的盖子又给我拧了一下。"],
+            ["06/12", "小施", "★★★★☆", "鲜肉的好吃。门口没地方停车，建议走过来。"],
+            ["06/09", "白茶bxh", "★★★★★", "第二笼的笋丁包，咬下去还是脆的。阿姨给我分开装了，结果两个都没能带回家。", "places/white-tea"],
+            ["05/28", "松桥老许", "★★★★☆", "早点来，八点以后素包常常买不到。"],
+            ["05/10", "两站下车", "★★★★★", "头回来认错了门。找蒸笼那边，旁边蓝棚子是修伞的。"],
           ]],
         ],
       },
       "white-tea": {
         title: "白茶bxh 的地图贡献", byline: "加入于 2021 年 · 公开评价",
-        aliases: ["白茶bxh 地图", "白茶bxh 地点评价", "白茶 松桥路 地图"],
+        indexed: false,
         blocks: [
           ["h", "惠民医院 · 教学楼"],
-          ["quote", "2023/12/22　★★★★★　最后一次来交实习手册，带教老师把我们几个叫回教室领年度优秀实习医护的证书。证书上是大名，我本来还想把昵称也签上去的。"],
+          ["quote", "2023/12/22　★★★★★　最后一次来交实习手册，带教老师把我们几个叫回教室领年度优秀实习医护的证书。我的名字最后一个字经常被写错，这次印对了。老师说她特意核过两遍。"],
           ["h", "早春包子铺（松桥路店）"],
           ["p", "2026/06/09　★★★★★　笋丁包要趁热吃。"],
           ["link", "早春包子铺的全部评价", "places/buns"],
@@ -80,7 +78,7 @@ function installOpeningPublic(sites) {
         blocks: [
           ["p", "经带教组推荐、教学办公室复核，本年度四名实习生获优秀实习医护称号。请于 12 月 22 日下午到教学楼二层领取证书。"],
           ["fields", [["急诊医学", "周惟安"], ["临床护理", "白小菏"], ["内科学", "徐知遥"], ["康复护理", "陆明珠"]]],
-          ["p", "本页保留盖章名单上的姓名。个人去向以本人公开履历为准。"],
+          ["p", "公示期至 12 月 21 日。如有异议，请在公示期内向教学办公室书面反映。"],
         ],
       },
     },
@@ -125,7 +123,7 @@ function installOpeningPublic(sites) {
     pages: {},
   };
   const profiles = [
-    ["lin-hai", "林海", "林氏集团创办人", "京海人，年轻时离乡赴海外谋生。创立林氏集团后，他拓展海外业务，把国内经营交给自幼一起长大的表弟林博览。", "2005 年秋与冯如离婚，两人的儿子林一留在京海。2024 年随妻子王多丽及三个孩子林晨、林心雨、林画回国。", "company/brothers", "林海与林博览的创业旧访谈"],
+    ["lin-hai", "林海", "林氏集团创办人", "京海人，年轻时离乡赴海外谋生。创立林氏集团后，他拓展海外业务，把国内经营交给自幼一起长大的表弟林博览。", "2005 年秋与冯如离婚，两人的儿子林一留在京海。2024 年随妻子王多丽及三个孩子林晨、林心雨、林画回国。", "company", "林氏集团官网"],
     ["lin-bolan", "林博览", "林氏集团国内业务负责人", "林海的表弟，曾就读省医学院。此后加入林氏集团，负责国内投资与经营，并在京海发起公益基金会。", "2026 年 5 月，集团公告确认由他接任法定代表人。", "foundation/interview", "基金会人物专访"],
     ["wang-duoli", "王多丽", "社区活动志愿者（Rose）", "林海之妻。她在海外组织过社区公益日，子女林晨、林心雨和林画随她参加志愿活动，2024 年一家回到京海。", "2026 年 4 月 18 日在手术中去世。其家属随后就手术情况向媒体发出通告。", "press/wang-duoli", "京海晚报 · 手术事故报道"],
     ["lin-chen", "林晨", "社区旧物义卖志愿者", "林海和王多丽的儿子，曾在海外读书。随家人回京海后负责义卖活动的物品清点与搬运。", "公益日旧照里，王多丽身旁拎着两只帆布袋的是他。", "press/lin-chen", "京海晚报 · 林晨近况"],
@@ -145,14 +143,49 @@ function installOpeningPublic(sites) {
       ],
     };
   }
+  for (const [id, contact] of [["lin-chen", "linchen"], ["lin-xinyu", "xinyu"], ["lin-hua", "linhua"]]) {
+    sites.people.pages[id].blocks.splice(-1, 1, ["link", "公益日 · 活动联络电话", "contacts/" + contact]);
+  }
   sites.people.pages[""] = {title: "人物索引", blocks: [
     ...profiles.map(([id, name, role]) => ["link", name + " · " + role, "people/" + id]),
     ["link", "林一 · 海岬大学硕士毕业生", "career/lin-yi"],
   ]};
-  sites.people.pages["lin-hai"].blocks.push(["link", "集团官网 · 海外社区公益日家庭专访", "company/family"]);
   sites.people.pages["feng-ru"].blocks.push(["link", "《育儿经》 · 嘉宾访谈", "parenting"]);
 
   Object.assign(sites.company.pages, {
+    education: {
+      title: "从一间教室开始｜林氏集团支持如初教育周末阅读课",
+      blocks: [
+        ["p", "社区合作办公室"],
+        ["p", "周末的阅读课结束后，孩子们常常舍不得还书。有个孩子把没读完的半页抄在练习本上，说要带回家念给妈妈听。"],
+        ["p", "如初教育创办人冯如把这件事讲给了来访的集团同事。新学期第一笔教材款到账后，教室门边多了一排可以外借的书。"],
+        ["quote", "“现在他们下课还会围着我，不过问的是，这本能不能再借一个星期。”"],
+        ["p", "集团为课程提供教室和教材费用，如初教育负责教师安排、选书及日常借阅。"],
+        ["link", "合作机构 · 如初教育", "feng"],
+      ],
+    },
+    offices: {
+      title: "在两座港口之间｜走访林氏集团海内外办公室",
+      byline: "林氏集团 · 一线走访 · 2026 年 6 月 8 日",
+      description: "从京海港的样品室到海外码头旁的红砖办公楼，跟着一份订单，看两地同事怎样交班。",
+      aliases: ["林氏集团 办公地点", "林氏集团 海外办公室", "京海港 林氏集团"],
+      blocks: [
+        ["p", "集团通讯 · 驻站记者手记　2026 年 6 月 8 日"],
+        ["office-photo", "office-reporter", "记者在京海港滨水步道。身后的玻璃楼是集团国内办公室。"],
+        ["p", "在京海采访那天，我想带一份产品目录去海外办公室。负责跟单的同事多塞给我一小块蓝布，四个角剪得很齐。她说，带这个更有用。"],
+        ["h", "京海港 · 临江办公楼"],
+        ["p", "从港口沿江步行十分钟，就能看见林氏集团的国内办公室。朝江的一面是会议室，另一面连着货梯。客人从江边进门，样品从背街上楼，两边每天早上都很忙。"],
+        ["office-photo", "office-jinghai", "京海样品室。靠窗的长桌专门留给同事核对颜色。"],
+        ["p", "国内业务由林博览负责。采购员、跟单员和质量小组坐在同一层。客人定下一块布，样品室就留一份，在布边写下批次，再把另一份寄到海外。"],
+        ["quote", "“照片上看着都叫深蓝。到了窗边，把两块布挨着放，差一点点也看得出来。”"],
+        ["h", "海外港区 · 旧仓库办公楼"],
+        ["p", "海外办公室在一座改建的红砖仓库里。楼下是收货口，楼上做客户接待和交付。临水的那排拱窗留下来了，坐在工位上，就能看见货轮靠岸。"],
+        ["office-photo", "office-overseas", "海外办公室的交接桌。当天到港的单据在这里复核。"],
+        ["p", "林海回京后，Katty 接手海外业务。两地上班时间只重叠一小段。京海同事下班前会把当天没办完的事逐项写下，海外这边谁接手，谁就在旁边填上名字。"],
+        ["p", "临走前，我把那块蓝布交给跟单员。他从抽屉里找出一个信封，对过批次，拿着两块布走到窗边。动作和我在京海见到的一模一样。"],
+        ["link", "集团公告 · 国内外业务分工", "company/representative"],
+      ],
+    },
     brothers: {
       title: "林海与林博览访谈｜两本账，一通越洋电话", byline: "《京海创业口述史》· 早年双人访谈摘编",
       aliases: ["林海", "林博览", "林海 林博览 旧访谈", "林海 年轻 视频", "林氏集团 兄弟 创业", "兄弟访谈 计算机 教育"],
@@ -160,6 +193,10 @@ function installOpeningPublic(sites) {
       blocks: [
         ["video", "assets/evidence/founders-interview.mp4", "林海、林博览双人访谈 · 根据档案照和节目字幕摘编（无声）"],
         ["h", "节选文字稿"], ["messages", openingInterview],
+        ["h", "收机后 · 采访手记"],
+        ["p", "林海说，仓库刚装电脑那阵，他嫌贵，想等两年再看。林博览把报价单推回来，在背面写了一句诗。"],
+        ["quote", "林博览：沉舟侧畔千帆过。哥，你肯等，人家可不肯等。"],
+        ["p", "林海笑着拍了拍表弟的肩，说自己这辈子最得意的一笔投资，就是把他请了过来。林博览低头把桌上两只茶杯摆齐了。"],
       ],
     },
     family: {
@@ -170,12 +207,12 @@ function installOpeningPublic(sites) {
         ["quote", "王多丽：林晨负责搬，从头到尾就问过我一句，空箱子往哪儿放。心雨守着一桌树叶，讲得人家都舍不得走。画画跑前跑后，把人名一个个记下来，说照片总得有个像样的图注。"],
         ["p", "采访时林海翻出另一张校友会的合照，说大儿子林一正准备去海岬大学念书。王多丽把两张照片一起交给了活动编辑。"],
         ["link", "晚报图集 · 两张照片的原图注", "press/lin-family"],
-        ["link", "活动资料 · 报名表留下的联络方式", "company/community-contacts"],
         ["link", "人物资料 · 王多丽", "people/wang-duoli"],
         ...profiles.slice(3, 6).map(([id, name]) => ["link", name + " · 公开履历", "people/" + id]),
       ],
     },
     "community-contacts": {
+      indexed: false,
       title: "公益日及校友开放日 · 志愿者联络存档", byline: "集团社区合作办公室 · 公开活动通讯",
       aliases: ["林家子女 联系 电话", "林画 电话 联系号码", "林晨 电话", "林心雨 电话", "林一 电话"],
       blocks: [
@@ -197,13 +234,16 @@ function installOpeningPublic(sites) {
       ],
     },
   });
-  sites.company.pages[""].blocks.push(
-    ["link", "关于近期家庭健康传闻的说明", "company/statement"],
-    ["h", "集团档案"], ["link", "人物视频 · 林海和表弟林博览的创业访谈", "company/brothers"],
-    ["link", "公益日的家庭专访", "company/family"], ["link", "活动报名及值班号码存档", "company/community-contacts"],
-    ["link", "管理员登录", "company/admin"],
-  );
-  sites.company.pages.representative.blocks.push(
+  sites.company.description = "林氏集团深耕国际贸易，提供采购、品控、跨境运输协调与海外交付服务。";
+  sites.company.pages[""].blocks = [];
+  for (const [id, channel] of Object.entries(companyChannels)) {
+    sites.company.pages[id] = {
+      title: channel.title, description: channel.intro,
+      aliases: ["林氏集团 " + channel.title], blocks: [],
+    };
+  }
+  sites.company.pages.representative.title = "关于法定代表人变更及国内外业务分工的公告";
+  sites.company.pages.representative.blocks.splice(2, 0,
     ["p", "海外业务沿用 2024 年交接时的安排，由 Katty 负责。国内办公室原由林博览主持，此次变更同时将对外经营签署职责交给他。"],
     ["link", "管理团队", "company/team"],
   );
@@ -223,27 +263,27 @@ function installOpeningPublic(sites) {
         aliases: ["财富的诅咒", "林家", "林氏集团", "林家诅咒", "林家 遗传性精神疾病 八卦", "集团"],
         description: "王多丽手术身亡，林海缺席年会，孩子们的行程也接连更改。街谈专栏追问这则传闻的来处。",
         blocks: [
-          ["image", "assets/press/family-community-day-v2.webp", "那张被不断转发的合影其实摄于海外社区公益日。"],
+          ["quote", "父亲缺席，三个孩子也相继从公众视野里消失。林家的病，真会传给下一代？"],
           ["p", "消息是从一条合影转发开始的。有人圈出三个孩子，写道「上回见他们还好好的」。过了两天，那句话传到牌桌上，已经成了「连父亲也得了同一种病」。"],
           ["p", "四月传来王多丽手术身亡的消息。五月，林海原定出席的行业会议撤了座签。等到六月连孩子们的去向都有了几份说法，读者来信里，「财富的诅咒」五个字越写越多。"],
           ["quote", "读者「西堤听雨」：我姨说是遗传，可要问哪家医院下的诊断，她又让我自己去问。"],
           ["p", "本刊能找到的是活动方撤下的座次表和集团的转介说明。集团昨晚就遗传病传闻发布了书面回应。"],
-          ["link", "林氏集团 · 健康传闻回应全文", "company/statement"],
+          ["link", "林氏集团官网", "company"],
           ["link", "王多丽手术身亡的最早报道", "press/wang-duoli"],
-          ["link", "京海健康观察 · 消息时间线", "health-watch/timeline"],
         ],
       },
     },
   };
 
   sites.press.pages["wang-duoli"].aliases = ["王多丽 医疗事故", "王多丽 手术 事故报道", "Rose 惠民医院"];
-  sites.press.pages["wang-duoli"].blocks.push(
-    ["h", "家属补交的住院资料"],
-    ["p", "4 月 22 日，家属同意刊载资料袋的题签。袋口已封，题签上留有院名、姓名和事故调查编号。"],
-    ["fields", [["题签抄录", "京海惠民医院 · 王多丽"], ["事故调查编号", "HM-0418"]]],
-    ["link", "惠民医院所属机构 · 京海医疗系统", "clinical"],
-  );
-  sites.press.pages["lin-hai"].blocks.push(["link", "旧访谈 · 林海、林博览同台", "company/brothers"]);
+  sites.press.pages["wang-duoli"].blocks = [
+    ["p", "京海晚报 · 2026 年 4 月 19 日 · 本地新闻"],
+    ["p", "林氏集团创办人林海的妻子王多丽昨日在手术中去世。家属称，手术前王女士还在安排出院后的事，当天早晨曾托人替她取回送洗的衣服。"],
+    ["p", "家属对手术经过提出异议，要求院方保全当日记录。医院表示已封存相关病历，将配合调查，暂未公布手术人员名单。"],
+    ["h", "4 月 22 日补记"],
+    ["p", "家属今日领取了病历复印件。对于记者有关手术安排的追问，来人只说了一句：“我们也还在看。”"],
+    ["image", "assets/press/duoli-envelope.webp", "家属领取的病历资料袋。摄影｜本报记者", "case-envelope"],
+  ];
   sites.press.pages["lin-hua"].blocks.push(
     ["link", "6 月 21 日更新 · 海外开放日活动简讯", "alumni/overseas-update"],
     ["link", "原转介摘要 · 04", "transfer/04"],
@@ -275,6 +315,7 @@ function installOpeningPublic(sites) {
   );
 
   sites["health-watch"].pages["night-transfer"] = {
+    indexed: false,
     title: "接机以后，箱子被送到了哪儿", byline: "京海健康观察 · 2026 年 6 月 22 日晚刊",
     aliases: ["林一 接机 医院", "林一 回国 行李", "京海 海岬大学 夜班 签收", "司机老周"],
     description: "编辑部复核六月接机单与住院夜班签收记录，隐去乘客姓名与门牌。",
@@ -382,3 +423,69 @@ function installOpeningPublic(sites) {
     },
   };
 }
+
+// 京海搜索只收录下列词组。左侧为完整关键词或别名，右侧按结果页顺序列网址。
+const openingSearch = [
+  [["京海街坊"], ["forum"]],
+  [["京海晚报"], ["press"]],
+  [["领英", "linkedin"], ["career"]],
+  [["海岬大学"], ["university"]],
+  [["北桥大学"], ["alumni"]],
+  [["青山康宁", "青山康宁疗养中心", "青山疗养院", "青山康宁疗养院"], ["directory"]],
+  [["白茶bxh"], ["profile"]],
+  [["松桥路", "松桥路包子", "松桥路包子铺", "早春包子铺", "笋丁包", "松桥路笋丁包"], ["places/buns"]],
+  [["惠民医院", "京海惠民医院"], ["huimin", "huimin/honours-2023", "clinical"]],
+  [["惠民医院2023", "惠民医院优秀实习生", "惠民医院优秀实习医护"], ["huimin/honours-2023"]],
+  [["白小菏", "白小菏领英", "bai xiaohe"], ["career/bai-xiaohe"]],
+  [["京海医疗系统", "京海医疗系统官网", "京海医疗系统医院名录"], ["clinical", "clinical/directory"]],
+  [["林一", "京海林一", "林一京海", "林一电话", "林一领英", "lin yi"], ["career/lin-yi"]],
+  [["林海", "京海林海"], ["people/lin-hai", "company"]],
+  [["林博览", "林海林博览"], ["people/lin-bolan", "company"]],
+  [["林氏集团", "林氏集团官网"], ["company", "weekend/curse"]],
+  [["林氏集团主业", "林氏集团全球业务", "林氏集团办公地", "林氏集团办公地点", "林氏集团海外办公室", "林氏集团国内办公室"], ["company"]],
+  [["林家", "财富的诅咒"], ["weekend/curse"]],
+  [["林家遗传病", "林氏集团辟谣"], ["company", "weekend/curse"]],
+  [["王多丽", "王多丽医疗事故", "王多丽手术"], ["people/wang-duoli", "press/wang-duoli"]],
+  [["林晨", "林晨电话"], ["people/lin-chen"]],
+  [["林心雨", "林心雨电话"], ["people/lin-xinyu"]],
+  [["林画", "林画电话"], ["people/lin-hua"]],
+  [["katty", "林氏集团海外业务"], ["company"]],
+  [["冯如"], ["people/feng-ru"]],
+  [["如初", "如初教育", "如初教育官网", "如初文化", "京海如初文化传播有限公司"], ["feng", "press/feng-ru"]],
+  [["育儿经", "冯如育儿经"], ["parenting"]],
+  [["冯萍", "冯萍退学"], ["school/fengping-profile", "school/transfer-thread"]],
+  [["林一生日", "林一校友"], ["alumni/spring-volunteers"]],
+  [["如初教育办学理念", "如初教育口号", "如初教育slogan"], ["feng"]],
+  [["潜伏片尾曲", "潜伏片尾字幕", "潜伏主题曲"], ["radio/credits"]],
+  [PostcodeMap.destinations.map(place => place.name), ["clinical/directory", "map"]],
+];
+
+// 林氏集团官网 · 栏目、文章顺序与首页轮播文案
+const companyChannels = {
+  about: {
+    title: "关于集团",
+    intro: "林氏集团从京海港的货物贸易起步。国内办公室负责采购和质量管理，海外团队贴近客户与交付现场。两地共同经营的模式，从集团创立之初延续至今。",
+    articles: [["管理团队", "team"], ["创办人寄语", "founder-letter"], ["创业访谈", "brothers"]],
+  },
+  business: {
+    title: "全球业务",
+    intro: "从样品确认到目的港交付，两地团队沿用同一批次编号。订单走到哪一步，客户就能找到负责这一步的人。",
+    articles: [["驻站报道", "offices"]],
+  },
+  announcements: {
+    title: "集团公告",
+    intro: "林氏集团董事会办公室与总裁办公室对外发布的经营、人事及公共事务公告。",
+    articles: [["2026.06.17", "statement"], ["2026.05.26", "representative"], ["2026.05.13", "health"]],
+  },
+  community: {
+    title: "社会责任",
+    intro: "在京海，集团支持如初教育开展课后阅读。在海外，员工与家属参与社区公益日，从旧物义卖到儿童自然观察，活动由志愿者共同筹办。",
+    articles: [["公益日专访", "family"], ["教育支持", "education"]],
+  },
+};
+
+const companySlides = [
+  ["国际贸易", "立足京海，联通全球", "从产地采购到海外交付，林氏集团为跨境贸易提供全程服务。", "了解全球业务", "business", "lin-group"],
+  ["两地协作", "在两座港口之间", "跟随驻站记者，从京海的样品室走进海外港区，见证一份订单的跨海交接。", "阅读记者手记", "offices", "office-reporter"],
+  ["海外交付", "让服务抵达现场", "海外团队驻守目的港，为客户协调验收、交付与售后。", "认识管理团队", "team", "office-overseas"],
+];

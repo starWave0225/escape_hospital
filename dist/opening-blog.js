@@ -171,7 +171,8 @@ function blogPhoto(body, file, alt, caption) {
   img.src = file;
   img.alt = alt;
   img.decoding = "async";
-  figure.append(img, node("figcaption", caption));
+  figure.append(img);
+  if (caption) figure.append(node("figcaption", caption));
   body.append(figure);
 }
 
@@ -247,8 +248,17 @@ function blogLettersAlbum(body) {
     ["h", "给林一（草稿）"],
     ["p", "林一，我买多了一件外套。到了家才想起来她已经有一件一样的。我把小票放在门口，回头再说。"],
   ], "blog");
-  blogPhoto(body, albumPhotoDirectory + "private/blue-jacket-selfie-v2.jpg",
-    "一个穿浅蓝色外套的成年人在镜子前举着相机", "后来上传的自拍 · 没有写说明");
+  const album = albumPhotoDirectory + "private/";
+  blogPhoto(body, album + "feng-ping-bedroom.jpg?v=3",
+    "从卧室门口斜拍的空床，窗框和衣柜的轮廓在暗处晃成了几层", "闹钟又响了。");
+  blogPhoto(body, album + "workbook-and-prints.jpg",
+    "写到一半的练习册和笔横向拖出残影，旁边几张磨损的相片都拍着同一张空床");
+  blogPhoto(body, album + "bedside-alarm.jpg",
+    "歪斜的钟面占了半张相片，双铃的金属反光拖成长弧，旁边露出一角碎花枕套");
+  blogPhoto(body, album + "blue-jacket-sleeve.jpg",
+    "衣柜里的浅蓝外套，一个空袖口贴近镜头，衣架和肩缝斜着晃出重影");
+  blogPhoto(body, album + "feng-ru-mirror-flash.jpg?v=2",
+    "穿浅蓝外套的女人举着相机对镜浅笑。镜面上方叠着一层年轻的眉眼，两缕中分的碎发渐渐融进她的发顶", "我是冯萍");
 }
 
 function renderPingPrivatePage(body, id) {

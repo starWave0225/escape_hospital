@@ -457,3 +457,40 @@
   }
   .investigation .forum-window .forum-avatar { width: 1.85rem; height: 1.85rem; flex: none; font-size: 0.85rem; }
 }
+
+/* 京海街坊的个人动态和站内信 */
+.forum-window .forum-account { flex-wrap: wrap; }
+.forum-window .forum-account > a { margin-left: auto; }
+.forum-window .forum-dynamic {
+  padding: 1rem .5rem;
+  border-top: 1px solid var(--forum-border);
+}
+.forum-window .forum-dynamic time, .forum-window .forum-dynamic a:last-child,
+.forum-window .forum-dialogue small { color: var(--forum-muted); font-size: .82rem; }
+.forum-window .forum-dynamic time { margin-right: 1rem; font-variant-numeric: tabular-nums; }
+.forum-window .forum-dynamic p { margin: .45rem 0; }
+.forum-window .forum-error-code { font-size: 2.4rem; font-weight: 400; }
+.forum-window .forum-questions { flex-direction: column; margin-bottom: 1rem; }
+.forum-window .forum-questions button { align-self: flex-start; text-align: left; white-space: normal; }
+.forum-window .forum-dialogue { display: grid; gap: .55rem; margin-top: 1.25rem; }
+.forum-window .forum-dialogue > :is(.forum-outgoing, small) { justify-self: end; margin: 0; }
+.investigation .forum-window .forum-dialogue .web-reply {
+  justify-self: start;
+  margin: 0;
+  max-width: 90%;
+  padding: .55rem .85rem;
+  border: 1px solid var(--forum-border);
+  border-radius: .1rem .5rem .5rem .5rem;
+  background: var(--forum-card);
+  color: var(--forum-text);
+}
+.forum-window .forum-dialogue .forum-deleted { text-align: center; font-size: .88rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .forum-dialogue.arriving > :is(.web-reply, .forum-deleted) {
+    animation: forum-message-in .2s backwards;
+  }
+}
+@keyframes forum-message-in {
+  from { visibility: hidden; opacity: 0; }
+  to { visibility: visible; opacity: 1; }
+}

@@ -9,6 +9,14 @@ const bolanOfficeFiles = {
     signed: "经收人　国内业务办公室值班员", stamp: "收讫",
     attachment: ["京海医疗系统 · 事故公示查询", "clinical/inquiry"],
   },
+  hua: {
+    title: "林画 · 转介登记", date: "2026.05", type: "家属联",
+    subject: "林画 · 入院转介安排", form: "转介单", issuer: "国内业务办公室 · 家属留存",
+    fields: [["姓名", "林画"], ["原定接收医院", PostcodeMap.destinations[3].name],
+      ["接收地址", PostcodeMap.destinations[3].address], ["实际签收", "—"], ["下次探望", "—"]],
+    paragraphs: ["接收联还没寄回来。等海外办公室回电再定日子。"],
+    signed: "经办　林博览",
+  },
   reading: {
     title: "如初阅读课签收联", date: "2023.09.08", type: "签批",
     subject: "周末伴学计划 · 秋季阅读课", form: "项目签收联", serial: "RC-23-017",
@@ -32,6 +40,10 @@ function bolanOfficeFile(params) {
 
 function renderBolanOffice(container, params) {
   const file = bolanOfficeFile(params);
+  if (file === bolanOfficeFiles.hua && !openingProgress.huaReferralRead) {
+    openingProgress.huaReferralRead = true;
+    save();
+  }
   const office = node("div", "", "bolan-office");
   const mast = node("header", "", "office-mast");
   const top = node("div", "", "office-top");

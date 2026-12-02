@@ -52,6 +52,13 @@ function marked(tag, text, className) {
 }
 
 function siteLink(label, destination, section) {
+  // 外站引用集团公开文章时，读者从官网首页进入所属栏目。
+  if (section !== "company" && destination.startsWith("company/")) {
+    const id = destination.split("/")[1];
+    if (Object.values(companyChannels).some(channel => channel.articles.some(([, article]) => article === id))) {
+      return tabLink("林氏集团官网", "company");
+    }
+  }
   return (destination.split("/")[0] === section ? link : tabLink)(label, destination);
 }
 
@@ -113,6 +120,10 @@ function renderWebBlocks(body, blocks, section) {
       clip.style.maxWidth = "100%";
       figure.append(clip, node("figcaption", detail));
       body.append(figure);
+    } else if (type === "office-photo") {
+      const figure = node("figure", "", "office-report-photo");
+      figure.append(officePhoto(text, detail), node("figcaption", detail));
+      body.append(figure);
     } else if (type === "image") {
       const figure = node("figure", "", "v3-inline-photo");
       if (variant) figure.dataset.variant = variant;
@@ -120,7 +131,24 @@ function renderWebBlocks(body, blocks, section) {
       photo.src = text;
       photo.alt = detail;
       photo.decoding = "async";
-      figure.append(photo, node("figcaption", detail));
+      if (variant === "case-envelope") {
+        const zoom = button("");
+        zoom.setAttribute("aria-label", "放大照片");
+        zoom.append(photo);
+        zoom.addEventListener("click", () => {
+          const viewer = node("dialog", "", "press-zoom");
+          const close = button("关闭");
+          close.addEventListener("click", () => viewer.close());
+          const full = photo.cloneNode();
+          full.alt = "京海惠民医院 · 王多丽 · 病案号 HM-0418";
+          viewer.append(close, full);
+          figure.append(viewer);
+          viewer.addEventListener("close", () => viewer.remove());
+          viewer.showModal();
+        });
+        figure.append(zoom);
+      } else figure.append(photo);
+      figure.append(node("figcaption", detail));
       body.append(figure);
     } else if (type === "transfer-stub") {
       const fold = node("details", "", "archive-transfer-stub");
@@ -129,6 +157,14 @@ function renderWebBlocks(body, blocks, section) {
       fold.append(node("summary", text), slip, tabLink("打开地图", "map"),
         tabLink("查找这批转运回执", "transfer"));
       body.append(fold);
+    } else if (type === "reviews") {
+      for (const [date, author, stars, comment, profile] of text) {
+        const entry = node("article", "", "place-review");
+        entry.append(node("span", author[0], "place-avatar"),
+          profile ? link(author, profile, "place-reviewer") : node("strong", author),
+          node("time", date), node("span", stars, "place-stars"), node("p", comment));
+        body.append(entry);
+      }
     } else if (type === "messages") renderCaseMessages(body, text);
     else if (type === "shore-photo") {
       const envelope = node("details", "", "source-note");
@@ -615,6 +651,7 @@ function renderWebPage(body, section, id, params) {
   if (!canReadV3Page(webPage.access)) renderV3AccessNotice(body, webPage.access);
   else if (section === "blog" && renderOpeningBlog(body, id)) return;
   else if (section === "company" && ["admin", "workspace"].includes(id)) renderCompanyAccount(body);
+  else if (section === "clinical" && id === "operation" && !openingProgress.clinicalOpen) renderClinicalLogin(body);
   else if (section === "clinical" && id === "inquiry") renderClinicalInquiry(body, params);
   else if (section === "clinical" && id === "login") renderClinicalLogin(body);
   else if (section === "memorial" && !id) renderMemorialSearch(body);
@@ -715,7 +752,7 @@ function renderWebPage(body, section, id, params) {
       const envelope = node("details", "", "source-note");
       envelope.append(node("summary", "同一账号贴纸 · 展开归档员的抄录"),
         node("p", "旧副本：档案号去掉里面的横线，接一条短横线；最后四位抄林海休养公告的月日。"),
-        tabLink("核对林氏集团公告", "company/health"));
+        tabLink("林氏集团官网", "company"));
       body.append(envelope);
     }
     if (section === "company" && id === "team" && pingClues.has("diary")) {

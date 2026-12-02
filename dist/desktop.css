@@ -294,23 +294,97 @@
 .browser-panel li + li { border-top: 1px solid #344454; }
 .browser-panel a { color: #a8d1fa; }
 .browser-bookmark-address { display: block; color: #afbed0; font-size: .75rem; }
-.browser-dialer { display: grid; gap: .4rem; margin: 0 0 .7rem; font-size: .83rem; }
-.browser-dialer input, .browser-dialer button { padding: .3rem .5rem; border: 1px solid #58728e; border-radius: .25rem; color: #edf3fa; background: #223449; font: inherit; }
-.browser-dialer input { width: 100%; background: #141e2a; }
-.browser-dialer button:hover { background: #344d66; }
-.browser-dialer button[type="submit"] { background: #285947; }
-.browser-dialer p { margin: 0; color: #f5d4a2; }
-.browser-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .24rem; }
-.browser-keypad button:last-child { grid-column: 2 / -1; }
-.browser-contact-heading { margin: .65rem 0 .2rem; font-size: .82rem; color: #c4d4e5; }
-.browser-contact-number { display: inline-block; margin-inline-start: .5em; font-size: .9em; font-variant-numeric: tabular-nums; }
-.phone-heading, #browser-contacts-list li { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
-.phone-heading h2 { margin: 0; }
-.phone-heading button, .phone-call-button {
-  flex: none; padding: .25rem .55rem; border: 1px solid #58728e; border-radius: .3rem;
-  color: #edf3fa; background: #223449; font: inherit; cursor: pointer;
+#browser-contacts {
+  --phone-blue: #006adc;
+  --key-size: clamp(2.7rem, min(18vw, 8dvh), 4.1rem);
+  display: flex;
+  flex-direction: column;
+  height: 37rem;
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  color: #17171c;
+  color-scheme: light;
+  border: 1px solid #c6cad2;
+  border-radius: 1.65rem;
+  box-shadow: 0 16px 54px #07142952;
+  font-family: -apple-system, "Inter", "PingFang SC", sans-serif;
 }
-#browser-contacts .browser-dialer { margin: 1rem 0 0; }
+.phone-heading, #browser-contacts-list li {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.phone-heading { justify-content: space-between; padding: 1rem 1.2rem .6rem; }
+.phone-heading h2 { margin: 0; font: 700 1.45rem/1.3 -apple-system, "PingFang SC", sans-serif; }
+#browser-contacts button { border: 0; padding: 0; color: inherit; background: transparent; touch-action: manipulation; }
+#browser-contacts button:active { opacity: .65; }
+#browser-contacts #phone-close {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #f0f1f5;
+  color: #63636d;
+  font-size: 1.4rem;
+  line-height: 1;
+}
+.phone-pane { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+#phone-directory { padding: 0 1.15rem; }
+#phone-directory > small { display: block; color: #6b6b75; margin: 1.1rem 0; font-size: .8rem; }
+#browser-contacts-list li { padding: .8rem 0; border: 0; border-bottom: 1px solid #e7e7ec; }
+.phone-avatar, #browser-contacts .phone-handset { display: grid; place-items: center; flex: none; border-radius: 50%; }
+.phone-avatar { width: 2.55rem; height: 2.55rem; background: linear-gradient(#a8b2c6, #74829a); color: white; font-size: 1.1rem; }
+#browser-contacts .browser-contact-link { flex: 1; color: inherit; text-decoration: none; font-size: 1rem; font-weight: 570; line-height: 1.4; }
+.browser-contact-number { display: block; margin-top: .14rem; color: #70707a; font-weight: 400; font-size: .86rem; font-variant-numeric: tabular-nums; }
+#browser-contacts .phone-call-button { width: 2.5rem; height: 2.5rem; color: var(--phone-blue); background: #edf4ff; }
+.phone-handset::before {
+  content: "";
+  width: 43%;
+  aspect-ratio: 1;
+  background: currentColor;
+  clip-path: polygon(1% 16%, 6% 6%, 15% 1%, 25% 1%, 40% 25%, 39% 32%, 28% 44%, 39% 59%, 56% 72%, 68% 61%, 75% 60%, 99% 75%, 99% 85%, 94% 94%, 84% 99%, 69% 97%, 47% 87%, 27% 70%, 12% 51%, 3% 32%);
+}
+.browser-dialer { display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100%; gap: .65rem; padding: .2rem 0 .85rem; }
+#phone-number { width: 92%; border: 0; background: transparent; color: inherit; font-size: 1.8rem; text-align: center; padding: .1rem; }
+.browser-keypad, .phone-actions { display: grid; grid-template-columns: repeat(3, var(--key-size)); gap: clamp(.35rem, 1.3dvh, .75rem) 1.3rem; }
+#browser-contacts .browser-keypad button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e9eaee;
+  font-size: calc(var(--key-size) * .48);
+  line-height: 1;
+}
+.browser-keypad small { margin-top: .12rem; font-weight: 600; font-size: .55rem; letter-spacing: .12em; }
+#browser-contacts .phone-actions .phone-handset { grid-column: 2; aspect-ratio: 1; color: white; background: #2bc655; }
+#browser-contacts #phone-delete { color: #666671; font-size: 1.4rem; }
+#phone-feedback { margin: 0; padding: .4rem; text-align: center; color: #bc2f27; font-size: .85rem; }
+.phone-tabs { display: flex; border-top: 1px solid #e2e3e9; background: #f9f9fb; }
+#browser-contacts .phone-tabs button {
+  display: grid;
+  justify-items: center;
+  flex: 1;
+  gap: .23rem;
+  padding: .65rem .5rem .8rem;
+  color: #73737f;
+  font-size: .75rem;
+  font-weight: 550;
+}
+#browser-contacts .phone-tabs [aria-selected="true"] { color: var(--phone-blue); }
+.phone-tabs button::before { content: ""; width: 24px; height: 24px; }
+#directory-tab::before {
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 34%, white 17%, transparent 19%),
+    radial-gradient(ellipse 37% 31% at 50% 86%, white 90%, transparent 94%), currentColor;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+#dialer-tab::before { background: radial-gradient(circle, currentColor 48%, transparent 54%) 0 0 / 8px 8px; }
+@media (max-height: 640px) {
+  #browser-contacts { top: .4rem; max-height: calc(100dvh - .8rem); z-index: 12; }
+}
 .investigation button.contact-save-number {
   display: inline-block; width: fit-content; margin: .15rem 0; padding: .2rem .45rem;
   border: 1px solid currentColor; border-radius: .3rem; color: inherit; background: transparent;

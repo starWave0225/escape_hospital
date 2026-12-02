@@ -13,7 +13,7 @@ const openingPhones = {
   liyi: {title: "林一", phone: "62910316", summary: "校友活动登记的联络号码。", unanswered: true},
   linchen: {title: "林晨", phone: "62650471", summary: "社区活动联络号码。", unanswered: true},
   xinyu: {title: "林心雨", phone: "62650829", summary: "社区活动联络号码。", unanswered: true},
-  linhua: {title: "林画 · 活动联络", phone: "62651037", summary: "社区活动联络号码，现由海外办公室代接。", initial: "您好，这是林画留给活动组的号码。她的国内来电现在转到我这里。我是 Katty。"},
+  linhua: {title: "林画 · 活动联络", phone: "62651037", summary: "社区公益日登记的联络号码。", initial: "你好，我是 Katty。林画现在不在国内，她把这部手机留给我了。请问你是哪位？"},
 };
 
 function installOpeningEntrances(sites) {
@@ -25,7 +25,7 @@ function installOpeningEntrances(sites) {
     title: "王多丽 · 四月手术调查摘要", indexed: false,
     blocks: [
       ["fields", [["事故调查编号", "HM-0418"], ["登记单位", "京海惠民医院"], ["手术日期", "2026 年 4 月 18 日"], ["关联术前复核件", "QD-0418"]]],
-      ["p", "王多丽女士原定由李鹤铭医生主刀。术前变更单记载，应家属林海要求，改由曲医生主刀。"],
+      ["p", "原定麻醉医师为李鹤铭。术前变更单记载，应家属林海要求，麻醉医师改为曲连杰。"],
       ["p", "王多丽女士在手术中死亡。曲医生因履职失当被停职。"],
       ["link", "返回事故公示查询", "clinical/inquiry"],
     ],
@@ -52,6 +52,7 @@ function enterBolanAccount(username, password, destination = "archive") {
   const regular = openingArchivePassword();
   if (password === regular) {
     setArchiveSession(false);
+    openingProgress.companyFailures = 0;
     openingProgress.companySignedIn = true;
     save();
     const route = getRoute();
@@ -59,6 +60,7 @@ function enterBolanAccount(username, password, destination = "archive") {
     return true;
   }
   if (password !== Array.from(regular).reverse().join("")) return false;
+  openingProgress.companyFailures = 0;
   setArchiveSession(true);
   archiveAccessed = true;
   save();
@@ -72,13 +74,21 @@ function renderCompanyAccount(body) {
   const form = node("form", "", "lookup-form");
   const reply = node("p", "", "web-reply");
   reply.setAttribute("role", "status");
+  const photo = officePhoto("office-login", "港口办公室里正在交谈的三个人");
+  const panel = node("div", "", "office-login-panel");
+  panel.append(photo, form);
   form.append(name.field, password.field, button("进入办公室", "submit"), reply);
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (enterBolanAccount(credentialValue(name.input), credentialValue(password.input))) return;
-    reply.textContent = "账号或密码未能对应到个人空间。";
+    reply.textContent = "账号或密码错误，请重新输入。";
+    openingProgress.companyFailures = (openingProgress.companyFailures || 0) + 1;
+    save();
+    if (openingProgress.companyFailures === 3) {
+      photo.replaceWith(officePhoto("office-login", "港口办公室里的三个人"));
+    }
   });
-  body.append(form);
+  body.append(panel);
 }
 
 function renderClinicalInquiry(body, params) {
@@ -114,7 +124,8 @@ function renderClinicalLogin(body) {
     event.preventDefault();
     if (authorized) {
       feedback.replaceChildren();
-      if (/王多丽|手术|(?:HM|QD)[-－]?0418/i.test(key.input.value)) feedback.append(link("王多丽 · 四月手术调查摘要", "clinical/operation"));
+      if (key.input.value.trim() === "王多丽") feedback.textContent = "京海惠民医院 · 住院档案一份。请输入病案号查阅。";
+      else if (/^HM[-－]?0418$/i.test(key.input.value.trim())) feedback.append(link("王多丽 · 四月手术调查摘要", "clinical/operation"));
       else feedback.textContent = "没有可查阅的登记。可按公开报道中的患者姓名查询。";
     } else if (credentialValue(key.input) === openingFacts.medicalPass.toLowerCase()) {
       openingProgress.clinicalOpen = true;
@@ -127,7 +138,7 @@ function renderClinicalLogin(body) {
 
 function renderKattyVerification(body) {
   if (openingProgress.kattyVerified) {
-    body.append(node("p", "Katty 留言　医疗门户的查阅口令是 " + openingFacts.medicalPass + "。", "web-reply"),
+    body.append(node("p", "Katty：地址对得上。画画没去那里。她托我复核家属档案，给我开了只读权限。你帮我查查林一有没有登记。医疗门户的查阅口令是 " + openingFacts.medicalPass + "。", "web-reply"),
       tabLink("打开京海医疗门户", "clinical/login"));
     return;
   }
@@ -141,28 +152,34 @@ function renderKattyVerification(body) {
     body.append(ask);
     return;
   }
-  const form = node("form", "", "case-message-form");
-  const planned = loginCredential("hua-hospital", "林画原定接收医院");
-  const current = loginCredential("yi-hospital", "林一实际所在医院");
-  const feedback = node("p", "", "web-reply");
-  feedback.setAttribute("role", "status");
-  form.append(node("p", "Katty：我不能就凭一条帖子把她的事告诉你。名册上原本要把林画送去哪儿？你查到她哥哥现在在哪里？这两件事我可以核对。"),
-    planned.field, current.field, button("告诉 Katty", "submit"), feedback);
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const hua = credentialValue(planned.input).replace(/\s/g, "");
-    const yi = credentialValue(current.input).replace(/\s/g, "");
-    if (![PostcodeMap.destinations[3].name, "北岬"].includes(hua)) {
-      feedback.textContent = "Katty：林画出国前，纸面上给她留过一个院位。你再看看五月的转介说明。";
-    } else if (!/^(?:京海市?)?青山康宁(?:疗养中心|疗养院)?(?:东院区|东区)?$/u.test(yi)) {
-      feedback.textContent = "Katty：林一的纸面目的地我也见过。你查到的是他当晚真正去的地方吗？";
-    } else {
+  body.append(node("p", "我在网上看见林一求救。他说自己被关在医院里。", "forum-outgoing"),
+    node("p", "Katty：那份转介单，国内办公室和我各留了一份。我只问你一件事。原定接收林画的那家医院，地址写的是哪里？", "web-reply"));
+  if (openingProgress.huaReferralRead) {
+    const form = node("form", "", "case-message-form");
+    const planned = loginCredential("hua-hospital", "原定接收地址");
+    const feedback = node("p", "", "web-reply");
+    feedback.setAttribute("role", "status");
+    form.append(planned.field, button("告诉 Katty", "submit"), feedback);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const address = credentialValue(planned.input).replace(/\s/gu, "");
+      const full = PostcodeMap.destinations[3].address.replace(/\s/gu, "");
+      if (![full, full.replace(PostcodeMap.region, ""), full.split("区").at(-1)].includes(address)) {
+        feedback.textContent = "Katty：和我手里这份对不上。你再看一下街道和门牌。";
+        return;
+      }
       openingProgress.kattyVerified = true;
       save();
       render(true);
-    }
+    });
+    body.append(form);
+  }
+  const later = button("我去查查，稍后再打给你。");
+  later.addEventListener("click", () => {
+    endContactCall();
+    render(true);
   });
-  body.append(form);
+  body.append(later);
 }
 
 function renderOpeningPhone(body, id, call) {
@@ -172,7 +189,7 @@ function renderOpeningPhone(body, id, call) {
   }
   if (id === "linhua") {
     renderKattyVerification(body);
-    body.append(tabLink("记下 Katty 的独立联络方式", "contacts/katty"));
+    if (openingProgress.kattyVerified) body.append(tabLink("记下 Katty 的独立联络方式", "contacts/katty"));
     return true;
   }
   if (id === "nurse") {

@@ -3,11 +3,11 @@
 const PostcodeMap = (() => {
   const region = "岬汀群岛";
   const destinations = [
-    { name: "渡安中心医院", address: "岬汀群岛渡安港船坞路 21 号", postal: "962418", point: [208, 292] },
-    { name: "白沙湾康复医院", address: "岬汀群岛白沙湾潮生路 8 号", postal: "965307", point: [145, 172] },
-    { name: "河埠联合医院", address: "岬汀群岛河埠区石桥街 36 号", postal: "968152", point: [434, 305] },
-    { name: "北岬综合医院", address: "岬汀群岛北岬区雾塔路 17 号", postal: "961784", point: [465, 115] },
-    { name: "东汐临港医院", address: "岬汀群岛东汐港灯塔大道 62 号", postal: "969623", point: [732, 252] },
+    { name: "渡安中心医院", address: "岬汀群岛渡安港船坞路 21 号", postal: "962418", point: [208, 292], entrance: "红褐色砖楼与深绿色雨棚" },
+    { name: "白沙湾康复医院", address: "岬汀群岛白沙湾潮生路 8 号", postal: "965307", point: [145, 172], entrance: "弧形阳台前的坡道与院名矮墙" },
+    { name: "河埠联合医院", address: "岬汀群岛河埠区石桥街 36 号", postal: "968152", point: [434, 305], entrance: "石桥边的红砖楼与石拱门" },
+    { name: "北岬综合医院", address: "岬汀群岛北岬区雾塔路 17 号", postal: "961784", point: [465, 115], entrance: "海雾中的灰色楼体与方形门檐" },
+    { name: "东汐临港医院", address: "岬汀群岛东汐港灯塔大道 62 号", postal: "969623", point: [732, 252], entrance: "蓝色玻璃楼前的铜橙色门廊" },
   ];
   const islands = [
     [
@@ -60,7 +60,31 @@ const PostcodeMap = (() => {
   }
 
   function searchable(place) {
-    return [place.name, place.address, place.address.replaceAll(" ", ""), place.postal].join(" ");
+    return [place.name, region + place.name, place.address, place.address.replaceAll(" ", ""), place.postal].join(" ");
+  }
+
+  // 普通地点也有邮编。缓存两个方向，便于玩家在同一局里反查。
+  const localPlaces = new Map();
+  function ordinaryPlace(query, postal) {
+    const key = normalize(query).replaceAll(" ", "");
+    if (localPlaces.has(key)) return localPlaces.get(key);
+    let hash = 0;
+    for (const character of key) hash = (hash * 31 + character.codePointAt(0)) % 900000;
+    if (!postal) {
+      postal = String(hash).padStart(6, "0");
+      while (localPlaces.has(postal)) postal = String((Number(postal) + 1) % 900000).padStart(6, "0");
+    }
+    const number = Number(postal);
+    const district = ["渡安港", "河埠区", "东汐港"][number % 3];
+    const street = ["兴港路", "海宁街", "长堤路", "沿江街"][number % 4];
+    const address = /^\d{6}$/u.test(key)
+      ? region + district + street + (Number(postal.slice(0, 3)) + 1) + "弄" + (Number(postal.slice(3)) + 1) + "号"
+      : query.trim();
+    const point = roads[number % 3 * 2][number % 4];
+    const place = {name: address, address, postal, point};
+    localPlaces.set(postal, place);
+    localPlaces.set(normalize(address).replaceAll(" ", ""), place);
+    return place;
   }
 
   function find(query) {
@@ -75,7 +99,8 @@ const PostcodeMap = (() => {
       const index = normalize(searchable(place));
       return terms.every(term => index.includes(term));
     });
-    return { matches, message: matches.length ? `找到 ${matches.length} 个地点。` : "地图里没有找到这个地址或邮编。" };
+    if (!matches.length) matches.push(ordinaryPlace(query, postal));
+    return { matches, message: `找到 ${matches.length} 个地点。` };
   }
 
   function path(ctx, points) {
@@ -150,7 +175,14 @@ const PostcodeMap = (() => {
 
   function resultCard(place) {
     const card = element("article", "", "map-result-card");
-    card.append(element("h3", place.name));
+    if (place.entrance) {
+      const photo = element("img", "", "map-entrance-photo");
+      photo.src = "assets/map-entrances/" + place.postal + ".webp";
+      photo.alt = place.name + "正门，" + place.entrance;
+      photo.width = 960;
+      photo.height = 640;
+      card.append(element("h3", place.name), photo);
+    }
     const fields = element("dl", "", "map-result");
     fields.append(element("dt", "地址"), element("dd", place.address),
       element("dt", "邮编"), element("dd", place.postal, "map-result-postcode"));
@@ -163,14 +195,14 @@ const PostcodeMap = (() => {
     heading.tabIndex = -1;
     const form = element("form", "", "map-lookup-form lookup-form");
     form.setAttribute("role", "search");
-    const label = element("label", "地址或邮编");
+    const label = element("label", "地点、地址或邮编");
     label.htmlFor = "map-lookup-input";
     const input = element("input");
     input.type = "search";
     input.id = label.htmlFor;
     input.autocomplete = "off";
     input.maxLength = 160;
-    input.placeholder = "输入地址或六位邮编";
+    input.placeholder = "输入院名、街道地址或六位邮编";
     input.value = query;
     const submit = element("button", "查询");
     submit.type = "submit";
@@ -180,7 +212,7 @@ const PostcodeMap = (() => {
       onSearch(input.value.trim());
     });
 
-    const { matches, message } = query ? find(query) : { matches: [], message: "输入转运单上的地址或邮编，查看对应地点。" };
+    const { matches, message } = query ? find(query) : { matches: [], message: "输入地点名称、地址或六位邮编，查看对应地点。" };
     const layout = element("div", "", "map-lookup-layout");
     const figure = element("figure", "", "map-lookup-figure");
     const canvas = element("canvas", "", "map-canvas");

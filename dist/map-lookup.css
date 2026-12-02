@@ -66,7 +66,7 @@
 
 .investigation .map-window .map-lookup-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(13.75rem, 17rem);
+  grid-template-columns: minmax(0, 1fr) minmax(13.75rem, 35%);
   gap: 0.75rem;
   align-items: start;
   padding: 1rem clamp(.85rem, 3vw, 1.45rem) 1.25rem;
@@ -104,6 +104,12 @@
 }
 .investigation .map-window .map-result > div { display: contents; }
 .investigation .map-window .map-result-card { padding-block: .7rem; }
+.investigation .map-window .map-entrance-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: .3rem;
+}
 .investigation .map-window .map-result-card + .map-result-card { border-top: 1px solid var(--map-line); }
 .investigation .map-window .map-result dt { color: var(--map-muted); }
 .investigation .map-window .map-result dd { margin: 0; color: var(--map-ink); font-weight: 600; }

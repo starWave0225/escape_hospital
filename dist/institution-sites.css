@@ -189,10 +189,7 @@
   --site-line: #d7e2eb;
   --site-hero: #edf4fa;
 }
-[data-site="company"] .institution-mark { background: #18334a; border-radius: 0; box-shadow: inset 0 0 0 3px #18334a, inset 0 0 0 4px #7eacba; }
 [data-site="company"] .institution-content > h3 { padding: .45rem 0; border-bottom: 1px solid var(--site-line); }
-[data-site="company"] .institution-content > .institution-announcement { border-inline: 0; border-radius: 0; }
-.institution-announcement-date { min-width: 4.35rem; font: 680 .81rem/1 var(--sans); font-variant-numeric: tabular-nums; }
 [data-site="company"][data-page="transport"] .institution-content > a[href^="#transfer/"] {
   background: var(--site-tint);
   font-variant-numeric: tabular-nums;
@@ -325,4 +322,216 @@
   .institution-portrait { flex-basis: 4.4rem; }
   .institution-portrait figcaption { font-size: .68rem; }
   [data-site="registry"] .web-site-search button { flex-grow: 1; }
+}
+
+/* 林氏集团 */
+.investigation .company-site {
+  --site-ink: #102942;
+  --site-accent: #0063af;
+  --hero-ink: white;
+  --hero-muted: #bdd8f2;
+  --signal: #64e7f6;
+  position: relative;
+  font-family: "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+.company-site .institution-inner { width: min(86%, 86rem); }
+.company-site .institution-bar {
+  background: #08264c;
+  border-color: #ffffff38;
+}
+.company-site[data-page="home"] .institution-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(#041a39aa, transparent);
+}
+.company-site .institution-bar-inner { padding: 0; min-height: 5rem; }
+.investigation .company-site :is(.institution-brand, .institution-nav-link) { color: white; }
+.company-site .institution-wordmark strong { font-size: 1.34rem; letter-spacing: .1em; }
+.company-site .institution-wordmark small { color: white; letter-spacing: .38em; }
+.company-site .institution-mark {
+  position: relative;
+  background: none;
+  box-shadow: none;
+  width: 2.8rem;
+}
+.company-site .institution-mark::before, .company-site .institution-mark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: white;
+  clip-path: polygon(42% 0, 66% 0, 33% 77%, 86% 77%, 77% 99%, 0 99%);
+}
+.company-site .institution-mark::after {
+  background: var(--signal);
+  clip-path: polygon(73% 0, 96% 0, 67% 68%, 44% 68%);
+}
+.company-site .institution-nav { gap: clamp(.85rem, 2.7vw, 3rem); }
+.company-site .institution-nav-link { min-height: 5rem; font-size: .95rem; font-weight: 500; }
+.company-site .institution-nav-link:is(:hover, [aria-current]) { border-color: var(--signal); }
+.company-site .institution-nav-link:last-child {
+  min-height: 2.15rem;
+  padding-inline: 1rem;
+  font-size: .82rem;
+  border: 1px solid #ffffff66;
+  border-radius: 2rem;
+}
+.company-site .institution-nav-link:last-child:hover { background: #ffffff22; }
+.company-hero {
+  position: relative;
+  isolation: isolate;
+  color: white;
+  background: #092849;
+}
+.company-backdrop, .company-hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+}
+.company-backdrop {
+  container-type: size;
+  background: url("assets/homepages/lin-group.webp") 58% center / cover;
+}
+.company-backdrop .office-photo {
+  position: absolute;
+  width: max(100cqw, 200cqh);
+  right: 0;
+  top: 35%;
+  transform: translateY(-35%);
+}
+@media (min-width: 801px) {
+  .company-backdrop[data-asset="office-overseas"] { background: #123e65; }
+  .company-backdrop[data-asset="office-overseas"] .office-photo {
+    width: 68%;
+    top: 50%;
+    transform: translateY(-40%);
+    mask-image: linear-gradient(90deg, transparent, black 20%);
+  }
+}
+.company-hero::before {
+  z-index: -1;
+  content: "";
+  background: linear-gradient(90deg, #041c43de 0%, #08366ea8 35%, transparent 76%),
+    linear-gradient(0deg, #031b3fd1, transparent 30%, transparent 72%, #051d4090);
+}
+.company-hero-inner {
+  min-height: clamp(32rem, 44vw, 48rem);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding-top: 5rem;
+}
+.company-slide { align-self: center; padding-block: 3.6rem; }
+.investigation .company-slide h2 {
+  font: 650 clamp(2.6rem, 4.6vw, 5.8rem)/1.2 "PingFang SC", "Microsoft YaHei", sans-serif;
+  letter-spacing: .035em;
+  margin: 0;
+  color: white;
+}
+.company-slide p { font-size: clamp(1rem, 1.26vw, 1.35rem); max-width: 31em; line-height: 1.8; color: #ecf6ff; margin: 1.1rem 0 2rem; }
+.investigation a.company-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rem;
+  background: #0466ce;
+  border: 1px solid #4993e0;
+  padding: .85rem 1.35rem;
+  color: white;
+  text-decoration: none;
+}
+.company-action::after, .company-row::after, .company-feature::after { content: "⟶"; font-weight: 400; }
+.investigation a.company-action:hover { background: #0878e8; }
+.company-controls { display: flex; width: min(100%, 33rem); padding-bottom: 1.75rem; }
+.investigation .company-controls button {
+  flex: 1;
+  border: none;
+  border-top: 2px solid #ffffff54;
+  border-radius: 0;
+  background: transparent;
+  color: white;
+  text-align: left;
+  padding: .8rem 0;
+  font: inherit;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+.investigation .company-controls button:is(:hover,[aria-pressed="true"]) { border-color: var(--signal); color: var(--signal); }
+.investigation .company-site :is(.institution-bar,.company-hero,.company-footer) :focus-visible { outline-color: var(--signal); }
+.company-news { padding-block: clamp(2.8rem, 5vw, 6rem); }
+.company-news-columns, .company-features, .company-offices { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 6rem); }
+.investigation .company-site :is(.company-row,.company-report,.company-feature,.company-more) {
+  text-decoration: none;
+  color: var(--site-ink);
+}
+.investigation .company-site :is(.company-row,.company-report,.company-feature,.company-more):hover { color: var(--site-accent); }
+.company-report { display: block; }
+.company-site :is(.company-feature,.company-report,.company-row) small {
+  display: block;
+  color: var(--site-accent);
+  letter-spacing: .08em;
+  font-size: .84rem;
+  font-variant-numeric: tabular-nums;
+}
+.company-report small { margin: 1rem 0 .4rem; }
+.company-report strong { font-size: clamp(1.15rem, 1.65vw, 1.7rem); line-height: 1.55; }
+.company-news-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.investigation .company-news-header h3 { margin: 0; font: 650 clamp(1.5rem, 2.25vw, 2.4rem)/1.3 var(--sans); }
+.company-more { font-size: .87rem; }
+.company-list { border-top: 2px solid var(--site-ink); margin-top: 1.4rem; }
+.company-row, .company-feature {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: .45rem 1rem;
+  align-items: center;
+  border-bottom: 1px solid var(--site-line);
+  padding: clamp(1rem, 1.5vw, 1.8rem) .2rem;
+}
+.company-row strong, .company-feature strong { font-size: clamp(1rem, 1.25vw, 1.35rem); font-weight: 560; }
+.company-row::after, .company-feature::after { grid-column: 2; grid-row: 1 / 3; color: var(--site-accent); }
+.company-features { margin-top: 3rem; gap: 1.5rem; }
+.company-feature { padding: 1.5rem; background: #eef5fb; border-left: 3px solid #0875bb; }
+.company-site .institution-hero {
+  background: linear-gradient(95deg,#062954f5,#054a84a3), url("assets/homepages/lin-group.webp") center / cover;
+}
+.company-site .institution-heading { font-size: clamp(1.7rem, 3vw, 3.2rem); color: white; }
+.company-site .institution-crumb-home { color: #ecf6ff; }
+.company-site .company-article { max-width: 58rem; }
+.company-site .company-intro { font-size: clamp(1.1rem, 1.45vw, 1.55rem); line-height: 1.85; }
+.company-offices { margin: 2.4rem 0; gap: 2rem; }
+.company-return { display: inline-block; margin-top: 2rem; }
+.company-footer { padding: 2rem 0; background: #08264c; }
+.company-footer nav { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.8rem; }
+.investigation .company-footer a { color: #d4e4f6; font-size: .86rem; text-decoration: none; }
+.company-copyright { margin-right: auto; }
+.company-footer a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+  .company-backdrop .office-photo, .company-slide p { animation: company-reveal .55s ease-out; }
+  @keyframes company-reveal { from { opacity: .35; } }
+}
+@media (max-width: 1000px) {
+  .company-site .institution-inner { width: 92%; }
+  .company-site .institution-nav { gap: 1rem; }
+}
+@media (max-width: 800px) {
+  .company-site[data-page="home"] .institution-bar { position: relative; background: #08264c; }
+  .company-site .institution-bar-inner { display: grid; gap: .5rem; padding-top: .9rem; }
+  .company-site .institution-nav { gap: .4rem 1rem; }
+  .company-site .institution-nav-link { min-height: 2.75rem; font-size: .83rem; }
+  .company-site .institution-nav-link:last-child { position: absolute; top: 1rem; right: 4%; }
+  .company-hero-inner { padding-top: 0; min-height: 29rem; }
+  .company-backdrop { background-position: 73% center; }
+  .company-backdrop:has(.office-photo) { background: #092e57; }
+  .company-backdrop .office-photo {
+    top: 0;
+    transform: none;
+    width: 100%;
+    mask-image: linear-gradient(black 65%, transparent);
+  }
+  .company-hero::before { background: linear-gradient(0deg,#041d43 0%,#04264ec9 49%,transparent 88%); }
+  .company-slide { align-self: end; padding: 9rem 0 2rem; }
+  .investigation .company-slide h2 { font-size: clamp(1.7rem, 8vw, 3rem); }
+  .company-slide p { margin: .85rem 0 1.25rem; }
+  .company-controls { padding-bottom: .65rem; }
+  .company-news-columns, .company-features, .company-offices { grid-template-columns: 1fr; }
+  .company-footer nav { gap: .8rem 1rem; }
+  .company-copyright { flex-basis: 100%; }
 }

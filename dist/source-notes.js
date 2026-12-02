@@ -112,8 +112,8 @@ function renderSourceNote(body, key) {
     if (key === "identity") panel.append(tabLink("沿冯如的访谈找家人", "press/feng-ru"),
       tabLink("查王多丽上一次问过什么", "press/duoli-inquiry"));
     if (key === "press-reply") {
-      panel.append(node("p", "随车簿按发车顺序装订，客人都隐去了姓名。司机记得行李，护士的公开动态也提过那只箱子。"),
-        tabLink("回看白茶bxh记得的行李", "profile"));
+      panel.append(node("p", "随车簿按发车顺序装订，客人都隐去了姓名。司机在每一趟旁边记了随车物品。"),
+        tabLink("查看林一的公开履历", "career/lin-yi"));
       for (const [stamp, luggage, note, hospitalRun] of [
         ["16:15", "两只纸箱 · 易碎贴", "西货站交仓，收件人清点了两箱玻璃样品。", false],
         ["19:10", "拉杆箱 · 大学挂牌", "京海机场接人。箱子上的海岬大学牌缠在推车把上，是我解下来的。从松桥路卸箱。乘客和箱子一起交给青山康宁的人，收条盖的「住院夜班」。", true],

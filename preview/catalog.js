@@ -15,7 +15,7 @@ const mediaRoutes = new Map([
 const openingRoutes = new Set([
   "thread/help", "profile", "inbox", "career", "career/lin-yi", "career/bai-xiaohe", "map", "directory",
   ...nurseThreads.map(thread => "thread/" + thread.id),
-  "company", "company/health", "company/representative", "company/team", "company/brothers", "company/family",
+  "company", "company/offices", "company/health", "company/representative", "company/team", "company/brothers", "company/family",
   "company/statement", "company/community-contacts", "company/admin", "company/workspace", "archive/hospital-slip",
   "press/wang-duoli", "health-watch/night-transfer", "alumni/lin-yi", "alumni/overseas-update", "alumni/spring-volunteers",
   "feng", "feng/classroom", "feng/questions", "parenting", "school/fengping-profile", "school/transfer-thread",
