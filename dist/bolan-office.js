@@ -1,13 +1,12 @@
 "use strict";
 
 const bolanOfficeFiles = {
-  hospital: {
-    title: "惠民医院来函", date: "2026.04.23", type: "收文",
-    subject: "王多丽手术调查来函", form: "收文签收联", serial: "办收〔2026〕041",
-    fields: [["发文单位", "京海惠民医院医务科"], ["收件单位", "林氏集团国内业务办公室"], ["收件日期", "2026 年 4 月 23 日"], ["事故调查编号", "HM-0418"]],
-    paragraphs: ["王多丽女士四月十八日手术一事已立卷。家属留存的术前沟通单，请与本函一并保存。后续处理结果沿用上列编号，可在京海医疗系统的事故公示栏查阅。"],
-    signed: "经收人　国内业务办公室值班员", stamp: "收讫",
-    attachment: ["京海医疗系统 · 事故公示查询", "clinical/inquiry"],
+  referrals: {
+    title: "家属送院安排", date: "2026.06", type: "家属联", subject: "家属送院安排",
+    form: "探视备忘", issuer: "国内业务办公室",
+    fields: ["林海", "林晨", "林心雨", "林画"].map((name, i) =>
+      [name, PostcodeMap.destinations[i].name + (i === 3 ? " · 原定接收，未签收" : " · 在院")]),
+    paragraphs: ["林画的单子仍算在这批里。"], signed: "博览",
   },
   hua: {
     title: "林画 · 转介登记", date: "2026.05", type: "家属联",
@@ -17,28 +16,17 @@ const bolanOfficeFiles = {
     paragraphs: ["接收联还没寄回来。等海外办公室回电再定日子。"],
     signed: "经办　林博览",
   },
-  reading: {
-    title: "如初阅读课签收联", date: "2023.09.08", type: "签批",
-    subject: "周末伴学计划 · 秋季阅读课", form: "项目签收联", serial: "RC-23-017",
-    fields: [["承办单位", "如初教育"], ["项目地点", "松桥路"], ["计划课次", "八次"], ["经办人", "林博览"]],
-    paragraphs: ["教材和教室的费用按八次课登记。第一节课结束后，请把孩子们实际领到的书目附在原单后面。"],
-    signed: "批注　书缺了可以补送。先给孩子们开课。　博览", stamp: "已签",
-    attachment: ["如初教育 · 查看归档签收联", "feng/project-attachment"],
-  },
-  memo: {
-    title: "留给自己的便笺", date: "未署日期", type: "手记", issuer: "林博览 · 私人留存",
-    subject: "旧采访寄来一张照片", form: "案头手记",
-    paragraphs: ["哥哥把那张合影摆在桌上。他记得摄影师叫我们靠近一点，倒忘了拍照前是谁把那间办公室收拾出来的。", "第一次去如初看课，小教室还漏雨。孩子们挪了桌子，继续举手问问题。那天我跟冯老师说，这件事可以一直做下去。"],
-    note: "旧游戏，签名照旧。口令从末位往前读一次。", signed: "博览",
-  },
+  reading:{title:"关联项目",date:"2024.03",type:"归档",subject:"如初教育 · 项目凭证",form:"凭证调阅",issuer:"国内办公室",paragraphs:["林海要求复核国内业务。已结清的项目也须留存原始回单。"],signed:"林博览"},
 };
 
 function bolanOfficeFile(params) {
   const id = params.get("doc");
-  return Object.hasOwn(bolanOfficeFiles, id) ? bolanOfficeFiles[id] : bolanOfficeFiles.hospital;
+  return Object.hasOwn(bolanOfficeFiles, id) ? bolanOfficeFiles[id] : bolanOfficeFiles.referrals;
 }
 
 function renderBolanOffice(container, params) {
+  bolanOfficeFiles.referrals.fields = familyRecords.map(([, [name,code,symptom,,next]],i) =>
+    [name, PostcodeMap.destinations[i].name + "　" + code + "　" + symptom + "　" + (i===3?"原定接收，未签收":"下次探望 "+next)]);
   const file = bolanOfficeFile(params);
   if (file === bolanOfficeFiles.hua && !openingProgress.huaReferralRead) {
     openingProgress.huaReferralRead = true;
@@ -53,12 +41,12 @@ function renderBolanOffice(container, params) {
   brand.append(mark, node("strong", "林氏集团"));
   const account = node("div", "", "office-account");
   const exit = button("退出登录");
-  exit.addEventListener("click", () => {
+  exit.addEventListener("click", () => privateExit(() => {
     openingProgress.companySignedIn = false;
     setArchiveSession(false);
     save();
     goBrowser("#company/admin");
-  });
+  }));
   account.append(node("span", "林博览"), exit);
   top.append(brand, account);
   const hero = node("div", "", "office-hero");
@@ -99,6 +87,7 @@ function renderBolanOffice(container, params) {
   if (file.stamp) sign.append(node("strong", file.stamp, "office-stamp"));
   sheet.append(sign);
   if (file.attachment) sheet.append(tabLink(...file.attachment, "office-attachment"));
+  officeSupplement(sheet,file);
   layout.append(index, sheet);
   office.append(mast, layout);
   container.replaceChildren(office);

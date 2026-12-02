@@ -8,7 +8,7 @@ const pingAlbums = {
     accepts: value => blogAnswer(value) === "笨笨熊", show: blogBrotherAlbum,
   },
   "ping-hidden": {
-    title: "隐藏相册一", question: "我的理想", format: "职业", clue: "上回生日大家问我长大想做什么，我在留言板回过。",
+    title: "隐藏相册一", question: "我的理想", format: "职业", clue: "妈妈比我记得还清楚。",
     accepts: value => /^(?:成为|当|做)?(?:一名|一个)?摄影师$/u.test(blogAnswer(value)), show: blogHiddenAlbum,
   },
   "ping-letters": {
@@ -180,6 +180,7 @@ function blogAlbums(body) {
   const pictures = node("nav", "", "blog-shelf");
   pictures.setAttribute("aria-label", "冯萍的相册");
   for (const [id, album] of Object.entries(pingAlbums)) {
+    if (id !== "ping-brother" && !openingProgress["ping-diary"]) continue;
     const anchor = link(album.title, blogRoute(id), "blog-shelf-item");
     anchor.dataset.album = id;
     const cover = node("span", "", "space-album-cover");
@@ -201,8 +202,10 @@ function blogDiaryEntries(body) {
   renderWebBlocks(body, [
     ["h", "第一篇！"], ["p", "我妈总把日记写到博客上，今天我也弄了一个。她过来看，笑我连网址都抄她的，只把最后那个名字改成了我自己的拼音。好吧，等攒够十篇，我就比她勤快。"],
     ["h", "多摆的一副碗筷"], ["p", "妈妈说只有我们三个吃饭，我还是拿了四双筷子。果然菜刚上桌，林叔叔就提着一袋梨进来了。哥哥随手往边上挪了挪，给他腾出那个经常坐的位置。"],
+    ["h", "那件蓝外套"],["p","还是最喜欢这件浅蓝的。林叔叔记得我的尺码，哥哥的却买大了一号。我问他是不是更喜欢我一点，他装作没听见。"],
     ["h", "只有我觉得好笑"], ["p", "我给林叔叔看照片。他说他工作的时候不许拍。什么嘛，明明就是像教导主任才好笑。我舍不得从相机里删掉。"],
   ], "blog");
+  body.append(link("已隐藏",blogRoute("ping-hidden")));
 }
 
 function blogFamilyPosts(body) {
@@ -235,6 +238,9 @@ function blogHiddenAlbum(body) {
     node("p", "林叔叔又在加班，严肃得像我们教导主任哈哈哈。发出去十分钟，他就过来让我删。我改成了只有自己可以看，谁也没骗。"));
   blogPhoto(body, albumPhotoDirectory + "lin-bolan-briefcase-preview.jpg", "写字桌边的林叔叔和公文包", "客厅 · 相机原片");
   const crop = node("details", "", "blog-enlargement");
+  crop.addEventListener("toggle", () => {
+    if (crop.open) CaseDesk.collect("project", "客厅 · 原片桌角", "如初教育　RC-23-017", blogRoute("ping-hidden"));
+  });
   crop.append(node("summary", "放大原片，查看桌角"));
   blogPhoto(crop, albumPhotoDirectory + "lin-bolan-briefcase.jpg", "公文包下面露出一角带红章的文件",
     "红章印着「如初教育」，章上方的项目编号是 RC-23-017。");
@@ -246,7 +252,7 @@ function blogLettersAlbum(body) {
     ["h", "给哥哥（草稿）"],
     ["p", "笨笨熊，今天我把信放到信封里，又拆了。你在外面总要搬宿舍，万一寄丢了呢。等你回来，我念给你听。"],
     ["h", "给林一（草稿）"],
-    ["p", "林一，我买多了一件外套。到了家才想起来她已经有一件一样的。我把小票放在门口，回头再说。"],
+    ["p", "林一，我买多了一件外套。到了家才想起来她已经有一件一样的。我把小票放在门口，回头再说。他说，只要你不回来，你就不会有事。"],
   ], "blog");
   const album = albumPhotoDirectory + "private/";
   blogPhoto(body, album + "feng-ping-bedroom.jpg?v=3",
@@ -262,6 +268,9 @@ function blogLettersAlbum(body) {
 }
 
 function renderPingPrivatePage(body, id) {
+  if (["ping-hidden","ping-letters"].includes(id) && !openingProgress["ping-diary"]) {
+    body.append(node("p","该页暂不可见。"));return;
+  }
   const page = pingPrivatePages[id];
   if (id === "ping-diary") body.append(node("p", "最后一篇公开日志　2023 年 9 月", "record-origin"));
   if (id === "ping-letters" && !openingProgress["ping-hidden"]) {
@@ -319,7 +328,7 @@ function blogReplies(body) {
 function blogBoard(body) {
   renderCaseMessages(body, [
     ["2022-05-26", "同桌小芸", "迟了八天才来，十五岁生日快乐！下回拍班级照，别光顾着给别人拍，你也得站进来。"],
-    ["2022-05-26", "小萍", "等我以后成了摄影师，你要合照优先找我。"],
+    ["2022-05-26", "小萍", "下次我带三脚架，谁也不许跑。"],
     ["2023-05-18", "妈妈", "蛋糕已经取好了，小寿星直接回家。"],
     ["2026-05-18", "笨笨熊", "今天是你的生日，很想念你。"],
   ]);
@@ -363,13 +372,13 @@ function fengRuPrivateDiary(body) {
   ], "blog");
   const margin = node("details", "", "ru-diary-margin");
   margin.append(node("summary", "页角的铅笔字"),
-    node("p", "五月，替博览抄过一遍旧档口令。怕下次把横线落了，照原样记在这里：" + openingArchivePassword()));
+    node("p", "五月，替博览抄过一遍旧档口令。怕下次忘记字母的次序，照原样记在这里：" + openingArchivePassword()));
   entries.append(margin);
   body.append(entries);
   return title;
 }
 
-function renderFengRuBirthday(body) {
+function renderFengRuBirthday(body, replay = false) {
   const size = 4;
   // Measured wick tips in an 800 × 800 view of the birthday photo, back row first.
   const wicks = [
@@ -378,7 +387,7 @@ function renderFengRuBirthday(body) {
     [251, 565], [359, 565], [455, 567], [554, 570],
     [243, 637], [358, 640], [460, 642], [565, 643],
   ];
-  const lit = openingProgress.fengRuCandleGrid?.length === wicks.length
+  const lit = !replay && openingProgress.fengRuCandleGrid?.length === wicks.length
     ? openingProgress.fengRuCandleGrid : Array(wicks.length).fill(true);
   const footer = node("footer", "", "ru-candles");
   const scene = node("div", "", "ru-birthday");
@@ -416,10 +425,11 @@ function renderFengRuBirthday(body) {
     </g>
   </svg>`;
   const echo = ripple.querySelector(".ru-echo");
+  if (replay) ripple.innerHTML = ripple.innerHTML.replaceAll('id="ru-', 'id="cg-').replaceAll('url(#ru-', 'url(#cg-');
   const distortion = ripple.querySelector("feDisplacementMap");
   const blur = ripple.querySelector("feGaussianBlur");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const faces = ripple.querySelectorAll("#ru-shadow rect");
+  const faces = ripple.querySelectorAll("mask rect");
   const onset = [0.18, 0.55, 0.32]; // Lin Yi first, Feng Ping last.
   let darknessShown = 0;
   function distort(amount) {
@@ -486,8 +496,10 @@ function renderFengRuBirthday(body) {
         const distance = Math.abs(Math.floor(next / size) - row) + Math.abs(next % size - column);
         if (distance <= 1) lit[next] = !lit[next];
       }
-      openingProgress.fengRuCandleGrid = lit;
-      save();
+      if (!replay) {
+        openingProgress.fengRuCandleGrid = lit;
+        save();
+      }
       update(index);
     });
     scene.append(candle);
@@ -525,6 +537,7 @@ function renderFengRuBirthday(body) {
     vacancy.style.opacity = "1";
     scene.setAttribute("aria-label", "冯萍的椅子空了。冯如仍闭眼微笑，林一和林博览望着镜头。");
     status.textContent = "锁起来的几页已打开。";
+    if (replay) return;
     const diary = body.cloneNode(false);
     footer.append(diary);
     const title = fengRuPrivateDiary(diary);
@@ -535,6 +548,14 @@ function renderFengRuBirthday(body) {
     }
   }
   update();
+  if (replay) {
+    reset.remove();
+    zoom.remove();
+    scene.inert = true;
+    [1, 7, 8, 14].forEach((index, step) => setTimeout(() => {
+      if (scene.isConnected) candles[index].click();
+    }, 1000 + step * 1100));
+  }
   return footer;
 }
 
@@ -551,6 +572,7 @@ function renderOpeningBlog(body, id) {
   else if (id === "fengru") {
     renderWebBlocks(body, [
       ["h", "下班晚了"], ["p", "林海走了以后，小一还是爱在放学的人堆里找他。我告诉他，想就想，没什么不好意思的。今天我下班晚，博览替我去接，带他绕了远路去吃馄饨。到家时小一把打包的那碗捂得热热的，说是留给妹妹的。"],
+      ["h","相机"],["p","柜台的人问要不要换台新的。她抱着那台旧相机，说等自己当了摄影师，第一笔工资要给我拍一张肖像。"],
       ["h", "两张课桌"], ["p", "第一间教室是借来的。椅子脚有点晃，我拿旧日历垫住，孩子们来时谁也没发现。下个月要是还能招到一个班，就把窗边那张桌子换了。"],
     ], "blog");
     body.append(node("p", "小萍总要等最后一点火光灭了，才肯许愿。", "ru-margin-note"));

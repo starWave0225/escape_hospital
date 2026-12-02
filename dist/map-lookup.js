@@ -1,13 +1,13 @@
 "use strict";
 
 const PostcodeMap = (() => {
-  const region = "岬汀群岛";
+  const region = "京海";
   const destinations = [
     { name: "渡安中心医院", address: "岬汀群岛渡安港船坞路 21 号", postal: "962418", point: [208, 292], entrance: "红褐色砖楼与深绿色雨棚" },
     { name: "白沙湾康复医院", address: "岬汀群岛白沙湾潮生路 8 号", postal: "965307", point: [145, 172], entrance: "弧形阳台前的坡道与院名矮墙" },
     { name: "河埠联合医院", address: "岬汀群岛河埠区石桥街 36 号", postal: "968152", point: [434, 305], entrance: "石桥边的红砖楼与石拱门" },
     { name: "北岬综合医院", address: "岬汀群岛北岬区雾塔路 17 号", postal: "961784", point: [465, 115], entrance: "海雾中的灰色楼体与方形门檐" },
-    { name: "东汐临港医院", address: "岬汀群岛东汐港灯塔大道 62 号", postal: "969623", point: [732, 252], entrance: "蓝色玻璃楼前的铜橙色门廊" },
+    { name: "青山康宁疗养中心", address: "京海市松桥路 18 号 · 东院区住院部", postal: "969623", point: [732, 252], photo: "assets/evidence/east-campus.webp", entrance: "白色住院楼前的雨棚" },
   ];
   const islands = [
     [
@@ -65,6 +65,12 @@ const PostcodeMap = (() => {
 
   // 普通地点也有邮编。缓存两个方向，便于玩家在同一局里反查。
   const localPlaces = new Map();
+  try {
+    for (const place of JSON.parse(localStorage.getItem("case-map-places") || "[]")) {
+      localPlaces.set(place.postal, place);
+      localPlaces.set(normalize(place.address).replaceAll(" ", ""), place);
+    }
+  } catch {}
   function ordinaryPlace(query, postal) {
     const key = normalize(query).replaceAll(" ", "");
     if (localPlaces.has(key)) return localPlaces.get(key);
@@ -84,6 +90,7 @@ const PostcodeMap = (() => {
     const place = {name: address, address, postal, point};
     localPlaces.set(postal, place);
     localPlaces.set(normalize(address).replaceAll(" ", ""), place);
+    try { localStorage.setItem("case-map-places", JSON.stringify([...new Set(localPlaces.values())])); } catch {}
     return place;
   }
 
@@ -93,11 +100,12 @@ const PostcodeMap = (() => {
     const postal = /^\d+$/u.test(compact) ? compact : "";
     if (postal && postal.length !== 6) return { matches: [], message: "请输入六位邮编，或输入街道地址。" };
     if (!normalized) return { matches: [], message: "请输入地址或六位邮编。" };
-    const terms = normalized.split(/\s+/u);
+
     const matches = destinations.filter(place => {
       if (postal) return place.postal === postal;
-      const index = normalize(searchable(place));
-      return terms.every(term => index.includes(term));
+      const address = normalize(place.address).replaceAll(" ", "");
+      return compact === normalize(place.name) || compact === normalize(region + place.name)
+        || compact === address || (compact.includes("号") && address.includes(compact) && compact.length >= 5);
     });
     if (!matches.length) matches.push(ordinaryPlace(query, postal));
     return { matches, message: `找到 ${matches.length} 个地点。` };
@@ -177,7 +185,7 @@ const PostcodeMap = (() => {
     const card = element("article", "", "map-result-card");
     if (place.entrance) {
       const photo = element("img", "", "map-entrance-photo");
-      photo.src = "assets/map-entrances/" + place.postal + ".webp";
+      photo.src = place.photo || "assets/map-entrances/" + place.postal + ".webp";
       photo.alt = place.name + "正门，" + place.entrance;
       photo.width = 960;
       photo.height = 640;
@@ -234,6 +242,7 @@ const PostcodeMap = (() => {
     const toolbar = element("header", "", "map-site-toolbar");
     toolbar.append(heading, form);
     body.append(toolbar, layout);
+    CaseDesk.map(body, panel, matches);
   }
 
   return { mount, region, destinations, keywords: destinations.map(searchable) };

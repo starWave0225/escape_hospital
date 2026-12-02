@@ -4,7 +4,7 @@ const transferPassengers = ["林海", "林晨", "林心雨", "林画", "林一"]
 const transferRows = PostcodeMap.destinations.map((destination, index) => ({
   ...destination, passenger: transferPassengers[index],
 }));
-const transferCode = transferRows.map(({ postal }) => postal).join("");
+const transferCode = [2, 4, 0, 3, 1].map(i => transferRows[i].postal).join("");
 
 function normalizeTransferCode(query) {
   return query.normalize("NFKC").replace(/[\s,、;]+/gu, "");
@@ -154,8 +154,12 @@ function renderWebBlocks(body, blocks, section) {
       const fold = node("details", "", "archive-transfer-stub");
       const slip = node("div", "", "archive-transfer-paper");
       slip.append(node("small", "转送底稿　JH-0620"), node("samp", transferCode));
-      fold.append(node("summary", text), slip, tabLink("打开地图", "map"),
-        tabLink("查找这批转运回执", "transfer"));
+      slip.append(node("p", "林家五人，含林一。原定院址各一处。"));
+      const source = location.hash.slice(1);
+      fold.addEventListener("toggle", () => {
+        if (fold.open) CaseDesk.collect("batch", "转送底稿 · JH-0620", transferCode, source);
+      });
+      fold.append(node("summary", text), slip, tabLink("打开地图", "map"));
       body.append(fold);
     } else if (type === "reviews") {
       for (const [date, author, stars, comment, profile] of text) {
@@ -298,40 +302,46 @@ function renderPickupAddress(body, source) {
     if (pingClues.has("diary")) body.append(tabLink("向共享人核对床位", "contacts/ping"));
     return;
   }
-  body.append(tabLink("查青山康宁院区名录", "directory"),
-    tabLink("回看「白茶bxh」的公开动态", "profile"));
-  const form = node("form", "", "lookup-form");
-  const label = node("label", "我的接应地点");
-  const select = node("select");
-  select.id = label.htmlFor = "pickup-address";
-  select.required = true;
-  select.add(new Option("选择门牌", ""));
-  const places = [
-    ["榕安路 36 号", source === "driver" ? "西院区有床位。司机把箱子从哪条路卸下来的？" : "西院区有住院床位。但暂存行李箱的护士提到过下夜班买早点的那条路，再看一眼她的旧帖。"],
-    ["松桥路 18 号", ""],
-    ["松桥路 66 号", "路名对得上。这处门诊当天收诊就关门了，收条上盖的是哪个部门的章？"],
-    ...(source === "receipt" ? [[transferRows.at(-1).address, "这是回执正面预填的目的地。底联上真正签收行李的是京海的班组。"]] : []),
-  ];
-  for (const [address] of places) select.add(new Option(address, address));
+  body.append(tabLink("打开地图", "map"));
+  hospitalInput(body, "记下推定院址", () => render(true));
+}
+
+function hospitalInput(body, submitLabel, onMatch) {
+  const form = node("form", "", "lookup-form hospital-entry");
+  const label = node("label", "林一在哪家医院？");
+  const input = node("input");
+  input.id = label.htmlFor = "hospital-name";
+  input.type = "text";
+  input.autocomplete = "off";
+  input.spellcheck = false;
+  input.required = true;
+  input.placeholder = "输入医院全名";
   const feedback = node("p", "", "feedback");
   feedback.setAttribute("role", "status");
-  form.append(label, select, button("核对接应地点", "submit"));
+  form.append(label, input, button(submitLabel, "submit"), feedback);
   form.addEventListener("submit", event => {
     event.preventDefault();
-    const place = places.find(([address]) => address === select.value);
-    if (!place) return;
-    if (place[1]) {
-      feedback.textContent = place[1];
+    const name = input.value.normalize("NFKC").replace(/\s+/gu, "");
+    const place = PostcodeMap.destinations[4];
+    const normalized = name.replace(/^京海市?/u, "").replace(/东院区(?:住院部)?$/u, "");
+    if (normalized !== place.name) {
+      feedback.textContent = "这个院名还对不上，请再核对。";
+      input.focus();
       return;
     }
     pingClues.add("transfer-verified");
+    CaseDesk.collect("location", "林一 · 推定院址", place.name + "　" + place.address, "map?q=" + place.postal);
     save();
-    render(true);
+    onMatch(name);
   });
-  body.append(form, feedback);
+  body.append(form);
 }
 
 function renderTransfer(body, id, params) {
+  if (!pingClues.has("transfer-verified")) {
+    body.append(node("p", "请先核实林一的去向。"), tabLink("打开地图", "map"));
+    return;
+  }
   if (id) {
     const { passenger, name, postal, address } = transferRows[Number(id) - 1];
     const fields = node("dl", "", "web-record");
@@ -363,7 +373,7 @@ function renderTransfer(body, id, params) {
     event.preventDefault();
     goBrowser("#transfer?" + new URLSearchParams({ code: normalizeTransferCode(input.value) }));
   });
-  body.append(node("p", "持有共享联可按该联邮编调阅签收底联。整批查询请依 01 至 05 顺序输入五组邮编。"), form);
+  body.append(node("p", "持有共享联可按该联邮编调阅签收底联。整批查询请照录底稿上的三十位数字。"), form);
   const batch = node("details", "", "case-attachment-group");
   batch.open = !params.has("code");
   batch.append(node("summary", "查看本批回执 · JH-0620"));
@@ -517,7 +527,7 @@ function renderContacts(body, id) {
     if (pingClues.has("receipt")) body.append(tabLink("05 号回执", "transfer/05"), tabLink("付款单", "evidence/payment"));
     if (pingClues.has("room")) body.append(tabLink("前往京海警方求助入口", "contacts/police"));
   }
-  if (ending === "group" || ending === "mother" || ending === "truth") {
+  if (ending && ending !== "rescued") {
     body.append(link("查看消息回执", "endings/" + ending));
     return;
   }
@@ -551,7 +561,9 @@ function renderContacts(body, id) {
     status.setAttribute("role", "status");
     controls.append(contactNumberButton(id), dial, status);
     body.append(controls);
+    if(id==="qufamily" && openingProgress.package) quAttachments(body);
     if (!call?.connected || unanswered) return;
+    if(flowCall(body,id))return;
     if (renderOpeningPhone(body, id, call)) return;
     if (id !== "ping") {
       const emergency = id === "police" && !ending;
@@ -563,11 +575,10 @@ function renderContacts(body, id) {
       handoff.addEventListener("click", () => recordExchange("如果我告诉你地点，接下来谁会收到？", contact.handoff));
       if (!ending) controls.append(handoff);
     }
-    if (pingClues.has("transfer-verified")) {
-      const disclose = button(id === "police" && !ending ? "报警并告知林一的地址" : "告知林一的地址");
-      disclose.addEventListener("click", () => {
+    if (!ending) {
+      hospitalInput(body, id === "police" ? "向警方报出院名" : "告知院名", name => {
         const previousRoom = pingClues.has("room");
-        const address = "林一在青山康宁疗养中心东院区住院部，松桥路 18 号。" + (previousRoom ? "床位是 201。" : "");
+        const address = "我认为林一在" + name + "。" + (previousRoom ? "床位是 201。" : "");
         if (id === "ping") {
           pingClues.add("room");
           recordExchange(address, "我问到了。东院区住院部，**201**。告诉院外能接应的人。别提我的名字。");
@@ -578,7 +589,6 @@ function renderContacts(body, id) {
           recordExchange(address, contact.success, outcome);
         }
       });
-      controls.append(disclose);
     }
     if (id !== "ping") return;
   }
@@ -648,10 +658,11 @@ function renderContacts(body, id) {
 
 function renderWebPage(body, section, id, params) {
   const webPage = webSites[section].pages[id ?? ""];
+  if (flowPage(body,section,id))return;
   if (!canReadV3Page(webPage.access)) renderV3AccessNotice(body, webPage.access);
   else if (section === "blog" && renderOpeningBlog(body, id)) return;
   else if (section === "company" && ["admin", "workspace"].includes(id)) renderCompanyAccount(body);
-  else if (section === "clinical" && id === "operation" && !openingProgress.clinicalOpen) renderClinicalLogin(body);
+  else if (section === "clinical" && id === "operation" && (!openingProgress.clinicalOpen || !openingProgress.operationMatched)) renderClinicalLogin(body);
   else if (section === "clinical" && id === "inquiry") renderClinicalInquiry(body, params);
   else if (section === "clinical" && id === "login") renderClinicalLogin(body);
   else if (section === "memorial" && !id) renderMemorialSearch(body);
@@ -668,10 +679,11 @@ function renderWebPage(body, section, id, params) {
       const received = ending === id && contactMessages[endingContact]?.at(-1);
       if (received) body.append(marked("p", received.reply, "web-reply"));
       body.append(marked("p", result.text, "complete-note"));
-      renderWebBlocks(body, caseEndingScenes[id], section);
+      if(id!=="truth" || openingProgress.rescued) renderWebBlocks(body, caseEndingScenes[id], section);
+      if(id==="truth" && !openingProgress.rescued)body.append(node("p","林一的下落仍待核实。"));
       body.append(tabLink("查看京海晚报后续报道", "press/case-report"));
       if (id === "group" || id === "mother") {
-        const reconsider = button("回到告知地址前");
+        const reconsider = button("回到透露消息前");
         reconsider.addEventListener("click", () => {
           const recipient = endingContact || id;
           contactMessages[recipient]?.pop();
@@ -682,25 +694,14 @@ function renderWebPage(body, section, id, params) {
         });
         body.append(reconsider);
       }
-      if (id === "rescued") body.append(marked("blockquote", "林一：我在床垫下面摸到一张折纸，旁边就是那把刀。陈护士那晚当班，你可以问她。我也同意把纸条交给你们。"),
-        tabLink("问陈念当晚看到什么", "evidence/nurse-statement"),
-        tabLink("回到妹妹留过号码的公开相册", "album"));
-      if (id === "truth" && pingClues.has("witness")) body.append(node("p", "结案附记｜那张折纸和 03:42 的登记各装进一个证物袋。陈念在你整理的笔录旁签了字。林一留下了纸条的复印件。"));
-      if (id === "truth") {
-        renderCaseMusic(body, "归途", "return-score.mp3", true);
-        body.append(tabLink("拆开写着「给哥哥」的信", "correspondence/mail"));
-      }
-      if (id === "rescued" || id === "truth") body.append(
-        tabLink("查看救援记录", "evidence/rescue"), link("警方收证", "contacts/report"),
-      );
-      const hospital = node("a", "游玩医院逃生 DLC", "lead-card");
-      hospital.href = "hospital.html";
-      hospital.hidden = true;
-      body.append(tabLink("返回京海街坊", "forum"), hospital);
+      if (id==="rescued") body.append(link("回拨 110 补证","contacts/police"));
+      if (id==="ru" && openingProgress.rescued) body.append(node("blockquote","“那把餐刀是你留下的吗？” 冯如说：“我不知道。可我希望是我。”"));
+      body.append(tabLink("返回京海街坊","forum"));
       const restart = button("从求救帖重来");
       restart.className = "web-note-action";
       restart.addEventListener("click", () => {
         openingProgress = {};
+        CaseDesk.recentCalls();
         forumStep = 0;
         readSources.clear();
         resumeRoute = "";

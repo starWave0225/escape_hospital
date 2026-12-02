@@ -4,11 +4,12 @@
 const openingFacts = Object.freeze({
   yiBirthday: "20010316",
   slogan: "让每个孩子都有勇气发问",
-  adminUser: "LB017",
+  adminUser: "adminlbl",
   accidentDate: "20231019",
   medicalPass: "JH-CARE-0512",
 });
 const openingPhones = {
+  qufamily:{title:"曲连杰家属",phone:"63041719",summary:"寻人启事 · 家属留电"},
   nurse: {title: "白小菏 · 工作电话", phone: "63271846", summary: "京海医疗系统 · 精神科护理。", initial: "喂？我这会儿刚下班，请问哪位？"},
   liyi: {title: "林一", phone: "62910316", summary: "校友活动登记的联络号码。", unanswered: true},
   linchen: {title: "林晨", phone: "62650471", summary: "社区活动联络号码。", unanswered: true},
@@ -44,7 +45,7 @@ function installOpeningEntrances(sites) {
 }
 
 function openingArchivePassword() {
-  return ruchuProjectCode.replaceAll("-", "").toLowerCase() + "-0513";
+  return "jcszsrr";
 }
 
 function enterBolanAccount(username, password, destination = "archive") {
@@ -104,6 +105,8 @@ function renderClinicalInquiry(body, params) {
   body.append(form);
   if (!code) return;
   if (/^HM[\s-]*0418$/iu.test(code.normalize("NFKC"))) {
+    openingProgress.operationMatched = true;
+    save();
     body.append(link("HM-0418 · 王多丽手术调查摘要", "clinical/operation"));
   } else {
     const feedback = node("p", "未找到这份公示。请核对来函或报道配图上以 HM 开头的调查编号。", "web-reply");
@@ -125,7 +128,12 @@ function renderClinicalLogin(body) {
     if (authorized) {
       feedback.replaceChildren();
       if (key.input.value.trim() === "王多丽") feedback.textContent = "京海惠民医院 · 住院档案一份。请输入病案号查阅。";
-      else if (/^HM[-－]?0418$/i.test(key.input.value.trim())) feedback.append(link("王多丽 · 四月手术调查摘要", "clinical/operation"));
+      else if (/^HM[-－]?0418$/i.test(key.input.value.trim())) {
+        openingProgress.operationMatched = true;
+        save();
+        if (getRoute().id === "operation") render(true);
+        else feedback.append(link("王多丽 · 四月手术调查摘要", "clinical/operation"));
+      }
       else feedback.textContent = "没有可查阅的登记。可按公开报道中的患者姓名查询。";
     } else if (credentialValue(key.input) === openingFacts.medicalPass.toLowerCase()) {
       openingProgress.clinicalOpen = true;
@@ -138,7 +146,7 @@ function renderClinicalLogin(body) {
 
 function renderKattyVerification(body) {
   if (openingProgress.kattyVerified) {
-    body.append(node("p", "Katty：地址对得上。画画没去那里。她托我复核家属档案，给我开了只读权限。你帮我查查林一有没有登记。医疗门户的查阅口令是 " + openingFacts.medicalPass + "。", "web-reply"),
+    body.append(node("p", "Katty：地址对得上。画画没去那里。她是我和林海的女儿。出国前她也有过那些症状。这里面有些事我还说不清，你多小心。她托我复核家属档案，给我开了只读权限。你帮我查查林一有没有登记。医疗门户的查阅口令是 " + openingFacts.medicalPass + "。", "web-reply"),
       tabLink("打开京海医疗门户", "clinical/login"));
     return;
   }

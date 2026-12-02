@@ -216,6 +216,7 @@ try {
 } catch {}
 
 function save() {
+  CaseDesk.sync();
   try {
     localStorage.setItem(stateKey, JSON.stringify({
       resumeRoute, openingProgress, readSources: [...readSources], forumStep, forumFollowed, pingClues: [...pingClues], archiveCredentialsVerified: archiveAccessed,
@@ -264,6 +265,7 @@ function getRoute() {
   const [section, id] = (Object.hasOwn(legacyRoutes, path) ? legacyRoutes[path] : path).split("/");
   if (!section || section === "desktop") return { section: "desktop" };
   const params = new URLSearchParams(query);
+  if (!mainRoute(path)) return {section:"start", params:new URLSearchParams()};
   return {
     section: Object.hasOwn(sections, section) ? section : "start",
     id: section === "blog" ? blogTabId(id, params) : id,
@@ -336,7 +338,7 @@ function searchResults(query) {
     "career/bai-xiaohe": "白小菏 · 领英公开履历",
     directory: "青山康宁疗养中心", map: needle + " · 地图",
   };
-  return match[1].map(route => {
+  return match[1].filter(mainRoute).map(route => {
     const [section, id = ""] = route.split("/");
     const title = titles[route] ?? webSites[section].pages[id].title;
     const destination = route === "map" ? "map?" + new URLSearchParams({q: needle}) : route;
@@ -421,6 +423,7 @@ function saveBookmarks() {
 function renderContactDirectory() {
   const links = [];
   for (const route of knownContacts) {
+    if(!mainRoute(route))continue;
     const id = route.split("/")[1];
     const contact = WebContacts[id];
     if (contact?.phone && !savedPhoneContacts.has(id)) continue;
@@ -497,10 +500,11 @@ function endContactCall() {
 }
 
 function dialContact(id) {
-  if (!knownContacts.has("contacts/" + id) || !WebContacts[id]?.phone || (ending && ending !== "rescued")) return false;
+  if (!mainRoute("contacts/"+id) || !knownContacts.has("contacts/" + id) || !WebContacts[id]?.phone || (ending && ending !== "rescued")) return false;
   endContactCall();
   const call = {id, connected: false};
   activeCall = call;
+  CaseDesk.called(id);
   openTab("contacts/" + id);
   connectTimer = setTimeout(() => {
     if (activeCall !== call) return;
@@ -571,16 +575,40 @@ dialer.addEventListener("submit", event => {
 });
 
 function renderBookmarks() {
+  let filter = document.getElementById("bookmark-filter");
+  if (!filter) {
+    filter = node("input");
+    filter.type = "search";
+    filter.id = "bookmark-filter";
+    filter.placeholder = "筛选收藏的标题或网址";
+    filter.setAttribute("aria-label", filter.placeholder);
+    filter.oninput = renderBookmarks;
+    bookmarksList.before(filter);
+  }
+  filter.hidden = !bookmarks.size;
+  if (!bookmarks.size) filter.value = "";
   bookmarksList.replaceChildren();
   if (!bookmarks.size) bookmarksList.append(node("li", "点击地址栏的星星，收藏当前网页。"));
   for (const [route, title] of bookmarks) {
+    if(!mainRoute(route))continue;
     const item = node("li");
     const [path, query] = route.split("?");
     const [section, id] = path.split("/");
     item.append(tabLink(title, route, "browser-bookmark-link"),
       node("span", addressFor(section, id, new URLSearchParams(query)), "browser-bookmark-address"));
+    if (!item.textContent.toLowerCase().includes(filter.value.trim().toLowerCase())) continue;
+    const remove = button("移除");
+    remove.setAttribute("aria-label", "移除收藏 " + title);
+    remove.onclick = () => {
+      bookmarks.delete(route);
+      saveBookmarks();
+      updateBookmarkButton();
+      renderBookmarks();
+    };
+    item.append(remove);
     bookmarksList.append(item);
   }
+  if (!bookmarksList.childElementCount) bookmarksList.append(node("li", "没有匹配的收藏。"));
 }
 
 function updateBookmarkButton() {
@@ -826,6 +854,7 @@ function showInbox(body, params) {
     nurseMessages.forEach(({question}, index) => {
       const ask = button(question);
       ask.addEventListener("click", () => {
+        CaseDesk.collect("post", "京海街坊 · 02:47", helpThread.author + "\n" + helpThread.posts[0][1], "thread/help");
         openingProgress.nurseQuestion = index;
         forumStep = 1;
         save();
@@ -1103,7 +1132,10 @@ function openTab(destination) {
   goBrowser(route);
 }
 
-function closeTab(tab) {
+function closeTab(tab, confirmed=false) {
+  if (!confirmed && /^#company\/workspace(?:\?|$)/.test(tab.route) && openingProgress.companySignedIn) {
+    privateExit(()=>closeTab(tab,true));return;
+  }
   const index = browserTabs.indexOf(tab);
   browserTabs.splice(index, 1);
   if (tab !== activeTab) {
@@ -1188,7 +1220,7 @@ function render(focusHeading = false) {
 
   const tabTitle = section === "company" && id === "workspace" && openingProgress.companySignedIn && params.has("doc")
     ? bolanOfficeFile(params).title
-    : section === "search" && query ? query + " · 搜索" : title;
+    : section === "map" && query ? query + " · 地图" : section === "search" && query ? query + " · 搜索" : title;
   syncTabs(location.hash, tabTitle);
   document.title = title + " · " + sections[section];
   const address = addressFor(section, id, params);
@@ -1242,7 +1274,9 @@ function render(focusHeading = false) {
       if (section === "diary" && webPage) focusTarget = body.querySelector(".diary-page-title");
     }
   }
+  tidyMainPage(page, section, id);
   rememberVisibleContacts(section);
+  CaseDesk.visit(section, id, params, tabTitle, webPage);
   const bookmarkRoute = section === "blog" && id?.startsWith("ping-") ? blogRoute(id) : addressRoute(address);
   activeBookmark = bookmarkRoute ? {route: bookmarkRoute, title: tabTitle} : undefined;
   updateBookmarkButton();

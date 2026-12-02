@@ -1,7 +1,7 @@
 const pressSections = [
-  { id: "local", name: "本地", stories: ["lin-family", "lin-health", "wang-duoli", "duoli-inquiry", "east-campus-transit"] },
+  { id: "local", name: "本地", stories: ["lin-family", "wang-duoli"] },
   { id: "business", name: "财经", stories: ["lin-hai", "feng-ru"] },
-  { id: "people", name: "人物", stories: ["lin-family", "lin-study", "lin-chen", "lin-xinyu", "lin-hua"] },
+  { id: "people", name: "人物", stories: ["lin-family"] },
 ];
 
 const linHuaAlumniPhoto = ["lin-hua-alumni-interview", "2023 年海外校友活动上，林画接受学生采访。"];
@@ -198,7 +198,7 @@ function renderPressHome(content, pages) {
 
 function renderPressSearchResults(content, query, pages) {
   const terms = normalizeSearch(query).split(/\s+/u);
-  const articleIds = Object.keys(pages).filter(id => id && canReadV3Page(pages[id].access));
+  const articleIds = Object.keys(pages).filter(id => id && mainRoute("press/"+id) && canReadV3Page(pages[id].access));
   const matching = articleIds.filter(id => {
     const { title, blocks } = pages[id];
     const text = blocks.filter(([type]) => type !== "link").map(([, value]) => value).join(" ");
@@ -256,7 +256,6 @@ function renderPressArticle(content, id, pages, category) {
     if (photos.length) body.append(pressPhoto(photos[0], photos[0][1]));
     renderWebBlocks(body, blocks, "press");
   }
-  if (id === "lin-family" && forumStep && !pingClues.has("identity")) body.append(tabLink("带着图集回到删帖备忘", "inbox"));
   if (id === "duoli-inquiry") renderSourceNote(body, "press-reply");
   story.append(header, body);
   layout.append(story);

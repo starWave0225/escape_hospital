@@ -174,6 +174,13 @@ for (const [index, image] of [...images.values()].entries()) {
     if (!withImages.has(route)) withImages.set(route, image.id);
   }
 }
+for(const [key,title] of [["referrals","家属送院安排"],["hua","林画 · 转介登记"],["reading","关联项目"]]) {
+  catalogue.push(previewPage("company/workspace?doc="+key,title,webSites.company));
+}
+for (let i=catalogue.length-1;i>=0;i--) {
+  if (!mainRoute(catalogue[i].route)) catalogue.splice(i,1);
+  else catalogue[i].latest=true;
+}
 const siteNames = [...new Set(catalogue.map(page => page.site))];
 for (const site of siteNames) groupFilter.append(new Option(site, site));
 if (new URLSearchParams(location.search).get("scope") === "opening") scopeFilter.value = "opening";
@@ -250,6 +257,7 @@ function showImages() {
     });
     const sources = el("p");
     for (const [route, stage] of image.routes) {
+      if(!mainRoute(route))continue;
       if (sources.childElementCount) sources.append(document.createTextNode(" · "));
       const page = catalogue.find(page => page.base === route);
       sources.append(openPage(page?.title ?? route, route, stage));
