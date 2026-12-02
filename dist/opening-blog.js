@@ -117,7 +117,7 @@ function renderBlogSpace(container, id, params, title) {
   }
   renderWebPage(body, "blog", id, params);
   article.append(heading, body);
-  if (isRu) article.append(renderFengRuWindowsill(body));
+  if (isRu) article.append(renderFengRuBirthday(body));
   const columns = node("div", "", "space-columns");
   columns.append(blogProfile(isRu), article);
   shell.append(cover, nav, columns);
@@ -369,52 +369,170 @@ function fengRuPrivateDiary(body) {
   return title;
 }
 
-function renderFengRuWindowsill(body) {
-  const size = 3;
-  // Wick locations in birthday-windowsill.webp, measured as percentages, back row first.
+function renderFengRuBirthday(body) {
+  const size = 4;
+  // Measured wick tips in an 800 × 800 view of the birthday photo, back row first.
   const wicks = [
-    [61.24, 20.5], [67.20, 20.4], [72.67, 20.7],
-    [60.97, 32.2], [67.43, 32.4], [73.30, 32.3],
-    [61.32, 44.8], [67.49, 45.2], [73.56, 44.8],
+    [270, 444], [362, 445], [448, 446], [530, 447],
+    [262, 501], [360, 502], [452, 503], [545, 506],
+    [251, 565], [359, 565], [455, 567], [554, 570],
+    [243, 637], [358, 640], [460, 642], [565, 643],
   ];
-  const lit = openingProgress.fengRuCandleGrid ?? Array(wicks.length).fill(true);
+  const lit = openingProgress.fengRuCandleGrid?.length === wicks.length
+    ? openingProgress.fengRuCandleGrid : Array(wicks.length).fill(true);
   const footer = node("footer", "", "ru-candles");
-  const scene = node("div", "", "ru-windowsill");
+  const scene = node("div", "", "ru-birthday");
   scene.setAttribute("role", "group");
-  scene.setAttribute("aria-label", "窗台上的蜡烛，按从后到前、从左到右排列");
+  scene.setAttribute("aria-label", "冯如、林一和林博览陪冯萍过十六岁生日。蛋糕上有四排蜡烛。");
+  // Feathered masks in photo coordinates leave Feng Ru and the cake untouched.
+  const ripple = node("div", "", "ru-ripple");
+  ripple.setAttribute("aria-hidden", "true");
+  ripple.innerHTML = `<svg viewBox="0 0 800 400" width="100%" height="100%">
+    <radialGradient id="ru-soft-edge">
+      <stop offset="70%" stop-color="white"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="ru-faces" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="400">
+      <g fill="url(#ru-soft-edge)">
+        <ellipse cx="131" cy="191" rx="94" ry="145"/>
+        <ellipse cx="471" cy="191" rx="59" ry="94"/>
+        <ellipse cx="676" cy="167" rx="86" ry="104" transform="rotate(30 676 167)"/>
+      </g>
+    </mask>
+    <filter id="ru-memory" filterUnits="userSpaceOnUse" x="0" y="0" width="800" height="440" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".006 .024" numOctaves="2" seed="16" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="0"/>
+    </filter>
+    <mask id="ru-shadow" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="400">
+      <rect x="0" width="250" height="400" fill="white" opacity="0"/>
+      <rect x="400" width="160" height="400" fill="white" opacity="0"/>
+      <rect x="560" width="240" height="400" fill="white" opacity="0"/>
+    </mask>
+    <g mask="url(#ru-faces)" filter="url(#ru-memory)">
+      <image href="assets/diary/birthday-windowsill.webp?v=3" width="800" height="800"/>
+      <image mask="url(#ru-shadow)" href="assets/diary/birthday-memory.webp" width="800" height="800"/>
+      <image class="ru-echo" href="assets/diary/birthday-windowsill.webp?v=3" width="800" height="800" opacity="0"/>
+    </g>
+  </svg>`;
+  const echo = ripple.querySelector(".ru-echo");
+  const distortion = ripple.querySelector("feDisplacementMap");
+  const blur = ripple.querySelector("feGaussianBlur");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const faces = ripple.querySelectorAll("#ru-shadow rect");
+  const onset = [0.18, 0.55, 0.32]; // Lin Yi first, Feng Ping last.
+  let darknessShown = 0;
+  function distort(amount) {
+    darknessShown = amount;
+    // Let the photographic distortion take over as the ripple subsides.
+    const rippleStrength = Math.sin(Math.PI * amount);
+    distortion.setAttribute("scale", 14 * rippleStrength + 20 * amount);
+    blur.setAttribute("stdDeviation", 0.8 * rippleStrength + 0.65 * amount);
+    // The first exposure slips down the print but never quite disappears.
+    echo.setAttribute("opacity", 0.32 * amount);
+    echo.setAttribute("transform", `translate(${5 * amount} ${26 * amount})`);
+    scene.style.filter = `saturate(${1 - 0.62 * amount})`;
+    faces.forEach((face, i) => {
+      const t = Math.max(0, (amount - onset[i]) / (1 - onset[i]));
+      face.setAttribute("opacity", t * t * (3 - 2 * t));
+    });
+  }
+  let frame;
+  function setDistortion(amount) {
+    cancelAnimationFrame(frame);
+    const from = darknessShown;
+    const start = performance.now();
+    function draw(t) {
+      const progress = Math.min(1, Math.max(0, (t - start) / (amount === 1 ? 2100 : 750)));
+      distort(amount + (from - amount) * (1 - progress) ** 2);
+      if (progress < 1 && scene.isConnected) frame = requestAnimationFrame(draw);
+    }
+    if (!scene.isConnected || reduced.matches) {
+      distort(amount);
+    } else frame = requestAnimationFrame(draw);
+  }
+  const vacancy = node("img", "", "ru-vacancy");
+  vacancy.src = "assets/diary/birthday-empty.webp";
+  vacancy.alt = "";
+  scene.append(ripple, vacancy);
   const status = node("span", "", "ru-candle-status");
   status.setAttribute("role", "status");
-  footer.append(scene, status);
+  const reset = button("重新点亮");
+  reset.className = "ru-relight";
+  reset.addEventListener("click", () => {
+    lit.fill(true);
+    save();
+    update();
+    candles[0].focus({preventScroll: true});
+  });
+  const zoom = button("放大");
+  zoom.className = "ru-zoom";
+  zoom.addEventListener("click", () => {
+    const enlarged = footer.classList.toggle("enlarged");
+    zoom.textContent = enlarged ? "原图" : "放大";
+  });
+  footer.append(scene, status, reset, zoom);
 
   const candles = wicks.map(([x, y], index) => {
     const candle = button("");
     candle.className = "ru-candle";
-    candle.setAttribute("aria-label", "第 " + (index + 1) + " 支蜡烛");
-    candle.style.left = x + "%";
-    candle.style.top = y + "%";
+    const row = Math.floor(index / size);
+    const column = index % size;
+    candle.setAttribute("aria-label", `第 ${row + 1} 排第 ${column + 1} 支蜡烛`);
+    candle.style.left = x / 800 * 100 + "%";
+    candle.style.top = y / 800 * 100 + "%";
     candle.addEventListener("click", () => {
-      const row = Math.floor(index / size);
-      const column = index % size;
       for (let next = 0; next < lit.length; next++) {
         const distance = Math.abs(Math.floor(next / size) - row) + Math.abs(next % size - column);
         if (distance <= 1) lit[next] = !lit[next];
       }
       openingProgress.fengRuCandleGrid = lit;
       save();
-      const diary = update();
-      if (diary) diary.focus();
+      update(index);
     });
     scene.append(candle);
     return candle;
   });
-  function update() {
+  function update(clicked) {
     const remaining = lit.filter(Boolean).length;
+    const darkness = 1 - remaining / lit.length;
+    scene.style.setProperty("--shade", darkness * 0.44);
+    setDistortion(darkness);
+    reset.hidden = remaining === 0 || remaining === lit.length;
     candles.forEach((candle, index) => {
+      candle.classList.toggle("ru-neighbor", clicked !== undefined && index !== clicked);
       candle.setAttribute("aria-pressed", String(lit[index]));
       candle.disabled = remaining === 0;
     });
     status.textContent = remaining ? "亮着 " + remaining + " 支" : "蜡烛都熄了。";
-    if (remaining === 0) return fengRuPrivateDiary(body);
+    if (remaining === 0) revealDiary(clicked !== undefined);
+  }
+
+  async function revealDiary(justSolved) {
+    zoom.hidden = true;
+    footer.classList.remove("enlarged");
+    if (justSolved) {
+      footer.scrollIntoView({block: "center"});
+      await vacancy.decode().catch(() => {});
+      if (!footer.isConnected) return;
+      if (!reduced.matches) {
+        await vacancy.animate([{opacity: 0}, {opacity: 1}], {
+          delay: 2600, duration: 3200, easing: "ease-in-out", fill: "forwards",
+        }).finished;
+        if (!footer.isConnected) return;
+      }
+    }
+    vacancy.style.opacity = "1";
+    scene.setAttribute("aria-label", "冯萍的椅子空了。冯如仍闭眼微笑，林一和林博览望着镜头。");
+    status.textContent = "锁起来的几页已打开。";
+    const diary = body.cloneNode(false);
+    footer.append(diary);
+    const title = fengRuPrivateDiary(diary);
+    if (justSolved && scene.getBoundingClientRect().top < innerHeight) {
+      title.focus({preventScroll: true});
+      title.style.scrollMarginBottom = "4.5rem";
+      title.scrollIntoView({block: "nearest", behavior: "instant"});
+    }
   }
   update();
   return footer;
