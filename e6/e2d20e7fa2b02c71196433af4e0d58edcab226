@@ -1,0 +1,40 @@
+剧情文本与玩家流程.html
+  s_98aa5ba7265f49::t_87a6bf9a047d5a 948,965,1018,1053,1121,1305,1332
+dist/opening-flow.js
+  s_98aa5ba7265f49::t_ac160f7eb4a0d0 174
+dist/opening-public.js
+  s_98aa5ba7265f49::t_ac160f7eb4a0d0 106-107,110
+preview/index.html
+  s_98aa5ba7265f49::t_ac160f7eb4a0d0 10,16-17,19-20
+preview/page.html
+  s_98aa5ba7265f49::t_ac160f7eb4a0d0 29,35-36,39-40,47
+dist/map-lookup.js
+  s_98aa5ba7265f49::t_ac160f7eb4a0d0 5,12-19,117,259
+  s_98aa5ba7265f49::t_cffae918f971fd 10,20,185
+dist/main-flow.js
+  s_98aa5ba7265f49::t_ac160f7eb4a0d0 166
+dist/bolan-office.js
+  s_98aa5ba7265f49::t_ac160f7eb4a0d0 8,14-15,29
+dist/index.html
+  s_98aa5ba7265f49::t_ac160f7eb4a0d0 27,33-34,37-38,45
+dist/assets/map-entrances/prompts.txt
+  s_98aa5ba7265f49::t_cffae918f971fd 20-37
+dist/web-flow.js
+  s_98aa5ba7265f49::t_ac160f7eb4a0d0 4,325
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e6e2d20e7fa2b02c71196433af4e0d58edcab226",
+  "prompts": {},
+  "sessions": {
+    "s_98aa5ba7265f49": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22a5c-3c85-77b1-8438-ed7866a72f9c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "starWave0225 <165939231+starWave0225@users.noreply.github.com>"
+    }
+  }
+}
