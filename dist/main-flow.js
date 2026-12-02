@@ -164,8 +164,9 @@ function flowPage(body,section,id) {
     else {
       const index=familyRecords.findIndex(([key])=>key===id);
       const hospital=PostcodeMap.transferSites[index]?.name||"京海门诊";
-      body.append(recordText([name+"　"+code,hospital,symptom,detail].join("\n")));
-      CaseDesk.collect("clinical/"+id,name+" · "+code,detail,"clinical/"+id);
+      const record=[name+"　"+code,hospital,symptom,detail].join("\n");
+      body.append(recordText(record));
+      CaseDesk.collect("clinical/"+id,name+" · "+code,detail,"clinical/"+id,record);
       if(index>=0)body.append(node("h3","探访登记"),node("p",id==="hua"?"无":"林博览　06.18"));
       if(id==="hai"){
         const fold=node("details");
@@ -184,10 +185,20 @@ function flowPage(body,section,id) {
   return true;
 }
 
-const proofNumbers = {
-  funds:"一","archive/calls":"二","clinical/ru":"三",post:"四","office/referrals":"五",batch:"六",
-  "clinical/operation":"七",audio:"八",visits:"九","clinical/hai":"十","clinical/chen":"十","clinical/xinyu":"十",camera:"十一",
-};
+// Keep the manuscript's evidence numbers. The original forum post is a lead.
+const proofFiles = [
+  {number:"一", title:"如初教育项目往来凭证", keys:["funds"]},
+  {number:"二", title:"曲医生通话记录", keys:["archive/calls"]},
+  {number:"三", title:"冯如处方记录", keys:["clinical/ru"]},
+  {number:"五", title:"家属送院安排", keys:["office/referrals"]},
+  {number:"六", title:"转送底稿", keys:["batch"]},
+  {number:"七", title:"王多丽术前变更单", keys:["clinical/operation"]},
+  {number:"八", title:"四月通话录音", keys:["audio"]},
+  {number:"九", title:"曲连杰出诊留底", keys:["visits"]},
+  {number:"十", title:"林家病历", keys:["clinical/hai","clinical/chen","clinical/xinyu"]},
+  {number:"十一", title:"林海病房探视监控", keys:["camera"]},
+];
+const proofNumbers = Object.fromEntries(proofFiles.flatMap(file => file.keys.map(key => [key, file.number])));
 function quAttachments(body){
   const source="contacts/qufamily";
   body.append(node("p","姐姐：我把他留下的两段电话合在一起了，日期都在。你听听，是不是你说的那个人。"),fileLink("下载附件 · qu.zip","qu.zip"));

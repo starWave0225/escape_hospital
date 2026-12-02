@@ -15,9 +15,9 @@ const CaseDesk = (() => {
     control.onclick = handler;
     return control;
   }
-  function add(key, title, detail, route) {
+  function add(key, title, detail, route, documentText) {
     if (Object.hasOwn(journal(), key)) return false;
-    journal()[key] = {title: title + (proofNumbers[key] ? "（证据"+proofNumbers[key]+"）" : ""), detail, route};
+    journal()[key] = {title: title + (proofNumbers[key] ? "（证据"+proofNumbers[key]+"）" : ""), detail, route, documentText};
     return true;
   }
   function collect(...args) {
@@ -81,8 +81,8 @@ const CaseDesk = (() => {
     if (Object.hasOwn(publicNotes, source)) collect(source, publicNotes[source], domainFor(section), route);
     if (source === "clinical/operation" && openingProgress.clinicalOpen && openingProgress.records?.operation)
       collect(source, "王多丽 · 术前变更单", "HM-0418　原定李鹤铭，改为曲连杰。家属栏登记为林海。", route);
-    if (readSources.has(source) || (webPage && id && canReadV3Page(webPage.access)
-      && (section === "archive" && archiveSessionOpen || section === "evidence"))) {
+    if (!gated && !proofNumbers[source] && (readSources.has(source) || (webPage && id && canReadV3Page(webPage.access)
+      && (section === "archive" && archiveSessionOpen || section === "evidence")))) {
       collect(source, title, domainFor(section), route);
     }
   }
@@ -179,6 +179,56 @@ const CaseDesk = (() => {
     openingProgress.notesSeen = entries.length;
     save();
   }
+  function evidenceBag(selected) {
+    const records = journal();
+    const files = proofFiles.filter(file => file.keys.some(key => Object.hasOwn(records, key)));
+    const content = frame("档案袋");
+    content.className = "evidence-bag";
+    content.append(node("p", "本次调查已归档 " + files.length + " / " + proofFiles.length + " 组证据。", "bag-count"));
+    const list = node("ul", "", "bag-index");
+    for (const file of proofFiles) {
+      const row = node("li");
+      if (files.includes(file)) {
+        const open = action("证据" + file.number + "　" + file.title, () => evidenceFile(file));
+        row.append(open);
+        if (file === selected) requestAnimationFrame(() => open.focus());
+      } else {
+        row.append(node("span", "【未发现证据】", "bag-locked"));
+      }
+      list.append(row);
+    }
+    content.append(list);
+  }
+  function evidenceFile(file) {
+    const content = frame("证据" + file.number + " · " + file.title, () => evidenceBag(file));
+    for (const key of file.keys) {
+      const entry = journal()[key];
+      if (!entry) continue;
+      const record = node("article");
+      record.append(node("h3", entry.title));
+      if (key === "clinical/operation") {
+        const blocks = webSites.clinical.pages.operation.blocks.filter(([type]) => type === "fields" || type === "p");
+        renderWebBlocks(record, blocks, "clinical");
+      } else {
+        record.append(recordText(entry.documentText || entry.detail));
+      }
+      if (key === "audio") {
+        const audio = node("audio");
+        audio.controls = true;
+        audio.preload = "metadata";
+        audio.src = "assets/records/calls.mp3";
+        record.append(audio);
+      } else if (key === "visits") {
+        record.append(fileLink("下载出诊留底文档", "visits.docx"));
+      } else if (key === "camera") {
+        renderWardCamera(record);
+      }
+      content.append(record);
+    }
+    const heading = dialog.querySelector("h2");
+    heading.tabIndex = -1;
+    heading.focus();
+  }
   function pages() {
     const content=frame("本次调查 · 网页",gallery);
     content.className="cg-grid";
@@ -231,6 +281,7 @@ const CaseDesk = (() => {
   }
   document.addEventListener("DOMContentLoaded", () => {
     document.body.append(dialog);
+    document.getElementById("desktop-evidence-bag").addEventListener("click", () => evidenceBag());
     for (const container of [document.querySelector(".taskbar-apps"), startMenu]) {
       const journalButton = action("线索", notes);
       journalButton.dataset.journal = "";

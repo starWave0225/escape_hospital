@@ -8,6 +8,25 @@
   border-radius: 12px; box-shadow: 0 24px 80px #0006; overscroll-behavior: contain;
 }
 #case-desk::backdrop { background: #0c1624b8; }
+.evidence-bag-icon {
+  display: block; position: relative; overflow: hidden; isolation: isolate; width: 2.55rem; height: 1.9rem;
+  background: #e5bc79; border: 1px solid #b78c4d; border-radius: .18rem;
+  box-shadow: inset 0 0 0 2px #ecc995, 0 2px 4px #17212e55;
+}
+.evidence-bag-icon::before {
+  content: ""; position: absolute; inset: 0 0 36%; background: #f3d8a6;
+  clip-path: polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);
+}
+.evidence-bag-icon::after {
+  content: ""; position: absolute; top: 48%; left: 43%; width: 14%; aspect-ratio: 1;
+  border-radius: 50%; background: #9b663b; box-shadow: 0 1px 0 #ffe3b1;
+}
+#case-desk .bag-count { margin: 0 0 .8rem; color: #665b49; }
+.bag-index { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .5rem; padding: 0; margin: 0; list-style: none; }
+.bag-index li > * { display: flex; align-items: center; width: 100%; min-height: 2.75rem; box-sizing: border-box; }
+#case-desk .bag-index button { padding: .55rem .8rem; background: #fffbf1; border-color: #b7a07a; text-align: start; }
+.bag-locked { padding: .55rem .8rem; color: #625f58; background: #e9e6df; border: 1px dashed #b9b4a9; border-radius: 6px; }
+#case-desk article audio { display: block; max-width: 100%; }
 #case-desk > header {
   position: sticky; top: 0; z-index: 3; display: flex; gap: .5rem; align-items: center;
   padding: .9rem 1rem; background: #213246; color: white;

@@ -283,6 +283,9 @@
     .production-text .refs { display: block; margin-top: .24rem; font-size: .78rem; color: var(--muted); }
     .production-text summary { color: var(--accent); cursor: pointer; }
     .preview-links { margin: 0 0 1rem; color: var(--accent); }
+    #flow-contents { display: grid; gap: .45rem; }
+    #flow-contents > div { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; }
+    #flow-shortcuts { font-size: .88rem; }
     .playtest-list { margin: 0 0 1.25rem; padding-inline-start: 1.35rem; }
     .playtest-list li + li { margin-top: .38rem; }
     .preview-catalog { display: block; width: 100%; height: clamp(30rem, 75svh, 56rem); border: 1px solid var(--rule); }
@@ -911,23 +914,18 @@
 
     <section id="flow" class="sheet" aria-labelledby="flow-heading">
       <h2 id="flow-heading">玩家流程</h2>
-      <nav class="preview-links" aria-label="跳到各章网页与文本待办">
-        <a href="#flow-chapter-1-todo">匿名来贴</a>
-        <a href="#flow-chapter-2-todo">溯源</a>
-        <a href="#flow-chapter-3-todo">冯萍</a>
-        <a href="#flow-chapter-3-ru">冯如</a>
-        <a href="#flow-chapter-4-todo">林博览线</a>
-        <a href="#flow-chapter-5-todo">医疗线</a>
-        <a href="#flow-chapter-6-todo">汇</a>
-        <a href="#search-keyword-index">京海搜索关键词表</a>
+      <nav id="flow-contents" class="preview-links" aria-label="玩家流程目录">
+        <div id="flow-chapters"></div>
+        <div id="flow-shortcuts"></div>
       </nav>
       <div id="flow-text" contenteditable="true" spellcheck="false" aria-label="玩家流程正文" tabindex="0">
         <p>凌晨的桌面上只有一条来自论坛热帖的消息。</p>
         <p>玩家接手林一的求助后，需要先沿贴主留下的线索找人。</p>
         <p>在游戏的不同阶段，会接触不同的事实/伪装，由玩家自己拼凑真相。</p>
+        <p>桌面上有一个「档案袋」。证据解锁后自动归档，玩家可以随时打开重看。尚未发现的证据只显示【未发现证据】，不显示名称和来源。</p>
         <p>玩家在游玩过程中如果选择向不同的npc求援，并告知具体缘由，会触发不同结局。</p>
         <h3>一、夜半来贴</h3>
-        <p>点桌面的京海街坊通知，读到京海林一请求网友联系家人的帖子（证据四）。</p>
+        <p>点桌面的京海街坊通知，读到京海林一请求网友联系家人的帖子。帖子留在调查线索里，不占档案袋的证据位。</p>
         <p>而帖子的主人，昵称为「白茶bxh」，玩家可以从贴主之前发的帖子中确认她曾在松桥路附近活动（买过那里的包子），且从事医护职业。</p>
         <p>玩家可以选择与这个贴主交谈（所有交谈通过提供的聊天选项来推进），但贴主发现这个帖子后迅速删除了原贴，并且拉黑玩家。</p>
         <p>原帖链接会显示404，不再可用。</p>
@@ -1048,7 +1046,7 @@
         <p>玩家指出院方记录与录音中林博览的说法有何出入，请警方核查换人要求是谁提出的，重查王多丽的死亡经过。</p>
         <h4>2. 林一</h4>
         <p>“他求救时没说院名。你是怎么找到这里的？”</p>
-        <p>先出示凌晨 02:47 的求救帖（证据四）。首次读帖时保留通知摘要，原帖变成 404 后仍能出示。说明发帖账号是白茶bxh，正文里自称林一的人说自己被困。</p>
+        <p>玩家可以说明自己是从凌晨 02:47 的求救帖得知此事的。首次读帖时保留通知摘要，原帖变成 404 后仍能回看。报警时无需提交这条帖子。</p>
         <p>把暗页的三十位数字（证据六）拆成五组邮编，在地图上标出五家医院。对照管理页的四人安排（证据五），划去林海、林晨、林心雨所在的三家，再划去林画原定接收的那一家。林画虽然没去，这份安排里仍有她的位置。</p>
         <p>向 110 手动输入剩下的院名“青山康宁疗养中心”，说明林一可能被关押在那里，请求立即到场核查。救援无需等其他对证完成。</p>
         <h4>3. 林海和其子女</h4>
@@ -1067,6 +1065,27 @@
         <h3 id="flow-review-notes">七、尾声</h3><div>主菜单处可以查看已经解锁的网页、cg，未解锁的显示为？或者已隐藏</div><ul>
         </ul>
       </div>
+      <section id="flow-evidence-list" class="production-text" aria-labelledby="flow-evidence-heading">
+        <h4 id="flow-evidence-heading">档案袋 · 可收集证据一览</h4>
+        <div id="flow-evidence-text" contenteditable="true" spellcheck="false" aria-labelledby="flow-evidence-heading" tabindex="0">
+          <p>目前共 10 组证据。沿用稿中编号，原第四项是凌晨的求救帖，现只留在调查线索里。下表供复看流程用。玩家的档案袋在解锁前只显示【未发现证据】。</p>
+          <div class="table-wrap" role="region" aria-labelledby="flow-evidence-heading" tabindex="0"><table>
+            <thead><tr><th scope="col">编号</th><th scope="col">档案袋里的名称</th><th scope="col">玩家怎样取得</th><th scope="col">材料里能查到什么</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">一</th><td>如初教育项目往来凭证</td><td>从冯萍隐藏相册的加班照读到项目号 <code>RC-23-017</code>，在林博览办公室的「关联项目」输入编号，调阅凭证。</td><td>阅读课早已结清，林博览又批了 8.6 万元。次日，如初转出同一笔金额，用于提前偿还冯如的个人房贷。</td></tr>
+              <tr><th scope="row">二</th><td>曲医生通话记录</td><td>用倒序密码进入林博览的私人档案，打开「通讯备份」。</td><td>林博览在 4 月 17 日 21:06 拨给曲医生，4 月 19 日 00:12 接到回电。这两个时间可以和曲家的录音对上。</td></tr>
+              <tr><th scope="row">三</th><td>冯如处方记录</td><td>在林博览暗页的「诊断书留底」找到 <code>FR-0312</code>，用 Katty 的口令进入医疗门户，按病案号打开冯如档案。</td><td>冯如只复诊一次，本人只领了当期的药，另有三个疗程由人代领。药的去向要和证据九对读。</td></tr>
+              <tr><th scope="row">五</th><td>家属送院安排</td><td>正序登录林博览的办公室，查看「家属送院安排」。</td><td>林海、林晨、林心雨各有在院记录。林画也占一个转介名额，但她从未签收。排除院址时，她原定去的那家也要算进去。</td></tr>
+              <tr><th scope="row">六</th><td>转送底稿</td><td>在林博览暗页打开「医疗档案 · 转送底稿」，再点「展开家属联」。</td><td>底稿注明这批五人中有林一。三十位数字可拆成五个邮编，在地图上查出五家医院，再和证据五对照，找出林一所在的青山康宁疗养中心。</td></tr>
+              <tr><th scope="row">七</th><td>王多丽术前变更单</td><td>放大王多丽事故报道的配图，读出 <code>HM-0418</code>。进入已获授权的医疗门户，按编号调阅。</td><td>麻醉医生从李鹤铭换成曲连杰，院方登记的申请人是「家属林海」。谁实际要求换人，要再听证据八。</td></tr>
+              <tr><th scope="row">八</th><td>四月通话录音</td><td>从曲连杰的寻人报道联系家属，出示证据二。收到附件后，单独展开 <code>calls.mp3</code>。</td><td>术前通话里，林博览让曲连杰替换麻醉医生，并把申请记在哥哥名下。术后回电里，曲连杰说监护已经报警，他按交代没有叫人。</td></tr>
+              <tr><th scope="row">九</th><td>曲连杰出诊留底</td><td>在曲家发来的同一批附件里，单独展开 <code>visits.docx</code>。</td><td>曲连杰记下林博览让他以冯如名义多开三个疗程，转给林海照护组。文档还记着谁接手林海的照护，以及林晨、林心雨的复评结果送给谁。</td></tr>
+              <tr><th scope="row">十</th><td>林家病历</td><td>从证据五取得病案号，在医疗门户分别打开林海 <code>DA-0312</code>、林晨 <code>BS-0512</code>、林心雨 <code>HB-0512</code> 的档案。</td><td>三份病历分别记录照护变更或复评安排，可与证据九按人和日期核对。它们在档案袋里共用一组，查到谁才显示谁。</td></tr>
+              <tr><th scope="row">十一</th><td>林海病房探视监控</td><td>进入林海病历，在探访登记下单独展开「调阅病房监控」。</td><td>303 观察室里，林博览对哥哥说，只有哥哥不在，他才有机会走出哥哥的阴影。这段话补充了动机。</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
       <section id="search-keyword-index" class="production-text" aria-labelledby="search-index-heading">
         <h3 id="search-index-heading">京海搜索 · 关键词与结果网页</h3>
         <div id="search-index-text" contenteditable="true" spellcheck="false" aria-labelledby="search-index-heading" tabindex="0">
@@ -1273,7 +1292,7 @@
         <a href="#production-web">网页与文稿交付</a>
         <a href="#production-keywords">跨章线索</a>
         <a href="#production-order">制作顺序</a>
-        <a href="#flow-review-notes">作者待定项</a>
+        <a id="production-flow-ending" href="#flow-review-notes">七、尾声</a>
         <a href="#game-preview">试玩复查</a>
       </nav>
       <div id="production-text" class="production-text" contenteditable="true" spellcheck="false" aria-label="制作清单正文" tabindex="0">
@@ -1451,6 +1470,34 @@
     const manuscriptEditor = document.querySelector('#manuscript-text');
     const manuscriptContents = document.querySelector('#manuscript-contents');
     const chapterList = document.querySelector('#manuscript-chapters');
+    const flowEditor = document.querySelector('#flow-text');
+
+    function updateFlowContents() {
+      const title = heading => heading.textContent.trim().replace(/\s+/g, ' ');
+      const linkTo = (heading, target) => {
+        const link = document.createElement('a');
+        link.href = '#' + target.id;
+        link.textContent = title(heading);
+        return link;
+      };
+
+      const chapters = [...flowEditor.querySelectorAll('h3')].filter(title);
+      let nextId = 1;
+      document.querySelector('#flow-chapters').replaceChildren(...chapters.map(heading => {
+        if (!heading.id) {
+          while (document.getElementById('flow-chapter-' + nextId)) nextId++;
+          heading.id = 'flow-chapter-' + nextId++;
+        }
+        return linkTo(heading, heading);
+      }));
+      const shortcuts = document.querySelectorAll('#flow-chapter-3-todo > h4, #flow-chapter-3-ru > h4, #flow-evidence-heading, #search-index-heading');
+      document.querySelector('#flow-shortcuts').replaceChildren(...[...shortcuts].filter(title).map(heading =>
+        linkTo(heading, heading.closest('.chapter-materials') || heading)));
+      const ending = document.getElementById('flow-review-notes');
+      const endingLink = document.getElementById('production-flow-ending');
+      endingLink.hidden = !ending || !title(ending);
+      if (!endingLink.hidden) endingLink.textContent = title(ending);
+    }
 
     function updateManuscriptContents() {
       const chapters = [...manuscriptEditor.querySelectorAll(':scope > h4')];
@@ -1468,12 +1515,13 @@
 
     // Append new editors after the existing fields so older drafts keep their slots.
     const editors = [
-      ...document.querySelectorAll('[contenteditable=true]:not(#manuscript-text, #production-text, #playtest-list, #investigation-relations, #search-index-text)'),
+      ...document.querySelectorAll('[contenteditable=true]:not(#manuscript-text, #production-text, #playtest-list, #investigation-relations, #search-index-text, #flow-evidence-text)'),
       manuscriptEditor,
       document.querySelector('#production-text'),
       document.querySelector('#playtest-list'),
       document.querySelector('#investigation-relations'),
       document.querySelector('#search-index-text'),
+      document.querySelector('#flow-evidence-text'),
     ];
     const status = document.querySelector('#status');
     const saveHint = status.textContent;
@@ -1530,6 +1578,8 @@
 
     updateManuscriptContents();
     manuscriptEditor.addEventListener('input', updateManuscriptContents);
+    updateFlowContents();
+    flowEditor.addEventListener('input', updateFlowContents);
 
     document.querySelector('main').addEventListener('input', () => {
       try {
