@@ -171,7 +171,7 @@ function renderKattyVerification(body) {
     form.addEventListener("submit", event => {
       event.preventDefault();
       const address = credentialValue(planned.input).replace(/\s/gu, "");
-      const full = PostcodeMap.destinations[3].address.replace(/\s/gu, "");
+      const full = PostcodeMap.transferSites[3].address.replace(/\s/gu, "");
       if (![full, full.replace(PostcodeMap.region, ""), full.split("区").at(-1)].includes(address)) {
         feedback.textContent = "Katty：和我手里这份对不上。你再看一下街道和门牌。";
         return;

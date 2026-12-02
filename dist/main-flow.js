@@ -163,7 +163,7 @@ function flowPage(body,section,id) {
     if(id==="operation")renderWebBlocks(body,webSites.clinical.pages.operation.blocks,section);
     else {
       const index=familyRecords.findIndex(([key])=>key===id);
-      const hospital=PostcodeMap.destinations[index]?.name||"京海门诊";
+      const hospital=PostcodeMap.transferSites[index]?.name||"京海门诊";
       body.append(recordText([name+"　"+code,hospital,symptom,detail].join("\n")));
       CaseDesk.collect("clinical/"+id,name+" · "+code,detail,"clinical/"+id);
       if(index>=0)body.append(node("h3","探访登记"),node("p",id==="hua"?"无":"林博览　06.18"));

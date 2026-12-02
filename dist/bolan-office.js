@@ -5,14 +5,14 @@ const bolanOfficeFiles = {
     title: "家属送院安排", date: "2026.06", type: "家属联", subject: "家属送院安排",
     form: "探视备忘", issuer: "国内业务办公室",
     fields: ["林海", "林晨", "林心雨", "林画"].map((name, i) =>
-      [name, PostcodeMap.destinations[i].name + (i === 3 ? " · 原定接收，未签收" : " · 在院")]),
+      [name, PostcodeMap.transferSites[i].name + (i === 3 ? " · 原定接收，未签收" : " · 在院")]),
     paragraphs: ["林画的单子仍算在这批里。"], signed: "博览",
   },
   hua: {
     title: "林画 · 转介登记", date: "2026.05", type: "家属联",
     subject: "林画 · 入院转介安排", form: "转介单", issuer: "国内业务办公室 · 家属留存",
-    fields: [["姓名", "林画"], ["原定接收医院", PostcodeMap.destinations[3].name],
-      ["接收地址", PostcodeMap.destinations[3].address], ["实际签收", "—"], ["下次探望", "—"]],
+    fields: [["姓名", "林画"], ["原定接收医院", PostcodeMap.transferSites[3].name],
+      ["接收地址", PostcodeMap.transferSites[3].address], ["实际签收", "—"], ["下次探望", "—"]],
     paragraphs: ["接收联还没寄回来。等海外办公室回电再定日子。"],
     signed: "经办　林博览",
   },
@@ -26,7 +26,7 @@ function bolanOfficeFile(params) {
 
 function renderBolanOffice(container, params) {
   bolanOfficeFiles.referrals.fields = familyRecords.map(([, [name,code,symptom,,next]],i) =>
-    [name, PostcodeMap.destinations[i].name + "　" + code + "　" + symptom + "　" + (i===3?"原定接收，未签收":"下次探望 "+next)]);
+    [name, PostcodeMap.transferSites[i].name + "　" + code + "　" + symptom + "　" + (i===3?"原定接收，未签收":"下次探望 "+next)]);
   const file = bolanOfficeFile(params);
   if (file === bolanOfficeFiles.hua && !openingProgress.huaReferralRead) {
     openingProgress.huaReferralRead = true;

@@ -84,7 +84,6 @@ function installOpeningPublic(sites) {
     },
   };
 
-  const hospitalServices = ["精神科住院与转介", "住院康复", "精神心理联合诊疗", "精神心理评估", "康复医学与转介随访"];
   sites.clinical = {
     domain: "jinghai-medical.local", title: "京海医疗系统", skin: "clinic",
     description: "成员医院、跨区精神卫生协作机构与医疗档案门户。",
@@ -104,11 +103,11 @@ function installOpeningPublic(sites) {
         aliases: ["京海医疗系统 医院名录", "京海医疗精神病院地址", "精神科 下属医院", "岬汀群岛 合作医院", ...PostcodeMap.destinations.map(place => place.name)],
         blocks: [
           ["h", "市内成员医院"],
-          ["fields", [["惠民医院", "综合医疗、住院手术及教学"], ["青山康宁疗养中心", "精神心理康复、门诊与住院护理"]]],
-          ["link", "惠民医院 · 院务公开", "huimin"], ["link", "青山康宁 · 院区地址与服务", "directory"],
+          ["fields", [["惠民医院", "综合医疗、住院手术及教学"]]],
+          ["link", "惠民医院 · 院务公开", "huimin"],
           ["h", "京海 · 精神卫生协作网络"],
           ["p", "点击院名与街址可查看地图标记和六位邮编。转介申请书可以提前办理，接收日期由医院另行确认。"],
-          ...PostcodeMap.destinations.map((place, index) => ["link", place.name + " · " + hospitalServices[index] + "｜" + place.address, "map?" + new URLSearchParams({q: place.name})]),
+          ...PostcodeMap.destinations.map(place => ["link", place.name + "｜" + place.address, "map?" + new URLSearchParams({q: place.name})]),
           ["link", "医疗门户 · 档案查阅", "clinical/login"],
         ],
       },

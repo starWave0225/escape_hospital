@@ -2,13 +2,22 @@
 
 const PostcodeMap = (() => {
   const region = "京海";
-  const destinations = [
+  const transferSites = [
     { name: "渡安中心医院", address: "岬汀群岛渡安港船坞路 21 号", postal: "962418", point: [208, 292], entrance: "红褐色砖楼与深绿色雨棚" },
     { name: "白沙湾康复医院", address: "岬汀群岛白沙湾潮生路 8 号", postal: "965307", point: [145, 172], entrance: "弧形阳台前的坡道与院名矮墙" },
     { name: "河埠联合医院", address: "岬汀群岛河埠区石桥街 36 号", postal: "968152", point: [434, 305], entrance: "石桥边的红砖楼与石拱门" },
     { name: "北岬综合医院", address: "岬汀群岛北岬区雾塔路 17 号", postal: "961784", point: [465, 115], entrance: "海雾中的灰色楼体与方形门檐" },
-    { name: "青山康宁疗养中心", address: "京海市松桥路 18 号 · 东院区住院部", postal: "969623", point: [732, 252], photo: "assets/evidence/east-campus.webp", entrance: "白色住院楼前的雨棚" },
+    { name: "青山康宁疗养中心", address: "京海市松桥路 18 号 · 东院区住院部", postal: "969623", point: [732, 252], photo: "assets/map-entrances/qingshan.webp", entrance: "白色住院楼前的雨棚" },
   ];
+  // Public order is independent of the five records in the private transfer batch.
+  const destinations = [
+    ...transferSites,
+    { name: "松桥康复医院", address: "京海市松桥路 42 号 · 南院区住院部", postal: "969218", point: [706,235], entrance: "米色外墙与连廊" },
+    { name: "清和疗养中心", address: "京海市松桥路 91 号 · 北院区住院部", postal: "969451", point: [755,270], entrance: "白墙与灰瓦门廊" },
+    { name: "南浦联合医院", address: "岬汀群岛渡安港南浦街 12 号", postal: "962736", point: [185,281], entrance: "浅灰楼体与蓝色玻璃窗" },
+    { name: "望潮中心医院", address: "岬汀群岛白沙湾望潮路 29 号", postal: "965182", point: [176,129], entrance: "浅粉色门诊楼与白色雨棚" },
+    { name: "石湾康复医院", address: "岬汀群岛河埠区石湾街 55 号", postal: "968405", point: [408,278], entrance: "树荫下的灰砖院门" },
+  ].sort((a,b) => a.address.localeCompare(b.address, "zh-CN", {numeric:true}));
   const islands = [
     [
       [52, 169], [71, 128], [115, 100], [156, 105], [185, 88], [229, 112], [262, 151],
@@ -105,6 +114,7 @@ const PostcodeMap = (() => {
       if (postal) return place.postal === postal;
       const address = normalize(place.address).replaceAll(" ", "");
       return compact === normalize(place.name) || compact === normalize(region + place.name)
+        || (compact === "松桥路" && address.includes(compact))
         || compact === address || (compact.includes("号") && address.includes(compact) && compact.length >= 5);
     });
     if (!matches.length) matches.push(ordinaryPlace(query, postal));
@@ -172,6 +182,7 @@ const PostcodeMap = (() => {
       ctx.beginPath();
       ctx.arc(x, y - 9, 3.5, 0, Math.PI * 2);
       ctx.fill();
+      if (matches.length > 1) continue;
       ctx.font = "700 17px system-ui";
       const width = ctx.measureText(postal).width + 14;
       ctx.fillStyle = "#fff";
@@ -245,5 +256,5 @@ const PostcodeMap = (() => {
     CaseDesk.map(body, panel, matches);
   }
 
-  return { mount, region, destinations, keywords: destinations.map(searchable) };
+  return { mount, region, destinations, transferSites, keywords: destinations.map(searchable) };
 })();

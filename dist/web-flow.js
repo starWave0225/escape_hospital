@@ -1,7 +1,7 @@
 "use strict";
 
 const transferPassengers = ["林海", "林晨", "林心雨", "林画", "林一"];
-const transferRows = PostcodeMap.destinations.map((destination, index) => ({
+const transferRows = PostcodeMap.transferSites.map((destination, index) => ({
   ...destination, passenger: transferPassengers[index],
 }));
 const transferCode = [2, 4, 0, 3, 1].map(i => transferRows[i].postal).join("");
@@ -322,7 +322,7 @@ function hospitalInput(body, submitLabel, onMatch) {
   form.addEventListener("submit", event => {
     event.preventDefault();
     const name = input.value.normalize("NFKC").replace(/\s+/gu, "");
-    const place = PostcodeMap.destinations[4];
+    const place = PostcodeMap.transferSites[4];
     const normalized = name.replace(/^京海市?/u, "").replace(/东院区(?:住院部)?$/u, "");
     if (normalized !== place.name) {
       feedback.textContent = "这个院名还对不上，请再核对。";
