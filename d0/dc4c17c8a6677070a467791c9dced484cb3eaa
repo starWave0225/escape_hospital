@@ -1,0 +1,86 @@
+dist/web-flow.js
+  s_98aa5ba7265f49::t_7373fd78535b7d 7,157-162,341,343-344,376
+  s_98aa5ba7265f49::t_2f83c7da26dc45 305-307,309-318,321,324-329,333,335,337,342,578-579,581
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 530,564,566,661,697-699
+  s_98aa5ba7265f49::t_ac7ba01402d0c0 682-683,686
+  s_98aa5ba7265f49::t_fe547bb36b0531 704
+  s_98aa5ba7265f49::t_612f5a53e093cc 308,665
+dist/opening-flow.js
+  s_98aa5ba7265f49::t_612f5a53e093cc 108-109,131-136
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 7,12,48,149
+dist/investigation.js
+  s_98aa5ba7265f49::t_7373fd78535b7d 219,507,600-608,1223,1279
+  s_98aa5ba7265f49::t_62f8fbd64e8118 578-589,599,611,857
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 268,341,426,503,593,1135-1138,1277
+dist/map-lookup.js
+  s_98aa5ba7265f49::t_7373fd78535b7d 4,68-73,93,103,106-108,245
+  s_98aa5ba7265f49::t_612f5a53e093cc 10,188
+preview/state.js
+  s_98aa5ba7265f49::t_c1a62e26624910 5,7,9
+dist/index.html
+  s_98aa5ba7265f49::t_7373fd78535b7d 27
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 33,36-37,45,50-52,137
+  s_98aa5ba7265f49::t_f904e9392f24d0 38
+  s_98aa5ba7265f49::t_ace25f68b6446f 34
+dist/case-desk.css
+  s_98aa5ba7265f49::t_fe547bb36b0531 1-39
+  s_98aa5ba7265f49::t_62f8fbd64e8118 40-41
+  s_98aa5ba7265f49::t_946c1fcb70ad7c 42-52
+dist/case-desk.js
+  s_98aa5ba7265f49::t_030b4c65ea5ff5 1-19,21-41,43,46-56,67-74,84-180,198-205,207-208,210-223,226-246
+  s_98aa5ba7265f49::t_c1a62e26624910 57-62,64-66,181-184,189-197,209
+  s_98aa5ba7265f49::t_612f5a53e093cc 42,75-81,83
+  s_98aa5ba7265f49::t_ac7ba01402d0c0 44-45,63,185-188,224-225
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 20,82,206
+preview/page.html
+  s_98aa5ba7265f49::t_7373fd78535b7d 29
+  s_98aa5ba7265f49::t_ace25f68b6446f 36
+  s_98aa5ba7265f49::t_c1a62e26624910 5
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 35,38-39,47,52-54,139
+  s_98aa5ba7265f49::t_f904e9392f24d0 40
+剧情文本与玩家流程.html
+  s_98aa5ba7265f49::t_512ce3a1fb2f72 1073,1075,1077-1084,1088-1092,1096-1107,1111-1117,1120-1122,1125-1126
+dist/bolan-office.js
+  s_98aa5ba7265f49::t_7373fd78535b7d 4-9
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 19,24,28-29,44,49,90
+preview/index.html
+  s_98aa5ba7265f49::t_c1a62e26624910 21
+  s_98aa5ba7265f49::t_7373fd78535b7d 10
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 16,18-19,22
+  s_98aa5ba7265f49::t_ace25f68b6446f 17
+  s_98aa5ba7265f49::t_f904e9392f24d0 20
+dist/press-site.js
+  s_98aa5ba7265f49::t_c1a62e26624910 2,4,201
+dist/opening-blog.js
+  s_98aa5ba7265f49::t_c1a62e26624910 11,183,205,208,255,271-273,331,575
+  s_98aa5ba7265f49::t_7373fd78535b7d 241-243,381,390,428,432,499-502,540,551-558
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 375
+dist/main-flow.js
+  s_98aa5ba7265f49::t_ac7ba01402d0c0 55
+  s_98aa5ba7265f49::t_946c1fcb70ad7c 186-309
+  s_98aa5ba7265f49::t_c1a62e26624910 43,56
+  s_98aa5ba7265f49::t_008f6f437fe791 1-42,44-54,57-185
+dist/opening-public.js
+  s_98aa5ba7265f49::t_ac7ba01402d0c0 454
+  s_98aa5ba7265f49::t_612f5a53e093cc 109
+  s_98aa5ba7265f49::t_f904e9392f24d0 432,438,458-459
+preview/catalog.js
+  s_98aa5ba7265f49::t_c1a62e26624910 177-179
+  s_98aa5ba7265f49::t_26d3a93d72c0c1 180-183,260
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d0dc4c17c8a6677070a467791c9dced484cb3eaa",
+  "prompts": {},
+  "sessions": {
+    "s_98aa5ba7265f49": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22a5c-3c85-77b1-8438-ed7866a72f9c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "starWave0225 <165939231+starWave0225@users.noreply.github.com>"
+    }
+  }
+}
