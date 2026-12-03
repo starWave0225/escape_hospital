@@ -333,6 +333,7 @@
       <nav aria-label="文档目录">
         <a href="#manuscript">剧情母本</a>
         <a href="#flow">玩家流程</a>
+        <a href="#music">选用音乐</a>
         <a href="#notes">人物关系图</a>
         <a href="#production-plan">制作清单</a>
         <a href="#game-preview">试玩复查与素材预览</a>
@@ -1062,8 +1063,26 @@
         </ul>
         <h4>补充线索</h4>
         <p>玩家可另附如初教育的项目往来文件（证据一），指出项目编号与款项用途，请警方追查资金去向。这项材料不影响救援。</p>
-        <h3 id="flow-review-notes">七、尾声</h3><div>主菜单处可以查看已经解锁的网页、cg，未解锁的显示为？或者已隐藏</div><ul>
-        </ul>
+        <h3 id="flow-review-notes">七、尾声</h3>
+        <h4>遗传灾厄</h4>
+        <p><strong>触发条件</strong>　拨通林博览的私人电话，告诉他林一曾在网上发帖求救。</p>
+        <p>林一被转移。后来，林家人相继死在疗养机构。你的收件箱里多出一份东南亚团建行程，乘客一栏写着你的全名。看完结局可以回到透露消息前。</p>
+        <h4>林一获救</h4>
+        <p><strong>触发条件</strong>　向 110 报告林一被困，手动输入「青山康宁疗养中心」。</p>
+        <p>通讯录里那个始终无人接听的号码第一次打了回来。林一说：“是你看到帖子的吗？我出来了。”他想起床垫下那张叫他起床的纸条，又问：“那天晚上……我妈是不是来过？”</p>
+        <p>玩家可以在这里结束调查，也可以回拨 110，继续追查林家的事。</p>
+        <h4>恶意</h4>
+        <p><strong>触发条件</strong>　在王多丽案与林海案中都指认林博览。用变更单、通话记录和录音（证据七、二、八）查清手术换人的要求，再用出诊留底和对应病历（证据九、十）查清他对林家照护的安排，随后结束调查。</p>
+        <p>两案并查。王多丽的变更单上登记的是哥哥的名字，电话里发话的却是弟弟。林博览借林海之名安排手术、控制家人诊疗的经过终于被揭穿。</p>
+        <p>若林一已经获救，几个月后，他带着妹妹七岁生日那张旧照，独自去了海边。若尚未获救，他的下落仍待核实。</p>
+        <h4>冯如的沉默</h4>
+        <p><strong>触发条件</strong>　在林海案中指认冯如，提交提前多开数个疗程的处方（证据三）。结束调查时，玩家只能指出药开在她名下。</p>
+        <p>冯如承认给林海送过东西。问到是谁让她送的，她沉默了。笔录最后一行是她的名字。</p>
+        <h4>冯如的笔录</h4>
+        <p><strong>触发条件</strong>　在林海案中指认冯如，将处方（证据三）与曲连杰的出诊留底（证据九）对读，指出她只领了当期的药，另外三个疗程由林博览安排转给林海照护组，随后结束调查。</p>
+        <p>这次冯如说出了林博览的名字。她也承认，自己察觉异常之后，仍替他隐瞒过。她接受治疗，并为隐瞒承担责任。</p>
+        <p>若林一已经获救，调查人员还会问她：“那把餐刀是你留下的吗？”她想了很久。“我不知道。可我希望是我。”</p>
+        <p>主菜单处可以查看已经解锁的网页、cg，未解锁的显示为？或者已隐藏</p>
       </div>
       <section id="flow-evidence-list" class="production-text" aria-labelledby="flow-evidence-heading">
         <h4 id="flow-evidence-heading">档案袋 · 可收集证据一览</h4>
@@ -1159,6 +1178,14 @@
         <h3>五、从东侧后勤门出去</h3>
         <p>在 202 用手机把门牌和房号交给 Katty。她从海外联系京海接应人员，并回传董事会纪要。沿 B02 洗衣房到后勤门，林一独自走出去。可先求生，也可带齐五组调查材料。完整结案后，旧生日照、母子会见和未寄出的信接回母本的海边尾声。</p>
       </div>
+    </section>
+
+    <section id="music" class="sheet" aria-labelledby="music-heading">
+      <h2 id="music-heading">选用音乐</h2>
+      <ul id="music-list" contenteditable="true" spellcheck="false" aria-labelledby="music-heading">
+        <li>《深海》</li>
+        <li>《夜的第七章》</li>
+      </ul>
     </section>
 
     <section id="notes" class="sheet" aria-labelledby="notes-heading">
@@ -1515,13 +1542,14 @@
 
     // Append new editors after the existing fields so older drafts keep their slots.
     const editors = [
-      ...document.querySelectorAll('[contenteditable=true]:not(#manuscript-text, #production-text, #playtest-list, #investigation-relations, #search-index-text, #flow-evidence-text)'),
+      ...document.querySelectorAll('[contenteditable=true]:not(#manuscript-text, #production-text, #playtest-list, #investigation-relations, #search-index-text, #flow-evidence-text, #music-list)'),
       manuscriptEditor,
       document.querySelector('#production-text'),
       document.querySelector('#playtest-list'),
       document.querySelector('#investigation-relations'),
       document.querySelector('#search-index-text'),
       document.querySelector('#flow-evidence-text'),
+      document.querySelector('#music-list'),
     ];
     const status = document.querySelector('#status');
     const saveHint = status.textContent;
