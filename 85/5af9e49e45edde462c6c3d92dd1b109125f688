@@ -1,0 +1,21 @@
+剧情文本与玩家流程.html
+  s_98aa5ba7265f49::t_9092467699a7c0 1066-1075,1077-1085
+  s_98aa5ba7265f49::t_da8a447ddc4f8e 1076
+  s_98aa5ba7265f49::t_8006bf0098abb6 336,1183-1190,1545,1552
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "855af9e49e45edde462c6c3d92dd1b109125f688",
+  "prompts": {},
+  "sessions": {
+    "s_98aa5ba7265f49": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22a5c-3c85-77b1-8438-ed7866a72f9c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "starWave0225 <165939231+starWave0225@users.noreply.github.com>"
+    }
+  }
+}
