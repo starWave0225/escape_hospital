@@ -30,6 +30,19 @@ Use case: photorealistic-natural. One individual portrait for a contemporary Chi
 lin-hua.webp
 Use case: photorealistic-natural. One individual portrait for a contemporary Chinese web mystery game. Grounded editorial photography, natural skin and distinct facial structure, 4:5 vertical framing with head and shoulders and some headroom, focus on both eyes, visible clothes and background, subtle grain, realistic color and ordinary texture. Contemporary East Asian features. Fictional person. No lettering, brands, watermarks, multiple people, illustration, glamour retouching or poster lighting. 18-year-old adult Chinese woman; understated and alert, angular youthful face, recognizable straight dark eyebrows, softly hooded eyes, long black straight center-parted hair, dark blue collared overshirt over a plain light gray top. A faded off-white school hallway in daylight, eyes briefly turning toward the camera. Photo from before hospitalization, expression observant and composed.
 
+林家子女领英证件照 · 内置 ImageGen
+以所给角色照片为身份参考，为虚构角色重新拍摄一张中国照相馆的标准二寸便装证件照。4:5竖幅，清晰自然的照片，人物头肩完全正对相机，双肩水平、脸正、直视镜头、嘴唇闭合，头顶保留少许空白，头和上胸完整可见。均匀平坦的浅蓝色纯色背景，柔和均匀照明，严格保留参考图同一个人的五官比例、脸型、发型、自然肤质和年龄。无文字、水印、标志、道具和医护制服。输出单人独立照片。
+lin-yi-id.webp（参考 lin-yi.webp） 林一，25岁，保留原本蓝灰色牛津布衬衫、略有侧分的短发和安静的表情。
+lin-chen-id.webp（参考 lin-chen.webp） 林晨，20岁，保持微微上翘的前发与浅酒窝，穿普通米白色翻领衬衫，脱去外套。
+lin-xinyu-id.webp（参考 lin-xinyu.webp） 林心雨，19岁，保留细金属框眼镜和齐肩微卷发，穿灰绿色针织衫，眼镜避免强反光。
+lin-hua-id.webp（参考 lin-hua.webp） 林画，18岁成年人，保留长直黑发和眉形，穿普通深蓝衬衫配浅灰色内搭，调整侧身姿势成正面。
+
+bai-xiaohe-id.webp · 内置 ImageGen
+Identity reference: night-nurse.webp
+以参考图中的虚构角色白小菏为同一个人，重拍一张正规的医院员工证件照，用于她的领英职业主页。单张竖幅四比五浅蓝纯色背景照片，正面平视镜头，头部居中摆正，双肩齐平，完整头顶留少量空，裁至上胸。忠实保留她原本的脸型、眉眼、鼻唇比例、细小的痣、自然肤质，黑色头发仍扎低马尾，额前碎发梳理整齐。穿干净的浅青色护理工作服，无胸牌、文字、标识和道具。面部表情平静放松，嘴角自然闭合，左右对称的柔和照相馆布光，像中国医院人事档案里真实的二寸彩色证件照，无美颜滤镜、边框和水印。只给最终照片。
+最终换装修订（参考上一版证件照）
+精确局部编辑提供的领英证件照。只更换人物服装，把浅青色医护服换成普通人平时上班穿的深藏蓝色棉质翻领纽扣衬衫，领尖、驳开的第一颗扣子和门襟清楚可见。布料自然哑光，无领带，无工牌，无绣字、徽章和医疗标志。保留参考图同一位女性的面孔、皮肤细节、黑色低马尾、表情、平视角度、蓝色背景、光线和原有竖幅4:5的居中头肩证件照构图，完整头顶和肩线。输出单张真实摄影质感的最终照片。
+
 night-nurse.webp
 Use case: photorealistic-natural. One individual portrait for a contemporary Chinese web mystery game. Grounded editorial photography, natural skin and distinct facial structure, 4:5 vertical framing with head and shoulders and some headroom, focus on both eyes, visible clothes and background, subtle grain, realistic color and ordinary texture. Contemporary East Asian features. Fictional person. No lettering, brands, watermarks, multiple people, illustration, glamour retouching or poster lighting. Chinese woman working as a night-shift nurse, about 34. Short oval face, slightly puffy tired eyes, soft bangs and long black hair tied neatly behind the neck, light sage scrub top with no markings, modest staff-room ambient light, candid phone photo, neutral expression. Ordinary hospital worker character.
 

@@ -85,28 +85,29 @@ function renderPhotoAlbum(body, id) {
   body.append(tabLink("查看冯萍的联系电话", "contacts/ping"));
 }
 
-function renderPhotoGallery(body, photos) {
-  const gallery = node("ul", "", "photo-album-grid");
-  if (photos.length === 1) gallery.classList.add("photo-album-grid--single");
+function createPhotoViewer(body, { closeOnImageClick = false } = {}) {
   const viewer = node("dialog", "", "album-viewer");
   const header = node("header", "", "album-viewer-header");
   const caption = node("p", "", "album-viewer-caption");
-  caption.id = "album-viewer-caption";
-  viewer.setAttribute("aria-labelledby", caption.id);
 
   const controls = node("div", "", "album-viewer-controls");
   const zoom = button("放大");
   const close = button("关闭");
   close.setAttribute("autofocus", "");
-  controls.append(zoom, close);
+  if (!closeOnImageClick) controls.append(zoom);
+  controls.append(close);
   header.append(caption, controls);
 
   const frame = node("div", "", "album-viewer-frame");
-  frame.tabIndex = 0;
+  if (!closeOnImageClick) frame.tabIndex = 0;
   frame.setAttribute("role", "region");
   frame.setAttribute("aria-label", "照片浏览区");
   const imageButton = button("");
   imageButton.className = "album-viewer-image";
+  if (closeOnImageClick) {
+    imageButton.classList.add("post-photo-dismiss");
+    imageButton.setAttribute("aria-label", "关闭原图");
+  }
   const image = node("img");
   image.alt = "";
   image.draggable = false;
@@ -143,6 +144,10 @@ function renderPhotoGallery(body, photos) {
     frame.scrollBy(...offset);
   });
   imageButton.addEventListener("click", event => {
+    if (closeOnImageClick) {
+      viewer.close();
+      return;
+    }
     const bounds = image.getBoundingClientRect();
     if (!event.detail || !bounds.width || !bounds.height) {
       setZoom(!frame.hasAttribute("data-zoomed"));
@@ -156,6 +161,40 @@ function renderPhotoGallery(body, photos) {
     if (event.target === viewer) viewer.close();
   });
 
+  body.append(viewer);
+  return (src, description, label, size) => {
+    caption.textContent = label;
+    caption.hidden = !label;
+    viewer.setAttribute("aria-label", label || "查看原图");
+    image.alt = description;
+    if (size) [image.width, image.height] = size;
+    image.src = src;
+    viewer.showModal();
+    if (!closeOnImageClick) setZoom(false);
+  };
+}
+
+function enablePostPhotos(body) {
+  if (!body) return;
+  const photos = [...body.querySelectorAll("img")].filter(photo => !photo.closest(".forum-avatar, a, button, dialog"));
+  if (!photos.length) return;
+  const open = createPhotoViewer(body, { closeOnImageClick: true });
+  for (const photo of photos) {
+    const trigger = button("");
+    trigger.className = "post-photo-open";
+    trigger.setAttribute("aria-haspopup", "dialog");
+    trigger.setAttribute("aria-label", "查看原图" + (photo.alt ? "，" + photo.alt : ""));
+    photo.replaceWith(trigger);
+    trigger.append(photo);
+    trigger.addEventListener("click", () => open(photo.currentSrc || photo.src, photo.alt, ""));
+  }
+}
+
+function renderPhotoGallery(body, photos) {
+  const gallery = node("ul", "", "photo-album-grid");
+  if (photos.length === 1) gallery.classList.add("photo-album-grid--single");
+  body.append(gallery);
+  const open = createPhotoViewer(body);
   for (const photo of photos) {
     const tile = button("");
     tile.className = "photo-album-tile";
@@ -167,17 +206,9 @@ function renderPhotoGallery(body, photos) {
     thumbnail.decoding = "async";
     thumbnail.src = albumPhotoDirectory + (photo.thumbnail ?? photo.file) + ".jpg";
     tile.append(thumbnail, node("span", photo.caption));
-    tile.addEventListener("click", () => {
-      caption.textContent = photo.caption;
-      [image.width, image.height] = photo.size ?? [640, 480];
-      image.src = albumPhotoDirectory + photo.file + ".jpg";
-      viewer.showModal();
-      setZoom(false);
-    });
+    tile.addEventListener("click", () => open(albumPhotoDirectory + photo.file + ".jpg", "", photo.caption, photo.size ?? [640, 480]));
     const item = node("li");
     item.append(tile);
     gallery.append(item);
   }
-
-  body.append(gallery, viewer);
 }

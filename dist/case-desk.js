@@ -3,12 +3,20 @@
 const CaseDesk = (() => {
   const galleryKey = "escape-hospital-gallery";
   let unlocked = new Set();
-  try { unlocked = new Set(JSON.parse(localStorage.getItem(galleryKey) || "[]")); } catch {}
+  function refreshCollection() {
+    try {
+      for (const id of JSON.parse(localStorage.getItem(galleryKey) || "[]")) unlocked.add(id);
+    } catch {}
+  }
+  refreshCollection();
+  window.addEventListener("storage", event => {
+    if (event.key === galleryKey) refreshCollection();
+  });
   const journal = () => openingProgress.journal ??= {};
   const dialog = document.createElement("dialog");
   dialog.id = "case-desk";
   dialog.setAttribute("aria-labelledby", "case-desk-title");
-  dialog.addEventListener("close", () => dialog.replaceChildren());
+  dialog.addEventListener("close", () => { if (!dialog.open) dialog.replaceChildren(); });
 
   function action(text, handler) {
     const control = button(text);
@@ -44,13 +52,9 @@ const CaseDesk = (() => {
     if (ending==="truth" && p.rescued) unlocked.add("sea");
     if (ending==="ru" && p.rescued) unlocked.add("knife");
     if (unlocked.size !== count) {
+      refreshCollection();
       try { localStorage.setItem(galleryKey, JSON.stringify([...unlocked])); } catch {}
     }
-    const entries = Object.values(journal());
-    const unread = entries.length - (p.notesSeen || 0);
-    document.querySelectorAll("[data-journal]").forEach(b => {
-      b.textContent = unread > 0 ? "线索 · " + unread : "线索";
-    });
   }
   function visit(section, id, params, title, webPage) {
     const route = location.hash.slice(1);
@@ -76,7 +80,7 @@ const CaseDesk = (() => {
       "places/white-tea": "白茶bxh 的地图贡献", "huimin/honours-2023": "惠民医院 · 2023 年实习公示",
       "career/bai-xiaohe": "白小菏 · 职业档案", "people/lin-hai": "林海 · 公开履历",
       "press/wang-duoli": "王多丽 · 事故报道", "school/transfer-thread": "冯萍的同学帖",
-      "clinical/directory": "精神卫生协作网络", "alumni/spring-volunteers": "校友活动记录",
+      "clinical/directory": webSites.clinical.pages.directory.title, "alumni/spring-volunteers": "校友活动记录",
     };
     if (Object.hasOwn(publicNotes, source)) collect(source, publicNotes[source], domainFor(section), route);
     if (source === "clinical/operation" && openingProgress.clinicalOpen && openingProgress.records?.operation)
@@ -140,67 +144,126 @@ const CaseDesk = (() => {
     }
     draw();
   }
-  function frame(title, back) {
+  const bag = ["档案袋", bagHome];
+  const evidenceFolder = ["证据档案", evidenceBag];
+  const clueFolder = ["调查线索", notes];
+  const cgFolder = ["CG 与结局", gallery];
+
+  function frame(title, parents = [], status = "") {
+    const explorer = !document.body.classList.contains("at-game-home");
+    dialog.classList.toggle("folder-window", explorer);
     const bar = node("header");
     const heading = node("h2", title);
     heading.id = "case-desk-title";
-    bar.append(heading);
-    if (back) bar.append(action("返回", back));
-    bar.append(action("关闭", () => dialog.close()));
+    heading.tabIndex = -1;
     const content = node("section");
-    dialog.replaceChildren(bar, content);
+    const back = parents.at(-1)?.[1];
+    bar.append(heading);
+    const close = action(explorer ? "×" : "关闭", () => dialog.close());
+    close.setAttribute("aria-label", "关闭");
+    if (explorer) {
+      const icon = node("span", "", "folder-icon");
+      icon.setAttribute("aria-hidden", "true");
+      bar.prepend(icon);
+      bar.append(close);
+      const nav = node("nav", "", "folder-nav");
+      nav.setAttribute("aria-label", "文件夹路径");
+      const up = button("↑");
+      up.setAttribute("aria-label", "返回上一级");
+      up.title = "返回上一级";
+      up.disabled = !back;
+      if (back) up.onclick = () => back();
+      const path = node("div", "", "folder-path");
+      for (const [name, open] of parents) path.append(action(name, () => open()));
+      const here = node("span", title);
+      here.setAttribute("aria-current", "location");
+      path.append(here);
+      nav.append(up, path);
+      dialog.replaceChildren(bar, nav, content, node("footer", status));
+    } else {
+      if (back) bar.append(action("返回", back));
+      bar.append(close);
+      dialog.replaceChildren(bar, content);
+    }
     setStartMenu(false);
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
+    heading.focus();
     return content;
   }
-  function notes() {
+
+  function fileRow(name, type, open) {
+    const row = open ? action("", open) : node("span");
+    if (open) row.setAttribute("aria-label", name);
+    row.className = "file-row" + (open ? "" : " bag-locked");
+    const icon = node("span", "", type === "文件夹" ? "folder-icon" : "document-icon");
+    icon.setAttribute("aria-hidden", "true");
+    row.append(icon, node("span", name), node("small", type));
+    return row;
+  }
+  function fileColumns() {
+    const labels = node("div", "", "file-columns");
+    labels.setAttribute("aria-hidden", "true");
+    labels.append(node("span", "名称"), node("span", "类型"));
+    return labels;
+  }
+  function bagHome() {
+    const content = frame(bag[0], [], "3 个文件夹");
+    content.append(fileColumns());
+    for (const [name, open] of [evidenceFolder, clueFolder, cgFolder]) {
+      content.append(fileRow(name, "文件夹", () => open()));
+    }
+  }
+  function notes(query = "") {
     const entries = Object.values(journal()).reverse();
-    const content = frame("调查线索　" + entries.length);
+    const content = frame(clueFolder[0], [bag], entries.length + " 条线索");
     const input = node("input");
     input.type = "search";
     input.placeholder = "筛选已收集的线索";
     input.setAttribute("aria-label", input.placeholder);
+    input.value = query;
     const list = node("div");
-    content.append(input, list);
+    content.append(input, fileColumns(), list);
     function filter() {
       list.replaceChildren();
       for (const item of entries) {
         if (!(item.title + item.detail).includes(input.value.trim())) continue;
-        const card = node("article");
-        card.append(node("strong", item.title), node("p", item.detail),
-          action("查看来源", () => { dialog.close(); openTab(item.route); }));
-        list.append(card);
+        list.append(fileRow(item.title, "线索文档", () => {
+          const parent = [clueFolder[0], () => notes(input.value)];
+          const view = frame(item.title, [bag, parent], "线索文档");
+          view.append(node("p", item.detail));
+          if (item === journal().post) markHelpPostRead();
+          if (item.route?.startsWith("contacts/")) {
+            const id = item.route.slice("contacts/".length);
+            const call = action("回拨 " + formatContactNumber(WebContacts[id].phone), () => {
+              dialog.close();
+              placePhoneCall(id);
+            });
+            call.disabled = Boolean(ending && ending !== "rescued");
+            view.append(call);
+          } else view.append(action("查看来源", () => { dialog.close(); openTab(item.route); }));
+        }));
       }
       if (!list.childElementCount) list.append(node("p", entries.length ? "没有匹配的线索。" : "读过的重要材料会留在这里。"));
     }
     input.oninput = filter;
     filter();
-    openingProgress.notesSeen = entries.length;
-    save();
   }
   function evidenceBag(selected) {
     const records = journal();
     const files = proofFiles.filter(file => file.keys.some(key => Object.hasOwn(records, key)));
-    const content = frame("档案袋");
-    content.className = "evidence-bag";
-    content.append(node("p", "本次调查已归档 " + files.length + " / " + proofFiles.length + " 组证据。", "bag-count"));
-    const list = node("ul", "", "bag-index");
-    for (const file of proofFiles) {
-      const row = node("li");
-      if (files.includes(file)) {
-        const open = action("证据" + file.number + "　" + file.title, () => evidenceFile(file));
-        row.append(open);
-        if (file === selected) requestAnimationFrame(() => open.focus());
-      } else {
-        row.append(node("span", "【未发现证据】", "bag-locked"));
-      }
-      list.append(row);
+    const content = frame(evidenceFolder[0], [bag]);
+    content.append(fileColumns());
+    if (!files.length) content.append(node("p", "【未发现证据】"));
+    for (const file of files) {
+      const open = fileRow(file.title, "证据文档", () => evidenceFile(file));
+      content.append(open);
+      if (file === selected) requestAnimationFrame(() => open.focus());
     }
-    content.append(list);
   }
   function evidenceFile(file) {
-    const content = frame("证据" + file.number + " · " + file.title, () => evidenceBag(file));
+    const content = frame("证据" + file.number + " · " + file.title,
+      [bag, [evidenceFolder[0], () => evidenceBag(file)]], "证据文档");
     for (const key of file.keys) {
       const entry = journal()[key];
       if (!entry) continue;
@@ -225,28 +288,9 @@ const CaseDesk = (() => {
       }
       content.append(record);
     }
-    const heading = dialog.querySelector("h2");
-    heading.tabIndex = -1;
-    heading.focus();
-  }
-  function pages() {
-    const content=frame("本次调查 · 网页",gallery);
-    content.className="cg-grid";
-    for(const [key,visit] of Object.entries(openingProgress.pages||{})){
-      if(!webSites[key.split("/")[0]] && mainRoute(key))
-        content.append(action(visit.title,()=>{dialog.close();openTab(visit.route)}));
-    }
-    for(const [site,data] of Object.entries(webSites)) {
-      if(["contacts","endings"].includes(site))continue;
-      for(const id of Object.keys(data.pages)){
-        const key=site+(id?"/"+id:"");
-        if(!mainRoute(key)||key==="blog/ping-family")continue;
-        const visit=openingProgress.pages?.[key];
-        content.append(visit ? action(visit.title,()=>{dialog.close();openTab(visit.route)}) : node("span","？","cg-locked"));
-      }
-    }
   }
   function gallery() {
+    refreshCollection();
     const scenes = [
       ["ping-family", "电视机前", familyTvPhoto],
       ["ping-brother", "七岁生日", caseImages.birthday],
@@ -255,8 +299,9 @@ const CaseDesk = (() => {
       ["ping-letters", "我是冯萍", albumPhotoDirectory + "private/feng-ru-mirror-flash.jpg?v=2"],
       ...Object.entries(WebContacts.endings).filter(([id])=>mainRoute("endings/"+id)).map(([id,e]) => ["ending/" + id, e.title]),
     ];
-    const content = frame("CG 与结局　" + scenes.filter(([id]) => unlocked.has(id)).length + " / " + scenes.length);
-    dialog.querySelector("header").append(action("网页",pages));
+    const inBag = !document.body.classList.contains("at-game-home");
+    const count = scenes.filter(([id]) => unlocked.has(id)).length + " / " + scenes.length;
+    const content = frame(inBag ? cgFolder[0] : cgFolder[0] + "　" + count, inBag ? [bag] : [], "已解锁 " + count);
     content.className = "cg-grid";
     for (const [key,title,src] of scenes) {
       if (!unlocked.has(key)) {
@@ -265,7 +310,7 @@ const CaseDesk = (() => {
       }
       const image = () => Object.assign(node("img"), {src, alt:title});
       const card = action(title, () => {
-        const view = frame(title, gallery);
+        const view = frame(title, inBag ? [bag, cgFolder] : [cgFolder], src ? "CG 图片" : "结局记录");
         if (key === "birthday") view.append(renderFengRuBirthday(view, true));
         else if (src) view.append(image());
         else {
@@ -281,17 +326,11 @@ const CaseDesk = (() => {
   }
   document.addEventListener("DOMContentLoaded", () => {
     document.body.append(dialog);
-    document.getElementById("desktop-evidence-bag").addEventListener("click", () => evidenceBag());
-    for (const container of [document.querySelector(".taskbar-apps"), startMenu]) {
-      const journalButton = action("线索", notes);
-      journalButton.dataset.journal = "";
-      const cg = action("CG", gallery);
-      cg.title = "CG 与结局";
-      journalButton.className = cg.className = "desk-tool";
-      container.append(journalButton, cg);
+    for (const shortcut of document.querySelectorAll('button[aria-controls="case-desk"]')) {
+      shortcut.addEventListener("click", bagHome);
     }
     sync();
     recentCalls();
   });
-  return {sync, visit, collect, called, recentCalls, map};
+  return {sync, visit, collect, called, recentCalls, map, gallery};
 })();

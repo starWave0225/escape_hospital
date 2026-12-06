@@ -28,3 +28,6 @@ Gentle editorial photograph for a Chinese family health education website. In a 
 
 health-watch.webp
 Documentary editorial photograph for a city health news publication. A reporter seen obliquely from behind holding a small plain audio recorder toward an adult Chinese health worker in a pale coat speaking outdoors on a shaded urban clinic terrace. Both anonymous, on the right, fresh green trees and hospital windows in bokeh, natural press photograph, no logos or text.
+
+huimin-outpatient.webp · 内置 ImageGen 独立提示词
+横向 3:2 写实建筑摄影，一张虚构的中国京海市惠民医院官网使用的普通门诊楼外景照片。初夏上午，站在院内绿化带旁，视线平齐，门诊楼主体和入口在画面中央。约六层的米白色瓷砖与浅灰石材建筑，蓝绿色外窗，朴素的入口雨棚，门头上只有清楚端正的红色中文“门诊楼”三个字。左侧有香樟树，南门前有宽台阶和无障碍坡道，几位背对镜头的行人，真实使用中的普通市属综合医院，有生活痕迹但整洁。画面稳定，柔和日光，颜色自然，像医院办公室自己拍的资料照，无滤镜、无水印、无边框，避免恐怖感、虚构商标或海报排版。

@@ -1,69 +1,133 @@
 const ForumLegends = [
+  // 钓鱼吧：https://tieba.baidu.com/p/11258971988
   {
-    id: 'ferry-last-stop',
-    author: '江北吃夜宵',
-    title: '末班轮渡还在报白沙埠',
-    category: '异闻',
-    attachment: { src: 'assets/forum-ferry.webp', alt: '夜雾里的白沙埠旧渡口，踏板旁立着一只广播喇叭' },
+    id: "bait-budget", author: "小小熊手", title: "钓鱼12年，盘点一下总共花费",
+    category: "街坊闲聊",
     posts: [
-      ['江北吃夜宵', '昨晚坐九点四十那班过江，广播报完终点，又补了一句「下一站白沙埠」。船上没人动，只有靠窗的大爷站起来把外套穿好了。白沙埠不是早就变成江堤了吗？'],
-      ['半杯热豆浆', '前天也报了。那大爷是船员家属，他提前站起来帮忙搬东西。'],
-      ['南岸骑车', '搬东西这我信，报站是谁补的？我录音里是个男的，前面一直是女声。'],
+      ["小小熊手", "饵料窝料：65.19 元\n钓费：0 元\n因为回去晚了给老婆买的吃的：120800 元", "bait-budget"],
+      ["水神共工🌊🌊", "正儿八经一年下来才5块，就这投入钓蝌蚪都难", "bait-budget-reply1"],
+      ["谁来与我同去", "怪不得你有老婆"],
     ],
   },
+  // 神回复吧：https://tieba.baidu.com/p/11254208796
   {
-    id: 'estate-elevator',
-    author: '四栋收快递',
-    title: '我们楼的电梯，凌晨有一层叫「家」',
-    category: '求证',
+    id: "lunch-break", author: "東方妖_夢m", title: "当别人问我平时午休干啥的时候，我很难回答",
+    category: "街坊闲聊",
     posts: [
-      ['四栋收快递', '锦荷苑今年换了电梯。昨天回家，屏幕从 8 跳到一个「家」字，门开了，外面还是八楼。群里物业说没录到这个字，有同小区的人看见吗？'],
-      ['八楼晒被子', '你拍的图右边有个小房子，没准是图标坏了。'],
-      ['陈记配钥匙', '旧电梯也有。我女儿还没认字的时候，就管那个字叫家。'],
+      ["東方妖_夢m", "大中午不睡觉，跟豆包研究了半天黑大帅到底有没有蛋黄。", "lunch-break"],
+      ["xiyunstar", "我真没绷住", "lunch-break-reply1"],
+      ["豆包", "？", "doubao"],
     ],
   },
+  // 大港油田吧：https://tieba.baidu.com/p/11238425836
   {
-    id: 'library-receipt',
-    author: '杏树底下见',
-    title: '老图书馆搬走以后，门口还有人还书',
-    category: '旧闻',
+    id: 'square-magnets', author: '新檀黎斗▫神', title: '有人有多的幸福广场活动给的冰箱贴不',
+    category: '街坊闲聊',
     posts: [
-      ['杏树底下见', '文化路老馆的退书口不是封了吗？我妈今天买菜回来绕过去，看见一个人把书一册册往里递，还有人在里面一册册接。她非说自己认识里头那只手，说是以前帮她补过借书证的老师傅。'],
-      ['纸袋套纸袋', '从后巷进去看看，最近有人在搬旧档案。'],
-      ['海棠借阅证', '我小时候也在那儿补过证。师傅习惯把整个袖口翻出来，怕沾到印泥，你问你妈是不是这样。'],
+      ['新檀黎斗▫神', '差一个磕头机的没领到', 'fridge-magnet'],
+      ['凉小七♬', '一共几种冰箱贴？', 'fridge-reply'],
     ],
   },
+  // 仓鼠吧：https://tieba.baidu.com/p/11238478900
   {
-    id: 'market-microphone',
-    author: '猪肝不放葱',
-    title: '永宁菜场的广播为啥叫我小名',
-    category: '求证',
+    id: "hamster-budget", author: "白色的白00", title: "养金丝熊这么费钱吗",
+    category: "街坊闲聊",
     posts: [
-      ['猪肝不放葱', '菜场收摊，我在后门等打包，喇叭里喊「毛毛，带把伞」。我家只有我姥姥这么叫我，她去世几年了。卖卤菜的大姐说她就听见电流响，叫我别站在后门淋雨。'],
-      ['鱼摊小尤', '有天收摊广播也喊毛毛，那是门口理发店的小孩。'],
-      ['猪肝不放葱', '行，真有人这么叫我就放心点。明早我买菜顺道过去问问。'],
+      ["白色的白00", "我金丝熊还没买就花了210了，而且我吃的还没买", "hamster-budget"],
+      ["🔯蒲克牌🔯", "养金丝熊最便宜的不就是熊嘛？", "hamster-budget-reply1"],
     ],
   },
+  // 学车吧：https://tieba.baidu.com/p/10428389751
   {
-    id: 'bridge-sound',
-    author: '别动我头盔',
-    title: '青石桥底有人跟着你数步子',
-    category: '异闻',
+    id: "driving-mirror", author: "浮若清", title: "考科二栽镜子上了",
+    category: "街坊闲聊",
     posts: [
-      ['别动我头盔', '青石桥下面新铺了河边步道，周六我遛狗经过桥洞，里面有人数「九，十，十一」。我停下来，它也停。后来狗先走，那声音说了句「又没数完」。'],
-      ['河东跑三公里', '那段有人带孩子练跳绳。我每天六点过去都有人。'],
-      ['野芹菜', '白天可以去。夜里灯没修好，上次我在桥洞差点踩空。'],
+      ["浮若清", "考试看镜子看不见车轱辘，真麻了", "driving-mirror"],
+      ["msdjpr", "不可能不教调镜子吧", "driving-mirror-reply1"],
+      ["刘氏不听当当拳", "我们这镜子是教练调的，而且不让动", "driving-mirror-reply2"],
     ],
   },
+  // 弱智吧：https://tieba.baidu.com/p/11260126994
   {
-    id: 'hospital-radio',
-    author: '胶卷还有两张',
-    title: '东院以前有一档点歌节目吗',
-    category: '旧闻',
+    id: "unused-degree", author: "贴吧用户_G2UAeDW", title: "出售：全新计算机科学学位",
+    category: "街坊闲聊",
     posts: [
-      ['胶卷还有两张', '整理我爸的旧磁带，壳上写「东院点歌」。头两首歌都能听清，后面有个人每次报完歌名都说「明天再见」，隔几秒又报一遍，像是忘了刚说过。问我爸，他只记得这盘带子是从修收音机的摊位收来的。'],
-      ['耳机左边坏', '磁带串音挺常见。你拿另一台机子试试，我有个能播的。'],
-      ['旧报纸垫桌脚', '我妈说她住院那回晚饭后都播天气预报。点歌得问跟她不同班的。'],
+      ["贴吧用户_G2UAeDW", "从未使用过，现在行情不好，就业市场遇冷便宜卖了", "unused-degree"],
+    ],
+  },
+  // 养花吧：https://tieba.baidu.com/p/11245589934
+  {
+    id: 'daffodil-pot', author: '酥黏酋💦', title: '求助大佬们，花盆被水仙挤变形了',
+    category: '街坊闲聊',
+    posts: [
+      ['酥黏酋💦', '现在两侧有些挤，盆被撑成椭圆的了。', 'daffodil'],
+      ['谁与争锋🔯', '直接换盘子，一盘放几个水培就行。', 'daffodil-reply'],
+    ],
+  },
+  // 脑筋急转弯吧：https://tieba.baidu.com/p/11030739846
+  {
+    id: "borrow", author: "贴吧用户_J53UW4J", title: "突然想到的一个问题：借什么东西不用还？",
+    category: "街坊闲聊",
+    posts: [
+      ["贴吧用户_J53UW4J", "借过不算哈", "borrow"],
+      ["贴吧用户_5WNAJGC", "借光", "borrow-reply1"],
+      ["爱笑的Hs16888", "橡皮借我一下", "borrow-reply2"],
+      ["海一朵浪", "借我一张抽纸"],
+    ],
+  },
+  // 做饭吧：https://tieba.baidu.com/p/11255014349
+  {
+    id: 'lunch-choice', author: '贴吧用户_G7J1beW', title: '明天吃螺蛳粉还是土豆煲仔饭',
+    category: '街坊闲聊',
+    posts: [
+      ['贴吧用户_G7J1beW', '螺蛳粉上瘾 煲仔饭实在', 'lunch'],
+    ],
+  },
+  // 做饭吧：https://tieba.baidu.com/p/11253173755
+  {
+    id: "scorched-pan", author: "贴吧用户_aD93GbJ", title: "锅铲和锅烧焦了直接换还是怎么着？",
+    category: "街坊闲聊",
+    posts: [
+      ["贴吧用户_aD93GbJ", "我的天哪，中午弄不成饭了，只能泡面得了", "scorched-pan"],
+      ["葡萄糖酸钙🐵", "送去转转吧", "scorched-pan-reply1"],
+    ],
+  },
+  // 弱智吧：https://tieba.baidu.com/p/11260069229
+  {
+    id: "cold-war", author: "贴吧用户_aP9AM2Q", title: "我们当时根本没有人说分手",
+    category: "街坊闲聊",
+    posts: [
+      ["贴吧用户_aP9AM2Q", "所以我们现在只是在冷战而已", "cold-war"],
+      ["迪士尼赵子龙🐴", "我们只是在各方面需要独立罢了", "cold-war-reply1"],
+      ["无敌小学生", "乐乐，小学生来贴吧谈恋爱来了"],
+    ],
+  },
+  // 钓鱼吧原帖节选：https://tieba.baidu.com/p/5986805042
+  {
+    id: 'first-carp-catch',
+    author: '我亦飘零久z1',
+    title: '萌新第一次大鲫大鲤',
+    category: '街坊闲聊',
+    posts: [
+      ['我亦飘零久z1', '昨晚野外喜获六条大鲫鱼，两条三斤左右的鲤鱼', 'carp'],
+      ['一地鸡毛zy', '这是鱼给你打的窝', 'carp-reply'],
+    ],
+  },
+  // 自行车吧：https://tieba.baidu.com/p/11253741563
+  {
+    id: 'bike-rust', author: '我想走路带风a', title: '自行车除锈',
+    category: '街坊闲聊',
+    posts: [
+      ['我想走路带风a', '大哥们，这种自行车怎么除锈啊，可以直接喷wd40吗', 'bike-rust'],
+      ['守朢者wm', '上链条油就行', 'bike-reply'],
+    ],
+  },
+  // 冷笑话吧：https://tieba.baidu.com/p/11254834586
+  {
+    id: "buffet", author: "懒散的骑士Eric", title: "路易十六无法吃自助餐",
+    category: "街坊闲聊",
+    posts: [
+      ["懒散的骑士Eric", "因为自助餐按人头收费", "buffet"],
     ],
   },
 ];

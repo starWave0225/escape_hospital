@@ -35,3 +35,13 @@ Single landscape 3:2 photorealistic map listing photograph, taken on an ordinary
 
 qingshan.webp
 Edit this realistic street photo: add a real hospital name sign above the entrance, visible on the white canopy in dark blue Chinese characters exactly 青山康宁疗养中心. Keep same architecture, daylight, landscape composition and documentary realism as the original. No other prominent writing.
+
+zaochun-buns.webp · 早春包子铺（松桥路店）· 内置图像生成
+写实手机街拍，横幅3:2。2026年的京海松桥路早高峰，现代住宅和写字楼底商连成一排。沿人行道斜拍一幅热闹、有纵深的街景：画面中央是干净明亮的玻璃门面「早春包子铺」，当代简体招牌这五个字准确清楚；窗口前蒸笼冒着白汽，上班族排队买早点，有人扫码、有人拎着早餐离开。一辆城市公交正在前方站台靠站，街边有共享单车和外卖骑手，远处是街树和高楼。清晨通透自然光，像本地居民上传的地图商户照片，人物动作各异，色彩真实，无界面水印。
+
+成员医院门诊楼 · 内置图像生成
+横向3:2，写实摄影。为虚构中国沿海城市京海的公立医院官网与地图地点卡拍摄一张独立的医院门诊楼外观。站在人行道上，平视，适度广角，自然日光和真实建筑尺度，像医院总务科拍的照片。入口与主招牌在中央安全区，字要完整清晰。无叠加文字、无水印、无邮编、无摆拍人像。
+
+969016.webp · 京海市妇幼保健院：街角一座浅暖色四层门诊楼，有弧形转角、低矮的树、右侧婴儿车无障碍坡道，远处一位家长推着婴儿车背向镜头。主招牌仅写「京海市妇幼保健院」。
+969027.webp · 京海市口腔医院：沿文昌路的紧凑五层城区专科门诊，竖向釉面浅青色陶板、深色窄窗、首层退进去的玻璃门厅，旁边有几辆自行车。阳光从侧面照过来。主招牌仅写「京海市口腔医院」。
+969088.webp · 京海市第一人民医院：市中心较大的综合医院，九层米灰色石材主楼和横向长窗，人民路南门正对宽阔的钢玻雨棚，门口两只不锈钢路桩。主招牌仅写「京海市第一人民医院」。

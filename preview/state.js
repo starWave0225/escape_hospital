@@ -4,7 +4,7 @@
   const stage = new URLSearchParams(location.search).get("stage");
   const ending = ["group", "silent","ru", "rescued", "truth"].includes(stage) ? stage : undefined;
   const opened = stage !== "fresh" && stage !== "inbox";
-  const phoneContacts = opened ? ["group", "qufamily", "police", "nurse", "liyi", "linchen", "xinyu", "linhua"] : [];
+  const phoneContacts = opened ? ["group", "qufamily", "police", "liyi", "linchen", "xinyu", "linhua"] : [];
   const state = {
     openingProgress: opened ? {companySignedIn:true, clinicalOpen:true, operationMatched:true,records:{operation:true,hai:true,chen:true,xinyu:true,hua:true,ru:true}, "ping-diary":true,"ping-hidden":true,package:true} : {},
     forumStep: stage === "fresh" ? 0 : 1,
@@ -14,17 +14,22 @@
     correspondenceAuthorized: opened,
     memorialOpened: opened,
     pingClues: stage === "receipt" ? ["diary", "receipt"] : opened ? ["diary", "receipt", "room", "transfer-verified"] : [],
-    knownContacts: opened ? ["inbox", ...phoneContacts.map(id => "contacts/" + id), "contacts/report"] : [],
+    knownContacts: phoneContacts.map(id => "contacts/" + id),
     savedPhoneContacts: phoneContacts,
     ending,
     endingContact: {group: "group", mother: "mother", rescued: "police", truth: "report"}[ending],
     reportComplete: ending === "truth",
   };
+  if (ending === "rescued") {
+    state.openingProgress.fengRuCandleGrid = Array(16).fill(false);
+    state.openingProgress.rescued = true;
+  }
+  if (stage === "fresh" && location.hash === "#desktop") state.openingProgress.desktopGuideStep = "boot";
   const local = new Map([["escape-hospital-web-case-v2", JSON.stringify(state)]]);
   const showBookmarks = stage === "bookmarks" || stage === "notes";
   if (showBookmarks) local.set("escape-hospital-browser-bookmarks", JSON.stringify([
-    ["health-register/doctor-qu", "医师执业公开登记｜曲医生"],
-    ["health-register/home-team", "林海家庭照护联络说明 · 四月版"],
+    ["thread/early-buns", "松桥路的包子店真的顶级"],
+    ["huimin/honours-2023", "惠民医院 · 2023 年实习公示"],
   ]));
   const session = new Map(opened ? [["escape-hospital-archive-session-v2", "open"]] : []);
   for (const [property, values] of [["localStorage", local], ["sessionStorage", session]]) {

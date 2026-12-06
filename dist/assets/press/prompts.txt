@@ -1,5 +1,13 @@
 Image generation: built-in ImageGen
 
+campus-host-2019.webp
+Identity reference: ../portraits/lin-yi-id.webp
+2019 年 9 月，中国一所普通大学的迎新节目，论坛楼主坐在礼堂后半部靠过道的座位，隔着许多排同学用当年的普通手机举起来随手拍一张，横幅 3:2 单张写实照片。严格远景：最前方是几排层叠的后脑勺、椅背和一条走道，二十多米外看见完整木舞台，深红幕布打开，暖色顶灯，朴素的校内活动氛围。舞台前缘稍偏左，唯一拿话筒的男主持林一正在朝台下报幕，一手拿黑色话筒送到唇边，另一手拿小张节目单。白长袖衬衫、深色长裤、平底鞋，瘦高、利落黑短发，十八岁中国大学新生，参考图只用于该人物眉眼与黑发轮廓。主持人从头到脚完整，约占画面高度的五分之一，在小图里也能读出拿麦的动作。后排拍摄带来的轻微遮挡、数码噪点和一点点手抖，像新生群转存下来的照片。避免夸张舞台特效、演唱会效果、大字横幅、可读姓名、logo、水印、手机界面、日期、拼贴和前景人像特写。
+
+father-son-2014.webp
+Identity references: ../portraits/lin-hai.webp, ../portraits/lin-yi-id.webp
+一张 2014 年的普通中国家庭数码相机照片，横幅 3:2。家人隔着桌子给父子俩合影，人物在一家街坊小饭馆的木凳上挨着坐，两人都抬眼看向镜头，桌角是两碗炒饭、筷子和白瓷杯，手自然搭在桌沿或膝盖。重点是年龄要一眼可辨：左边林海只有约 39 至 40 岁，浓密通黑的短发，饱满自然的发际线和双鬓，皮肤紧致，额头、眼周平滑，轮廓利落，带点笑，年轻爸爸的精神气，穿浅灰棉质短袖衬衫，开着一颗纽扣。右边是 13 岁的林一，刚上初一，明显是个尚未长开的男孩，比父亲矮大半个头，脸颊还带着孩子的圆润，稚气的眼睛，细窄肩膀，学校规定的朴素短发，简简单单的短袖圆领学生T恤，嘴角抿笑。原图1只借用林海独特眉形、鼻翼和上翘嘴角，原图2只借用林一眼型、眉尾和嘴形；参考图都是许多年后的成年人，必须从零重画两人年轻时的脸和体格，照片里一定是一位黑发壮年爸爸和一个初中小男孩。饭馆窗边散射光，亲友随拍、带一点老卡片机细微噪点，饱和度自然，日常真实，半身再多带一点环境，无电子设备，无手机，无其他人，无文字、日期章、商标和水印。
+
 lin-hai-forum.webp
 Identity references: ../portraits/lin-hai.webp
 Use case: photorealistic-natural. Output one landscape 3:2 photograph for a fictional local Chinese newspaper's website, candid editorial documentary realism, subtle texture and ordinary lighting, recognizable fictional face(s) from the supplied identity references. Make a genuinely different photograph showing the event below, with different pose, environment and naturally appropriate clothes. Frame people around the middle, leave cropping room for a wide thumbnail. Contemporary everyday Chinese life; ordinary unretouched skin. This photo is taken at the past event described, not a reenactment of a crime. No text, signage with legible language, logos, overlays, headlines, borders, watermarks, photomontage or glamour retouching.

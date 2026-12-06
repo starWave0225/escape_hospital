@@ -60,10 +60,8 @@ function reportAttachment(label, finding, routes) {
       return;
     }
     contactDrafts.report = result;
-    knownContacts.add("contacts/report");
-    renderContactDirectory();
     save();
-    openTab("contacts/report");
+    placePhoneCall("police");
   });
   return attach;
 }

@@ -97,6 +97,7 @@
 }
 .album-viewer-image img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; }
 .investigation .album-viewer-image { cursor: zoom-in; }
+.investigation .post-photo-dismiss { cursor: zoom-out; }
 .investigation .source-body .album-viewer-frame[data-zoomed] .album-viewer-image {
   width: max-content;
   height: max-content;
@@ -105,6 +106,18 @@
   cursor: zoom-out;
 }
 .album-viewer-frame[data-zoomed] img { max-width: none; max-height: none; }
+
+.investigation .source-body button.post-photo-open,
+.investigation .source-body button.post-photo-open:hover:not(:disabled) {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
 
 @media (max-width: 42rem) {
   .photo-album-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

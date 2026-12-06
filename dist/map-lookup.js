@@ -2,22 +2,49 @@
 
 const PostcodeMap = (() => {
   const region = "京海";
+  const bunShop = {
+    name: "早春包子铺（松桥路店）", address: "京海市松桥路 32 号，公交站旁", postal: "969032",
+    point: [721, 235], photo: "assets/map-entrances/zaochun-buns.webp", entrance: "街边的早餐窗口和蒸笼",
+    route: "places/buns", routeLabel: "商户资料与食客点评",
+    aliases: ["早春包子铺", "早春", "包子", "包子店", "包子铺", "松桥路包子", "松桥路包子店", "松桥路的包子店", "松桥路包子铺", "松桥路早春包子铺", "笋丁包", "松桥路笋丁包"],
+  };
+  const cityHospitals = [
+    { id: "huimin",
+      name: "惠民医院", aliases: ["京海惠民医院", "京海市惠民医院"], address: "京海市惠民路 56 号",
+      postal: "969056", point: [765, 184], entrance: "门诊楼前的雨棚", photo: "assets/homepages/huimin-outpatient.webp",
+    },
+    { id: "first-peoples",
+      name: "京海市第一人民医院", aliases: ["京海市一院", "市一院", "第一人民医院"], address: "京海市人民路 88 号",
+      postal: "969088", point: [714, 187], entrance: "人民路南门的钢玻雨棚",
+    },
+    { id: "maternal-child",
+      name: "京海市妇幼保健院", aliases: ["京海妇幼", "市妇幼", "妇幼保健院"], address: "京海市柳河路 16 号",
+      postal: "969016", point: [721, 285], entrance: "弧形门诊楼旁的无障碍坡道",
+    },
+    { id: "stomatology",
+      name: "京海市口腔医院", aliases: ["京海口腔医院", "市口腔医院", "口腔医院"], address: "京海市文昌路 27 号",
+      postal: "969027", point: [790, 285], entrance: "浅青色外墙下的玻璃门厅",
+    },
+  ];
   const transferSites = [
-    { name: "渡安中心医院", address: "岬汀群岛渡安港船坞路 21 号", postal: "962418", point: [208, 292], entrance: "红褐色砖楼与深绿色雨棚" },
-    { name: "白沙湾康复医院", address: "岬汀群岛白沙湾潮生路 8 号", postal: "965307", point: [145, 172], entrance: "弧形阳台前的坡道与院名矮墙" },
-    { name: "河埠联合医院", address: "岬汀群岛河埠区石桥街 36 号", postal: "968152", point: [434, 305], entrance: "石桥边的红砖楼与石拱门" },
-    { name: "北岬综合医院", address: "岬汀群岛北岬区雾塔路 17 号", postal: "961784", point: [465, 115], entrance: "海雾中的灰色楼体与方形门檐" },
-    { name: "青山康宁疗养中心", address: "京海市松桥路 18 号 · 东院区住院部", postal: "969623", point: [732, 252], photo: "assets/map-entrances/qingshan.webp", entrance: "白色住院楼前的雨棚" },
+    { id: "duan", name: "渡安中心医院", address: "岬汀群岛渡安港船坞路 21 号", postal: "962418", point: [208, 292], entrance: "红褐色砖楼与深绿色雨棚" },
+    { id: "baishawan", name: "白沙湾康复医院", address: "岬汀群岛白沙湾潮生路 8 号", postal: "965307", point: [145, 172], entrance: "弧形阳台前的坡道与院名矮墙" },
+    { id: "hebu", name: "河埠联合医院", address: "岬汀群岛河埠区石桥街 36 号", postal: "968152", point: [434, 305], entrance: "石桥边的红砖楼与石拱门" },
+    { id: "beijia", name: "北岬综合医院", address: "岬汀群岛北岬区雾塔路 17 号", postal: "961784", point: [465, 115], entrance: "海雾中的灰色楼体与方形门檐" },
+    { id: "qingshan", name: "青山康宁疗养中心", address: "京海市松桥路 18 号 · 东院区住院部", postal: "969623", point: [732, 252], photo: "assets/map-entrances/qingshan.webp", entrance: "白色住院楼前的雨棚" },
   ];
   // Public order is independent of the five records in the private transfer batch.
   const destinations = [
     ...transferSites,
-    { name: "松桥康复医院", address: "京海市松桥路 42 号 · 南院区住院部", postal: "969218", point: [706,235], entrance: "米色外墙与连廊" },
-    { name: "清和疗养中心", address: "京海市松桥路 91 号 · 北院区住院部", postal: "969451", point: [755,270], entrance: "白墙与灰瓦门廊" },
-    { name: "南浦联合医院", address: "岬汀群岛渡安港南浦街 12 号", postal: "962736", point: [185,281], entrance: "浅灰楼体与蓝色玻璃窗" },
-    { name: "望潮中心医院", address: "岬汀群岛白沙湾望潮路 29 号", postal: "965182", point: [176,129], entrance: "浅粉色门诊楼与白色雨棚" },
-    { name: "石湾康复医院", address: "岬汀群岛河埠区石湾街 55 号", postal: "968405", point: [408,278], entrance: "树荫下的灰砖院门" },
+    { id: "songqiao", name: "松桥康复医院", address: "京海市松桥路 42 号 · 南院区住院部", postal: "969218", point: [706,235], entrance: "米色外墙与连廊" },
+    { id: "qinghe", name: "清和疗养中心", address: "京海市松桥路 91 号 · 北院区住院部", postal: "969451", point: [755,270], entrance: "白墙与灰瓦门廊" },
+    { id: "nanpu", name: "南浦联合医院", address: "岬汀群岛渡安港南浦街 12 号", postal: "962736", point: [185,281], entrance: "浅灰楼体与蓝色玻璃窗" },
+    { id: "wangchao", name: "望潮中心医院", address: "岬汀群岛白沙湾望潮路 29 号", postal: "965182", point: [176,129], entrance: "浅粉色门诊楼与白色雨棚" },
+    { id: "shiwan", name: "石湾康复医院", address: "岬汀群岛河埠区石湾街 55 号", postal: "968405", point: [408,278], entrance: "树荫下的灰砖院门" },
   ].sort((a,b) => a.address.localeCompare(b.address, "zh-CN", {numeric:true}));
+  const hospitals = [...cityHospitals, ...destinations].map(place => ({
+    ...place, route: "clinical/" + place.id, routeLabel: "机构介绍",
+  }));
   const islands = [
     [
       [52, 169], [71, 128], [115, 100], [156, 105], [185, 88], [229, 112], [262, 151],
@@ -75,7 +102,7 @@ const PostcodeMap = (() => {
   // 普通地点也有邮编。缓存两个方向，便于玩家在同一局里反查。
   const localPlaces = new Map();
   try {
-    for (const place of JSON.parse(localStorage.getItem("case-map-places") || "[]")) {
+    for (const place of JSON.parse(localStorage.getItem(GameSaves.key("case-map-places")) || "[]")) {
       localPlaces.set(place.postal, place);
       localPlaces.set(normalize(place.address).replaceAll(" ", ""), place);
     }
@@ -99,7 +126,7 @@ const PostcodeMap = (() => {
     const place = {name: address, address, postal, point};
     localPlaces.set(postal, place);
     localPlaces.set(normalize(address).replaceAll(" ", ""), place);
-    try { localStorage.setItem("case-map-places", JSON.stringify([...new Set(localPlaces.values())])); } catch {}
+    try { localStorage.setItem(GameSaves.key("case-map-places"), JSON.stringify([...new Set(localPlaces.values())])); } catch {}
     return place;
   }
 
@@ -110,10 +137,11 @@ const PostcodeMap = (() => {
     if (postal && postal.length !== 6) return { matches: [], message: "请输入六位邮编，或输入街道地址。" };
     if (!normalized) return { matches: [], message: "请输入地址或六位邮编。" };
 
-    const matches = destinations.filter(place => {
+    const matches = [bunShop, ...hospitals].filter(place => {
       if (postal) return place.postal === postal;
       const address = normalize(place.address).replaceAll(" ", "");
-      return compact === normalize(place.name) || compact === normalize(region + place.name)
+      return [place.name, region + place.name, ...(place.aliases || [])]
+        .some(name => normalize(name).replaceAll(" ", "") === compact)
         || (compact === "松桥路" && address.includes(compact))
         || compact === address || (compact.includes("号") && address.includes(compact) && compact.length >= 5);
     });
@@ -192,26 +220,34 @@ const PostcodeMap = (() => {
     }
   }
 
+  function entrancePhoto(place) {
+    return place.photo || "assets/map-entrances/" + place.postal + ".webp";
+  }
+
   function resultCard(place) {
     const card = element("article", "", "map-result-card");
+    if (place.entrance || place.route) card.append(element("h3", place.name));
     if (place.entrance) {
       const photo = element("img", "", "map-entrance-photo");
-      photo.src = place.photo || "assets/map-entrances/" + place.postal + ".webp";
+      photo.src = entrancePhoto(place);
       photo.alt = place.name + "正门，" + place.entrance;
       photo.width = 960;
       photo.height = 640;
-      card.append(element("h3", place.name), photo);
+      card.append(photo);
     }
     const fields = element("dl", "", "map-result");
     fields.append(element("dt", "地址"), element("dd", place.address),
       element("dt", "邮编"), element("dd", place.postal, "map-result-postcode"));
     card.append(fields);
+    if (place.route) {
+      const listing = element("a", place.routeLabel, "lead-card");
+      listing.href = "#" + place.route;
+      card.append(listing);
+    }
     return card;
   }
 
   function mount(body, query, onSearch) {
-    const heading = element("h2", region + "地图", "map-site-title");
-    heading.tabIndex = -1;
     const form = element("form", "", "map-lookup-form lookup-form");
     form.setAttribute("role", "search");
     const label = element("label", "地点、地址或邮编");
@@ -243,18 +279,13 @@ const PostcodeMap = (() => {
     const panel = element("section", "", "map-lookup-panel");
     const feedback = element("p", message, "map-lookup-feedback");
     feedback.setAttribute("role", "status");
-    if (/松桥路|早春|包子/.test(query)) {
-      feedback.textContent = "京海街道商户";
-      const shop = element("a", "松桥路早春包子铺 · 商户资料与食客点评", "lead-card");
-      shop.href = "#places/buns";
-      panel.append(feedback, shop, ...matches.map(resultCard));
-    } else panel.append(feedback, ...matches.map(resultCard));
+    panel.append(feedback, ...matches.map(resultCard));
     layout.append(figure, panel);
     const toolbar = element("header", "", "map-site-toolbar");
-    toolbar.append(heading, form);
+    toolbar.append(form);
     body.append(toolbar, layout);
     CaseDesk.map(body, panel, matches);
   }
 
-  return { mount, region, destinations, transferSites, keywords: destinations.map(searchable) };
+  return { mount, region, destinations, transferSites, hospitals, entrancePhoto, bunShop, keywords: destinations.map(searchable) };
 })();

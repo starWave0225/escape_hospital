@@ -1,6 +1,6 @@
 "use strict";
 
-const archiveSessionKey = "escape-hospital-archive-session-v2";
+const archiveSessionKey = GameSaves.key("escape-hospital-archive-session-v2");
 let archiveSessionOpen = false;
 let archiveAltarDialog;
 let archiveAltarSeen = false;

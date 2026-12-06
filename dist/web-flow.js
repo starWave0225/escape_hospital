@@ -23,13 +23,6 @@ const webSites = {
         .map(([id, title]) => [id, { title }]),
     ),
   },
-  contacts: {
-    title: "京海警方与联络", domain: "contact.local", description: "京海警方公开求助与收证入口。",
-    keywords: ["警方 报警 求助 收证"], pages: Object.fromEntries(
-      [["", "京海警方 · 联系入口"], ...contactIds.map(id => [id, WebContacts[id].title])]
-        .map(([id, title]) => [id, { title }]),
-    ),
-  },
   endings: {
     title: "消息回执", domain: "outcome.local", searchable: false,
     pages: Object.fromEntries(Object.entries(WebContacts.endings).map(([id, { title }]) => [id, { title }])),
@@ -95,16 +88,57 @@ function createDiaryTalisman() {
 function renderWebBlocks(body, blocks, section) {
   for (const [type, text, detail, variant] of blocks) {
     if (type === "link") body.append(siteLink(text, detail, section));
-    else if (type === "h") body.append(marked("h3", text));
+    else if (type === "phone") body.append(contactNumberField(text, detail));
+    else if (type === "call") body.append(phoneCallButton(detail, text));
+    else if (type === "h") body.append(marked(section === "people" ? "h2" : "h3", text));
     else if (type === "quote") body.append(marked("blockquote", text));
-    else if (type === "fields") {
+    else if (type === "notices") {
+      const notices = node("ul", "", "v3-notices");
+      notices.setAttribute("aria-label", "院务公告");
+      for (const [date, id] of text) {
+        const row = node("li");
+        const notice = link(webSites[section].pages[id].title, section + "/" + id, "v3-notice-link");
+        const time = node("time", date.replaceAll("-", "/"));
+        time.dateTime = date;
+        row.append(notice, time);
+        notices.append(row);
+      }
+      body.append(notices);
+    } else if (type === "relationships") {
+      const list = node("ul", "", "encyclopedia-relations");
+      list.setAttribute("aria-label", "人物关系");
+      for (const [person, relation] of text) {
+        const card = person.route ? siteLink("", person.route, section) : node("div");
+        card.className = "encyclopedia-person";
+        const photo = node("img");
+        photo.alt = "";
+        photo.src = person.portrait;
+        card.append(photo, node("strong", person.name), node("span", relation));
+        const item = node("li");
+        item.append(card);
+        list.append(item);
+      }
+      body.append(list);
+    } else if (type === "fields") {
       const fields = node("table", "", "v3-fields");
+      if (Array.isArray(detail)) {
+        const heading = fields.createTHead().insertRow();
+        for (const label of detail) {
+          const cell = node("th", label);
+          cell.scope = "col";
+          heading.append(cell);
+        }
+      }
       const rows = node("tbody");
-      for (const [label, value] of text) {
+      for (const [label, value, action] of text) {
         const row = node("tr");
         const key = node("th", label);
         key.scope = "row";
-        row.append(key, marked("td", value));
+        const cell = marked("td", value);
+        if (action?.destination) {
+          cell.append(" ", tabLink(action.label, action.destination, "field-action"));
+        }
+        row.append(key, cell);
         rows.append(row);
       }
       fields.append(rows);
@@ -148,7 +182,7 @@ function renderWebBlocks(body, blocks, section) {
         });
         figure.append(zoom);
       } else figure.append(photo);
-      figure.append(node("figcaption", detail));
+      if (variant !== "uncaptioned") figure.append(node("figcaption", detail));
       body.append(figure);
     } else if (type === "transfer-stub") {
       const fold = node("details", "", "archive-transfer-stub");
@@ -161,6 +195,16 @@ function renderWebBlocks(body, blocks, section) {
       });
       fold.append(node("summary", text), slip, tabLink("打开地图", "map"));
       body.append(fold);
+    } else if (type === "contributions") {
+      for (const [place, date, stars, comment] of text) {
+        const entry = node("article", "", "place-contribution");
+        const meta = node("div", "", "place-contribution-meta");
+        const time = node("time", date);
+        time.dateTime = date.replaceAll("/", "-");
+        meta.append(time, node("span", stars, "place-stars"));
+        entry.append(node("h3", place), meta, node("p", comment));
+        body.append(entry);
+      }
     } else if (type === "reviews") {
       for (const [date, author, stars, comment, profile] of text) {
         const entry = node("article", "", "place-review");
@@ -296,7 +340,7 @@ function renderPickupSlip(body) {
 function renderPickupAddress(body, source) {
   if (pingClues.has("transfer-verified")) {
     body.append(node("p", "已核对接应地点 · 青山康宁疗养中心东院区住院部，松桥路 18 号。", "complete-note"),
-      tabLink("京海警方求助入口", "contacts/police"),
+      phoneCallButton("police", "拨打 110 求助"),
       tabLink("翻找林画的院外联系人", "press/lin-hua"), tabLink("集团公开联络处", "company"),
       tabLink("查找母亲的联络方式", "parenting"));
     if (pingClues.has("diary")) body.append(tabLink("向共享人核对床位", "contacts/ping"));
@@ -306,11 +350,11 @@ function renderPickupAddress(body, source) {
   hospitalInput(body, "记下推定院址", () => render(true));
 }
 
-function hospitalInput(body, submitLabel, onMatch) {
+function hospitalInput(body, submitLabel, onMatch, inputId = "hospital-name") {
   const form = node("form", "", "lookup-form hospital-entry");
   const label = node("label", "林一在哪家医院？");
   const input = node("input");
-  input.id = label.htmlFor = "hospital-name";
+  input.id = label.htmlFor = inputId;
   input.type = "text";
   input.autocomplete = "off";
   input.spellcheck = false;
@@ -410,43 +454,6 @@ function renderTransfer(body, id, params) {
   renderPickupSlip(body);
 }
 
-const reportSections = [
-  ["送院与交班", [
-    ["archive/transfer", "evidence/pickup", "evidence/consent"],
-    ["archive/transfer", "evidence/admissions", "evidence/handover"],
-    ["archive/transfer", "correspondence/chat-2026", "evidence/consent"],
-  ]],
-  ["补品的发放和检验", [
-    ["evidence/lab", "evidence/dispatch"],
-    ["evidence/lab", "archive/medicine", "evidence/handover"],
-  ]],
-  ["王多丽的手术与知情记录", [
-    ["archive/surgery", "evidence/operation", "evidence/payment"],
-    ["archive/surgery", "evidence/operation", "archive/control", "evidence/escort"],
-  ]],
-  ["审计与动机", [["archive/audit-2024", "evidence/board", "evidence/ward-camera"]]],
-];
-
-const reportQuestions = {
-  "archive/transfer": "值班员接到了谁的指令？",
-  "correspondence/chat-2026": "林一在落地前亲口说过什么？",
-  "evidence/pickup": "机场记录能证明他几点才落地吗？",
-  "evidence/consent": "登记表什么时候就已勾了本人同意？",
-  "evidence/admissions": "五月那一批人由谁一起签进医院？",
-  "evidence/handover": "当班人员实际记下了什么？",
-  "evidence/lab": "那一批的留样检验得出了什么结果？",
-  "evidence/dispatch": "收到检验回执以后，谁签字让这批货继续发？",
-  "archive/medicine": "是谁要求照原单继续发放的？",
-  "archive/surgery": "是谁在改期前打了那通电话？",
-  "evidence/operation": "术前意见和实际执行的日期对得上吗？",
-  "evidence/payment": "同一件号的款项由谁经手？",
-  "archive/control": "冯如在林一回国前承认知道了什么？",
-  "evidence/escort": "冯如得知儿子被送院后，申请了什么？",
-  "archive/audit-2024": "哪份计划把关联交易、公益资金和医疗投资列入复查？",
-  "evidence/ward-camera": "在父亲床边，谁亲口说起哥哥的阴影？",
-  "evidence/board": "林海准备让哪一代人接手国内业务？",
-};
-
 function evidenceLinks(message) {
   return new Set(message.split(/[\s,，;；、]+/u).map(part => {
     const clean = part.replace(/^[（(【\[]+|[）)】\]。]+$/gu, "");
@@ -454,206 +461,6 @@ function evidenceLinks(message) {
     const route = hash || addressRoute(clean) || clean;
     return route.split("?")[0];
   }));
-}
-
-function hasOriginalPost(text) {
-  const compact = text.normalize("NFKC").replace(/\s+/gu, "");
-  return (compact.includes("我是京海的林一") && (compact.includes("我被困住了") || compact.includes("我被困在一处医院"))) ||
-    (compact.includes("值班室") && compact.includes("表叔") && compact.includes("林博览")) || evidenceLinks(text).has("thread/help");
-}
-
-function reportReferenceText(value) {
-  return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-}
-
-function missingReportSections(text) {
-  const links = evidenceLinks(text);
-  const references = reportReferenceText(text);
-  function cited(route) {
-    const [section, id] = route.split("/");
-    const record = webSites[section].pages[id];
-    if (!canReadV3Page(record.access) || (section === "archive" && !archiveAccessed)) return false;
-    return links.has(route) || references.includes(reportReferenceText(record.title));
-  }
-  const questions = [];
-  for (const [subject, alternatives] of reportSections) {
-    const gaps = alternatives.map(chain => chain.filter(route => !cited(route)));
-    if (gaps.some(missing => !missing.length)) continue;
-    const [nearest] = gaps.sort((a, b) => a.length - b.length);
-    questions.push(subject + "｜" + reportQuestions[nearest[0]]);
-  }
-  return questions;
-}
-
-function replyFromPing(text) {
-  const compact = text.normalize("NFKC").replace(/\s+/gu, "");
-  const cited = evidenceLinks(text);
-  if (pingClues.has("diary") && (compact.includes("院外康复转运") || cited.has("registry/project") || cited.has("company/transport"))) {
-    pingClues.add("receipt");
-    return "这张是 **05**，我藏了一份。付款单也在下面。日记上三处页脚的字是我留的，顺序在最后一页。";
-  }
-  if (pingClues.has("diary") && (cited.has("feng/project-attachment") || normalizeProjectCode(text) === ruchuProjectCode)) return "我记得那八次阅读课。你看签收联最后一栏，后来核对联系人时，又查过哪个项目？";
-  if (hasOriginalPost(text)) {
-    pingClues.add("diary");
-    return WebContacts.ping.success;
-  }
-  return pingClues.has("diary")
-    ? "查到那个项目叫什么了吗？知道他们把我哥送去哪儿的话，也告诉我一声。" : WebContacts.ping.blocked;
-}
-
-function renderContacts(body, id) {
-  if (!id) {
-    body.append(link("拨打京海警方求助电话", "contacts/police"), link("补交调查材料", "contacts/report"));
-    return;
-  }
-  if (!knownContacts.has("contacts/" + id)) {
-    body.append(node("p", "你还没有取得这个联络方式。"));
-    return;
-  }
-  const contact = WebContacts[id];
-  const call = activeCall?.id === id ? activeCall : undefined;
-  body.append(marked("p", contact.summary));
-  if (contact.initial && (!contact.phone || call?.connected) && !(id === "nurse" && openingProgress.nurseHungUp)) body.append(marked("p", contact.initial, "web-reply"));
-  const received = contactMessages[id] ?? [];
-  for (const exchange of received) {
-    body.append(node("p", exchange.message, "forum-outgoing"),
-      marked("p", exchange.reply, "web-reply"));
-  }
-  if (id === "ping") {
-    body.append(tabLink("打开冯萍的相册", "album"));
-    if (pingClues.has("diary")) body.append(tabLink("冯如的日记副本", "diary"));
-    if (albumAccountOpen) body.append(tabLink("打开私密相册", "album/private"));
-    else if (pingClues.has("diary")) body.append(tabLink("登录冯萍的私密账号", "album/login"));
-    if (pingClues.has("receipt")) body.append(tabLink("05 号回执", "transfer/05"), tabLink("付款单", "evidence/payment"));
-    if (pingClues.has("room")) body.append(tabLink("前往京海警方求助入口", "contacts/police"));
-  }
-  if (ending && ending !== "rescued") {
-    body.append(link("查看消息回执", "endings/" + ending));
-    return;
-  }
-  if (ending === "rescued") body.append(link("查看救援回执", "endings/rescued"), link("补交调查材料", "contacts/report"));
-
-  function recordExchange(text, reply, outcome) {
-    contactMessages[id] = [...received, {message: text, reply}].slice(-20);
-    if (!outcome && id === "report") contactDrafts[id] = text;
-    else delete contactDrafts[id];
-    if (outcome) {
-      ending = outcome;
-      endingContact = id;
-      endContactCall();
-    }
-    save();
-    if (outcome) goBrowser("#endings/" + outcome);
-    else render(true);
-  }
-
-  if (contact.phone) {
-    const controls = node("div", "", "contact-call-controls");
-    const dial = button(call ? "挂断" : "拨打");
-    dial.addEventListener("click", () => {
-      if (call) {
-        endContactCall();
-        render(true);
-      } else dialContact(id);
-    });
-    const unanswered = contact.unanswered || (id === "nurse" && openingProgress.nurseHungUp);
-    const status = node("span", call?.connected && unanswered ? "无人接听" : call ? call.connected ? "通话中" : "拨号中…" : "未接通", "record-origin");
-    status.setAttribute("role", "status");
-    controls.append(contactNumberButton(id), dial, status);
-    body.append(controls);
-    if(id==="qufamily" && openingProgress.package) quAttachments(body);
-    if (!call?.connected || unanswered) return;
-    if(flowCall(body,id))return;
-    if (renderOpeningPhone(body, id, call)) return;
-    if (id !== "ping") {
-      const emergency = id === "police" && !ending;
-      const ask = button(emergency ? "报告林一被困" : "询问林一的情况");
-      ask.addEventListener("click", () => recordExchange(emergency ? "我看到一条求救帖。发帖的人说自己叫林一，被困在医院里。" : "请问你知道林一现在的情况吗？", ending === "rescued"
-        ? "现场已经完成接应，后续请等警方的消息。" : contact.blocked));
-      controls.append(ask);
-      const handoff = button("问地址会交给谁");
-      handoff.addEventListener("click", () => recordExchange("如果我告诉你地点，接下来谁会收到？", contact.handoff));
-      if (!ending) controls.append(handoff);
-    }
-    if (!ending) {
-      hospitalInput(body, id === "police" ? "向警方报出院名" : "告知院名", name => {
-        const previousRoom = pingClues.has("room");
-        const address = "我认为林一在" + name + "。" + (previousRoom ? "床位是 201。" : "");
-        if (id === "ping") {
-          pingClues.add("room");
-          recordExchange(address, "我问到了。东院区住院部，**201**。告诉院外能接应的人。别提我的名字。");
-        } else if (ending === "rescued") {
-          recordExchange(address, "知道了。现场已经完成接应，后续请等警方的消息。");
-        } else {
-          const outcome = id === "group" || id === "mother" ? id : reportComplete ? "truth" : "rescued";
-          recordExchange(address, contact.success, outcome);
-        }
-      });
-    }
-    if (id !== "ping") return;
-  }
-
-  const form = node("form", "", "case-message-form");
-  const label = node("label", id === "report" ? "情况说明与材料出处" : "你要说的话");
-  label.htmlFor = "contact-message";
-  const message = node("textarea");
-  message.id = label.htmlFor;
-  message.rows = id === "report" ? 8 : 4;
-  message.maxLength = 8000;
-  message.required = true;
-  message.value = contactDrafts[id] ?? "";
-  message.addEventListener("input", () => {
-    contactDrafts[id] = message.value;
-    save();
-  });
-  if (id === "report") {
-    message.placeholder = "写下情况，可注明原件标题或粘贴材料网址。";
-  }
-  form.append(label, message);
-  if (id === "report" && bookmarks.size) {
-    const picker = node("select");
-    picker.setAttribute("aria-label", "从收藏夹引用原件");
-    picker.add(new Option("从收藏夹引用原件…", ""));
-    for (const [route, title] of bookmarks) picker.add(new Option(title, route));
-    picker.addEventListener("change", () => {
-      if (!picker.value) return;
-      const [path, query] = picker.value.split("?");
-      const [section, id] = path.split("/");
-      const citation = addressFor(section, id, new URLSearchParams(query));
-      if (citation && !evidenceLinks(message.value).has(path)) {
-        message.value = (message.value.trimEnd() + "\n" + citation).trimStart();
-        message.dispatchEvent(new Event("input"));
-      }
-      picker.value = "";
-      message.focus();
-    });
-    form.append(picker);
-  }
-  form.append(button(contact.phone ? "说出这句话" : "确认提交调查报告", "submit"));
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    const text = message.value.trim();
-    if (!text) {
-      message.focus();
-      return;
-    }
-    let reply = contact.blocked;
-    let outcome;
-    if (id === "ping") {
-      reply = replyFromPing(text);
-    } else if (id === "report") {
-      const missing = missingReportSections(text);
-      if (!missing.length) {
-        reportComplete = true;
-        if (ending === "rescued") {
-          reply = contact.success;
-          outcome = "truth";
-        } else reply = "材料收到了。若林一还有危险，请从紧急求助入口提交地址。";
-      } else reply = "本次已核实 " + (reportSections.length - missing.length) + " 组。请沿以下疑点补充出处。\n\n" + missing.join("\n");
-    }
-    recordExchange(text, reply, outcome);
-  });
-  body.append(form);
 }
 
 function renderWebPage(body, section, id, params) {
@@ -672,7 +479,6 @@ function renderWebPage(body, section, id, params) {
   }
   else if (section === "blog" && id === "update") renderAlbumMessage(body);
   else if (section === "transfer") renderTransfer(body, id, params);
-  else if (section === "contacts") renderContacts(body, id);
   else if (section === "endings") {
     const result = WebContacts.endings[id];
     if (result && canViewEnding(id)) {
@@ -690,11 +496,12 @@ function renderWebPage(body, section, id, params) {
           ending = undefined;
           endingContact = undefined;
           save();
-          goBrowser("#contacts/" + recipient);
+          const tab = visits[nextVisit(-1)]?.route;
+          goBrowser(isBrowserPage(tab) && !tab.startsWith("#endings/") ? tab : "#" + (phoneSourcePages[recipient] ?? "start"));
         });
         body.append(reconsider);
       }
-      if (id==="rescued") body.append(link("回拨 110 补证","contacts/police"));
+      if (id === "rescued" && ending === "rescued") body.append(phoneCallButton("police", "回拨 110 补证"));
       if (id==="ru" && openingProgress.rescued) body.append(node("blockquote","“那把餐刀是你留下的吗？” 冯如说：“我不知道。可我希望是我。”"));
       body.append(tabLink("返回京海街坊","forum"));
       const restart = button("从求救帖重来");

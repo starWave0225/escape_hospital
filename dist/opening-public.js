@@ -1,17 +1,82 @@
 "use strict";
 
-const openingNurseProfile = {
-  title: "白小菏｜精神科护理 · 京海医疗系统",
-  description: "公开职业履历。现任护理方向、实习经历。",
-  aliases: ["白小菏", "白小菏 领英", "白小菏 电话", "Bai Xiaohe", "京海医疗系统 精神科护理"],
-  blocks: [
-    ["image", "assets/portraits/night-nurse.webp", "白小菏 · 职业档案头像", "portrait"],
-    ["h", "工作经历"],
-    ["fields", [["任职机构", "京海医疗系统护理部"], ["岗位", "精神科护理 · 住院夜班机动支援"], ["轮班地点", "由护理部按月派驻成员单位"]]],
-    ["h", "实习与荣誉"],
-    ["p", "2023 年在惠民医院完成临床实习，获年度优秀实习医护。"],
-    ["link", "任职机构 · 京海医疗系统", "clinical"],
-  ],
+const communityDayChildren = ["lin-chen", "lin-xinyu", "lin-hua"];
+const linChildren = ["lin-yi", ...communityDayChildren];
+// 公开档案中的年龄以故事开场（2026 年 6 月）为准。
+const careerProfiles = {
+  "bai-xiaohe": {
+    age: 34,
+    name: "白小菏", title: "白小菏｜精神科护理 · 京海医疗系统", headline: "精神科护理 · 京海医疗系统",
+    location: "中国 · 京海", affiliation: "京海医疗系统护理部", portrait: "bai-xiaohe-id.webp?v=2",
+    aliases: ["白小菏", "白小菏 领英", "白小菏 电话", "Bai Xiaohe", "京海医疗系统 精神科护理"],
+    sections: [
+      {heading: "工作经历", entries: [{
+        fields: [["任职机构", "京海医疗系统护理部"], ["岗位", "精神科护理 · 住院夜班机动支援"], ["轮班地点", "由护理部按月派驻成员单位"]],
+        links: [["任职机构 · 京海医疗系统", "clinical"]],
+      }]},
+      {heading: "教育经历", entries: [{
+        title: "京海医学院", detail: "护理学 · 本科", date: "2020 年 9 月 — 2024 年 6 月",
+      }]},
+      {heading: "实习与荣誉", entries: [{
+        title: "年度优秀实习医护", organization: "惠民医院", date: "2023 年",
+        note: "2023 年在惠民医院完成临床实习，获年度优秀实习医护。",
+      }]},
+    ],
+  },
+  "lin-yi": {
+    age: 25,
+    name: "林一", displayName: "林一 · Lin Yi", title: "林一（Lin Yi）", headline: "2026 届硕士毕业生 · 求职中",
+    location: "中国 · 京海", affiliation: "北海大学", portrait: "lin-yi-id.webp",
+    contact: ["电话", "liyi"],
+    aliases: ["林一", "Lin Yi", "林一 京海"],
+    sections: [
+      {heading: "教育经历", entries: [
+        {title: "北海大学", organization: "北海大学", detail: "国际企业管理硕士", date: "2024 年秋 — 2026 年 6 月"},
+        {title: "北桥大学", organization: "北桥大学", detail: "本科", date: "2019 年 — 2023 年"},
+      ]},
+      {heading: "近期动态", post: {
+        text: "研究生毕业，**六月回京海**。",
+      }},
+    ],
+  },
+  "lin-chen": {
+    age: 20,
+    name: "林晨", title: "林晨", portrait: "lin-chen-id.webp", aliases: ["林晨", "Lin Chen", "林晨领英"],
+    contact: ["联络电话", "linchen"],
+    sections: [
+      {heading: "教育经历", entries: [{
+        title: "英属哥伦比亚大学", organization: "University of British Columbia",
+        detail: "商学学士（BCom）· 在读", date: "2024 年 9 月入学",
+      }]},
+      {heading: "志愿服务", entries: [{
+        title: "义卖物品", note: "社区公益日，义卖活动。",
+      }]},
+    ],
+  },
+  "lin-xinyu": {
+    age: 19,
+    name: "林心雨", title: "林心雨", portrait: "lin-xinyu-id.webp", aliases: ["林心雨", "Lin Xinyu", "林心雨领英"],
+    about: "万物有灵，尊重生命。",
+    contact: ["联络电话", "xinyu"],
+    sections: [
+      {heading: "教育经历", entries: [{
+        title: "维多利亚大学", organization: "University of Victoria",
+        detail: "生物学 · 理学学士（BSc）在读", date: "2025 年 9 月入学",
+      }]},
+    ],
+  },
+  "lin-hua": {
+    age: 18,
+    name: "林画", title: "林画", portrait: "lin-hua-id.webp", aliases: ["林画", "Lin Hua", "林画领英"],
+    about: "自由如风",
+    contact: ["联络电话", "linhua"],
+    sections: [
+      {heading: "教育经历", entries: [{
+        title: "西蒙菲莎大学", organization: "Simon Fraser University",
+        detail: "传播学 · 文学学士（BA）", date: "已获录取，预计 2026 年 9 月入学",
+      }]},
+    ],
+  },
 };
 
 const openingInterview = [
@@ -22,7 +87,134 @@ const openingInterview = [
   ["00:32", "林博览", "表格会换，机器也会换。得有人教他开口问第一句。将来我想把钱投给肯做教育的人。"],
 ];
 
+const hospitalProfiles = {
+  huimin: {
+    photoView: "门诊楼外景", searchTerms: ["三甲", "住院部"],
+    type: "三级甲等综合医院", services: "综合医疗、住院手术及临床教学",
+    summary: "京海市三级甲等综合医院，设综合门诊和住院部，承担医护实习教学。",
+    about: [
+      "惠民医院是京海市三级甲等综合医院，设综合门诊和住院部。",
+      "医院也承担医护实习教学，各科带教组负责实习，培养年轻一代医疗人才。",
+    ],
+    website: "huimin",
+  },
+  "first-peoples": {
+    photoView: "人民路南门", searchTerms: ["急诊科", "夜诊", "影像检查"],
+    type: "综合医院", services: "内科、外科、急诊及医学影像",
+    summary: "普通门诊按科室分区接诊，24小时急诊设有独立出入口。",
+    about: [
+      "普通门诊按科室分区接诊。24小时急诊设有独立出入口。",
+      "普通门诊从人民路南门进。夜间急诊请走安平巷入口，入口旁设有临时停车位。",
+    ],
+    hours: "普通门诊 08:00—17:00，急诊全天开放。",
+  },
+  "maternal-child": {
+    searchTerms: ["产检", "儿保", "儿童发育"],
+    type: "妇幼保健机构", services: "产前检查、产后访视、儿童生长发育问诊",
+    summary: "提供产前检查、产后访视和儿童生长发育问诊，产后访视时间与产妇及家属约定。",
+    about: [
+      "孕产保健门诊负责产前检查，产后访视由保健人员与产妇及其家属约定时间。家长可带上孩子的相关身份证件，到儿童保健门诊咨询。",
+      "儿童保健门诊在一楼，产前检查在二楼。推婴儿车的家长可从柳河路正门右侧的坡道进楼。",
+    ],
+    hours: "周一至周六 08:00—12:00、13:30—17:00。",
+  },
+  "stomatology": {
+    searchTerms: ["牙科", "看牙", "假牙"],
+    type: "口腔专科医院", services: "牙体牙髓、儿童口腔及口腔修复",
+    summary: "儿童口腔科设独立候诊区，修复科办理牙套取模、试戴和复查。",
+    about: [
+      "儿童口腔科设有独立候诊区。修复科办理牙套取模、试戴和复查。",
+      "初诊请到一楼大厅的分诊台登记。儿童口腔科在二楼，义齿调试和复查在三楼修复科。",
+    ],
+    hours: "周一至周日 08:30—12:00、13:30—17:30。",
+  },
+  duan: {
+    searchTerms: ["急诊科", "内科", "转院"],
+    type: "综合医院", services: "急诊、内外科、住院诊疗",
+    summary: "港区急诊设在门诊楼一层，岛上卫生站转来的患者可在服务台登记。",
+    about: ["港区急诊接诊点设在门诊楼一层。由岛上卫生站转来的患者，可以在门诊服务台登记转诊单，再到相应科室就诊。"],
+  },
+  baishawan: {
+    searchTerms: ["理疗", "康复训练", "术后恢复", "自理能力"],
+    type: "康复医院", services: "术后康复、日常活动能力训练、物理治疗",
+    summary: "提供术后康复、日常活动能力训练和物理治疗。",
+    about: ["本医院提供术后康复。穿衣、进食或行走有困难的患者，也可来院接受评估和训练。"],
+  },
+  hebu: {
+    searchTerms: ["慢病", "留院观察", "社区转诊"],
+    type: "综合医院", services: "全科门诊、专科会诊、住院观察、慢性病诊断",
+    summary: "提供全科门诊、专科会诊和慢性病诊断，需要连续观察的患者可安排住院。",
+    about: ["居民初诊、复诊均可到全科门诊挂号。由社区卫生站预约专科会诊的，到门诊服务台报到。需要连续观察的患者，可由接诊医生安排住院。"],
+  },
+  beijia: {
+    searchTerms: ["内科", "转院", "体检中心"],
+    type: "综合医院", services: "内外科门诊、住院诊疗、体检化验",
+    summary: "设内外科门诊，提供住院诊疗和体检化验，接收市内转诊。",
+    about: ["门诊楼内设内外科诊室、体检窗口和住院登记。由市内其他医院转来的患者，请携转诊单到服务台核对接收科室。已安排住院的，到登记处办理入院手续。"],
+  },
+  qingshan: {
+    photoView: "东院区住院部", searchTerms: ["精神科", "精神卫生", "精神病院", "精神疾病康复"],
+    type: "疗养机构", services: "精神康复、住院照护",
+    summary: "东院区住院部提供精神康复与住院照护。",
+    about: ["东院区住院部提供精神康复与住院照护。家属探视请从东门登记，探视时间由患者所在病区安排。"],
+    website: "directory",
+  },
+  songqiao: {
+    photoView: "南院区住院部", searchTerms: ["精神卫生", "精神护理", "精神科护士", "精神病护理", "精神病患者护理", "精神疾病护理", "走路训练", "术后恢复"],
+    type: "康复医院", services: "骨科术后康复、步态训练、精神科护理",
+    summary: "提供骨科术后康复和步态训练，住院部另为精神疾病患者提供护理。",
+    about: ["骨科术后患者可在治疗区练习行走、上下台阶和使用助行器。住院部另为精神疾病患者提供护理，详细请来院咨询。"],
+  },
+  qinghe: {
+    photoView: "北院区住院部", searchTerms: ["老人护理", "老年护理", "养老护理"],
+    type: "疗养机构", services: "老年照护、生活能力评估、全天候护理",
+    summary: "为长者提供全天候护理，协助进餐、洗漱和日常活动。",
+    about: ["病区全天有护理人员值守，白天协助进餐、洗漱和活动，夜班交接时逐一核对需要夜间照护的事项，让家人放心。"],
+  },
+  nanpu: {
+    searchTerms: ["全科门诊", "日间诊疗"],
+    type: "综合医院", services: "全科、内科、日间治疗",
+    summary: "设全科、内科门诊和日间治疗室，离院前由护士核对下次预约时间。",
+    about: ["门诊诊室与日间治疗室相邻，离院前由门诊护士核对下次预约时间。"],
+  },
+  wangchao: {
+    searchTerms: ["儿童门诊", "小儿科", "化验"],
+    type: "综合医院", services: "内科、儿科、医学检验",
+    summary: "儿科和成人内科分区候诊，服务台可查询复查报告的领取时间。",
+    about: ["儿科和成人内科请分区候诊。需要复查的居民可以在服务台查询报告领取时间。"],
+  },
+  shiwan: {
+    searchTerms: ["手部康复", "手部训练", "康复评估"],
+    type: "康复医院", services: "手功能训练、作业治疗、康复评定",
+    summary: "作业治疗室设有模拟生活区和益智工作台，用于训练日常生活自理能力。",
+    about: ["作业治疗室设有模拟生活区和益智工作台，可练习日常生活自理能力。每次阶段评估后，由治疗师记录康复进程并告知家属。"],
+  },
+};
+
 function installOpeningPublic(sites) {
+  sites.campus = {
+    domain: "beiqiao-bbs.local", title: "北桥大学校园论坛", skin: "campus-forum",
+    keywords: ["北桥大学校园论坛", "北桥论坛"], navigation: [], entryPage: "alumni-photo",
+    pages: {
+      "alumni-photo": {
+        title: "今年新生那个男主持，有对象吗？",
+        posts: [
+          ["2019-09-03T18:43", "北门烤冷面", "今天新生群那个男主持，人好帅，想认识一下，有人知道他的联系方式吗？",
+            ["image", "assets/press/campus-host-2019.webp", "从礼堂后排望过去，穿白衬衫的男主持正拿着话筒报幕。", "uncaptioned"]],
+          ["2019-09-03T18:49", "Serendipity", "姐妹，我也蹲一个。"],
+          ["2019-09-03T18:56", "贝克街篮球王", "跟我一个专业的。"],
+          ["2019-09-03T18:59", "北门烤冷面", "你认识他吗？@贝克街篮球王"],
+          ["2019-09-03T19:26", "贝克街篮球王", "别想了姐妹，他是林一，人家的身份你高攀不起"],
+          ["2019-09-03T19:30", "北门烤冷面", "啥意思？", null, 7],
+          ["2019-09-03T19:36", "贝克街篮球王", "你知道他是林海的儿子吗？",
+            ["image", "assets/press/father-son-2014.webp", "2014 年的合照", "uncaptioned"], 8],
+          ["2019-09-03T19:39", "北门烤冷面", "对不起，打扰了，他好低调啊。", null, 9],
+          ["2019-09-03T19:43", "贝克街篮球王", "因为他跟妈妈生活的。\n林一真是很帅，追他的人从这里排到了法国好吧", null, 10],
+        ],
+      },
+    },
+  };
+  const whiteTeaBunReview = "每次打包，阿姨给我肉的菜的分开装了，特别仔细。";
   sites.places = {
     domain: "jinghai-places.local", title: "街巷地图", skin: "guide",
     description: "京海街巷的商户地址、来客评价与地图贡献。",
@@ -31,18 +223,19 @@ function installOpeningPublic(sites) {
     pages: {
       "": {title: "京海地点簿", blocks: [["link", "松桥路 · 早春包子铺", "places/buns"]]},
       buns: {
-        title: "早春包子铺（松桥路店）", byline: "京海 · 早餐店 · 4.8 / 5",
+        title: PostcodeMap.bunShop.name, byline: "京海 · 早餐店 · 4.8 / 5",
         aliases: ["松桥路", "松桥路 包子", "包子门店", "松桥路早春包子铺", "松桥路包子铺", "热包子"],
         blocks: [
-          ["fields", [["地址", "京海市松桥路 32 号，公交站旁"], ["营业时间", "05:30—11:00，周一休息"], ["招牌", "鲜肉包、笋丁包、小米粥"]]],
+          ["image", PostcodeMap.bunShop.photo, "早高峰时的早春包子铺，松桥路公交站旁。", "storefront"],
+          ["fields", [["地址", PostcodeMap.bunShop.address], ["邮编", PostcodeMap.bunShop.postal], ["营业时间", "05:30—11:00，周一休息"], ["招牌", "鲜肉包、笋丁包、小米粥"]]],
           ["h", "食客评论"],
           ["reviews", [
-            ["06/22", "三路末班", "★★★★★", "昨天头一次带我爸来。他说十几年前也是这个味道。"],
-            ["06/18", "车窗起雾", "★★★★★", "赶第一班车，老板把粥杯的盖子又给我拧了一下。"],
-            ["06/12", "小施", "★★★★☆", "鲜肉的好吃。门口没地方停车，建议走过来。"],
-            ["06/09", "白茶bxh", "★★★★★", "第二笼的笋丁包，咬下去还是脆的。阿姨给我分开装了，结果两个都没能带回家。", "places/white-tea"],
+            ["06/22", "三路司机", "★★★★★", "昨天带我爸来。他说十几年前也是这个味道。"],
+            ["06/18", "车窗起雾", "★★★★★", "赶第一班车，这家早餐店陪我很多个睡眼朦胧的早上"],
+            ["06/12", "小施", "★★★★☆", "鲜肉的好吃。就是来晚了吃不上。"],
+            ["06/09", "白茶bxh", "★★★★★", whiteTeaBunReview, "places/white-tea"],
             ["05/28", "松桥老许", "★★★★☆", "早点来，八点以后素包常常买不到。"],
-            ["05/10", "两站下车", "★★★★★", "头回来认错了门。找蒸笼那边，旁边蓝棚子是修伞的。"],
+            ["05/10", "两站下车", "★★★★★", "头回来认错了门。旁边那家是卖五金的..."],
           ]],
         ],
       },
@@ -50,106 +243,160 @@ function installOpeningPublic(sites) {
         title: "白茶bxh 的地图贡献", byline: "加入于 2021 年 · 公开评价",
         indexed: false,
         blocks: [
-          ["h", "惠民医院 · 教学楼"],
-          ["quote", "2023/12/22　★★★★★　最后一次来交实习手册，带教老师把我们几个叫回教室领年度优秀实习医护的证书。我的名字最后一个字经常被写错，这次印对了。老师说她特意核过两遍。"],
-          ["h", "早春包子铺（松桥路店）"],
-          ["p", "2026/06/09　★★★★★　笋丁包要趁热吃。"],
-          ["link", "早春包子铺的全部评价", "places/buns"],
+          ["contributions", [
+            ["惠民医院", "2023/12/22", "★★★★★", "最后一次来交实习手册，带教老师留我们合影，还记得刚来这里时的懵懂和青涩，一晃实习期就结束了，感恩，感谢"],
+            [PostcodeMap.bunShop.name, "2026/06/09", "★★★★★", whiteTeaBunReview],
+          ]],
         ],
       },
     },
   };
 
+  const honorees = [
+    ["急诊医学", ["周惟安", "林龙"]],
+    ["临床护理", ["白小菏"]],
+    ["内科学", ["徐知遥", "许巍"]],
+    ["康复护理", ["陆明珠", "王璐"]],
+  ];
+  const honoreeCount = honorees.reduce((total, [, names]) => total + names.length, 0);
   sites.huimin = {
     domain: "huimin-hospital.local", title: "京海惠民医院", skin: "clinic",
     description: "惠民医院院务公开、临床教学与年度表彰。",
     keywords: ["惠民医院", "惠民医院 2023 实习 医护 优秀 年度 公示", "惠民医院 教学楼"],
-    navigation: [["院务公开", "huimin"], ["教学公示", "huimin/honours-2023"]],
+    navigation: [["院务公开", "huimin"]],
+    footerLink: ["所属机构 · 京海医疗系统", "clinical"],
     pages: {
       "": {title: "惠民医院 · 院务公开", blocks: [
-        ["p", "教学办公室按学年留存临床实习名单及表彰结果。"],
-        ["link", "2023 年度优秀实习医护公示", "huimin/honours-2023"],
-        ["link", "所属机构 · 京海医疗系统", "clinical"],
+        ["image", "assets/homepages/huimin-outpatient.webp", "惠民医院门诊楼正门", "outpatient"],
+        ["p", "这里展示惠民医院部分院务"],
+        ["notices", [
+          ["2026-06-15", "east-entrance"],
+          ["2024-01-03", "lost-found"],
+          ["2023-12-18", "honours-2023"],
+        ]],
       ]},
+      "east-entrance": {
+        title: "关于门诊楼东侧入口临时施工的通知", byline: "惠民医院总务科 · 2026 年 6 月 15 日",
+        indexed: false,
+        blocks: [
+          ["p", "6 月 16 日至 20 日，门诊楼东侧入口更换地砖，期间暂停通行。请从南门进出。造成的不便敬请谅解"],
+        ],
+      },
+      "lost-found": {
+        title: "关于教学楼失物招领的通知", byline: "惠民医院教学办公室 · 2024 年 1 月 3 日",
+        indexed: false,
+        blocks: [
+          ["p", "1 月 2 日下午，有同学在教学楼一楼靠窗的长椅上捡到一个公文包，内有证件和现金若干，已交至一楼值班室。请失主在工作日前来领取。"],
+        ],
+      },
       "honours-2023": {
         title: "2023 年度优秀实习医护公示", byline: "惠民医院教学办公室 · 2023 年 12 月 18 日",
+        indexed: false,
         aliases: ["惠民医院 2023", "惠民医院优秀实习生", "2023年度优秀实习医护", "惠民医院 评优 公示"],
         description: "惠民医院教学办公室按轮转专业公布当年度受表彰实习生。",
         blocks: [
-          ["p", "经带教组推荐、教学办公室复核，本年度四名实习生获优秀实习医护称号。请于 12 月 22 日下午到教学楼二层领取证书。"],
-          ["fields", [["急诊医学", "周惟安"], ["临床护理", "白小菏"], ["内科学", "徐知遥"], ["康复护理", "陆明珠"]]],
+          ["p", `经带教组推荐、教学办公室复核，本年度共有 ${honoreeCount} 名实习生获优秀实习医护称号。请于 12 月 22 日下午到教学楼二层领取证书。`],
+          ["fields", honorees.map(([subject, names]) => [subject, names.join("、")]), ["轮转专业", "姓名"]],
           ["p", "公示期至 12 月 21 日。如有异议，请在公示期内向教学办公室书面反映。"],
         ],
       },
     },
   };
 
+  const referralIds = new Set(PostcodeMap.destinations.map(place => place.id));
+  const hospitals = PostcodeMap.hospitals.map(place => {
+    const profile = hospitalProfiles[place.id];
+    return {...place, ...profile, mentalHealthReferral: referralIds.has(place.id),
+      photoCaption: place.name + " · " + (profile.photoView || "院区外景")};
+  });
   sites.clinical = {
     domain: "jinghai-medical.local", title: "京海医疗系统", skin: "clinic",
-    description: "成员医院、跨区精神卫生协作机构与医疗档案门户。",
+    description: "京海医疗系统成员医院名录与医疗档案门户。",
     keywords: ["京海医疗系统", "京海医疗系统官网", "下属医院名录", "精神科 精神病院 精神卫生 医院 地址 邮编", "京海医疗门户"],
-    navigation: [["官网首页", "clinical"], ["医院名录", "clinical/directory"], ["事故公示", "clinical/inquiry"], ["医疗门户", "clinical/login"]],
+    navigation: [["首页", "clinical"], ["医院名录", "clinical/directory"], ["档案查询", "clinical/login"]],
     pages: {
       ...sites.clinical?.pages,
-      "": {title: "京海医疗系统 · 公共服务", blocks: [
-        ["p", "住院转介及就诊资料由各院区分别管理。请按医院的登记全称查找地址。"],
-        ["link", "查看下属医院及跨区协作机构名录", "clinical/directory"],
-        ["link", "惠民医院 · 教学与公示", "huimin"],
-        ["link", "医疗事故处理公示 · 按编号查询", "clinical/inquiry"],
-        ["link", "医疗门户 · 档案查阅", "clinical/login"],
-      ]},
+      "": {title: "京海医疗系统 · 公共服务", featured: ["huimin", "first-peoples", "maternal-child", "stomatology", "baishawan", "hebu"]},
       directory: {
-        title: "成员医院与精神卫生转介名录",
+        title: "成员医院名录",
         aliases: ["京海医疗系统 医院名录", "京海医疗精神病院地址", "精神科 下属医院", "岬汀群岛 合作医院", ...PostcodeMap.destinations.map(place => place.name)],
-        blocks: [
-          ["h", "市内成员医院"],
-          ["fields", [["惠民医院", "综合医疗、住院手术及教学"]]],
-          ["link", "惠民医院 · 院务公开", "huimin"],
-          ["h", "京海 · 精神卫生协作网络"],
-          ["p", "点击院名与街址可查看地图标记和六位邮编。转介申请书可以提前办理，接收日期由医院另行确认。"],
-          ...PostcodeMap.destinations.map(place => ["link", place.name + "｜" + place.address, "map?" + new URLSearchParams({q: place.name})]),
-          ["link", "医疗门户 · 档案查阅", "clinical/login"],
-        ],
+        members: hospitals.sort((a, b) => a.name.localeCompare(b.name, "zh-CN")),
+        description: "按医院名称、地址或服务项目查询成员医院。",
       },
+      ...Object.fromEntries(hospitals.map(hospital => [hospital.id, {
+        title: hospital.name, description: hospital.summary,
+        blocks: [
+          ["image", PostcodeMap.entrancePhoto(hospital), hospital.photoCaption],
+          ...hospital.about.map(paragraph => ["p", paragraph]),
+          ["fields", [["机构类别", hospital.type], ["服务项目", hospital.services],
+            ["院区地址", hospital.address, {label: "在地图上打开", destination: "map?" + new URLSearchParams({q: hospital.name})}],
+            ...(hospital.hours ? [["门诊时间", hospital.hours]] : [])]],
+          ...(hospital.mentalHealthReferral ? [["p", "精神卫生转介申请书可以提前办理，接收日期由医院另行确认。"]] : []),
+          ...(hospital.website ? [["link", "医院官网", hospital.website]] : []),
+          ["link", "返回成员医院名录", "clinical/directory"],
+        ],
+      }])),
     },
   };
 
   sites.people = {
-    domain: "jinghai-people.local", title: "京海人物资料库", skin: "journal",
+    domain: "jinghai-people.local", title: "京海人物资料库", skin: "encyclopedia",
     description: "收录公开采访中出现的人物，档案附有出处。",
     keywords: ["林氏集团 林家 人物履历", "冯如 创办人 公开履历", "林海 林博览 王多丽 林晨 林心雨 林画"],
-    navigation: [["人物索引", "people"]],
+    navigation: [],
     pages: {},
   };
-  const profiles = [
-    ["lin-hai", "林海", "林氏集团创办人", "京海人，年轻时离乡赴海外谋生。创立林氏集团后，他拓展海外业务，把国内经营交给自幼一起长大的表弟林博览。", "2005 年秋与冯如离婚，两人的儿子林一留在京海。2024 年随妻子王多丽及三个孩子林晨、林心雨、林画回国。", "company", "林氏集团官网"],
-    ["lin-bolan", "林博览", "林氏集团国内业务负责人", "林海的表弟，曾就读省医学院。此后加入林氏集团，负责国内投资与经营，并在京海发起公益基金会。", "2026 年 5 月，集团公告确认由他接任法定代表人。", "foundation/interview", "基金会人物专访"],
-    ["wang-duoli", "王多丽", "社区活动志愿者（Rose）", "林海之妻。她在海外组织过社区公益日，子女林晨、林心雨和林画随她参加志愿活动，2024 年一家回到京海。", "2026 年 4 月 18 日在手术中去世。其家属随后就手术情况向媒体发出通告。", "press/wang-duoli", "京海晚报 · 手术事故报道"],
-    ["lin-chen", "林晨", "社区旧物义卖志愿者", "林海和王多丽的儿子，曾在海外读书。随家人回京海后负责义卖活动的物品清点与搬运。", "公益日旧照里，王多丽身旁拎着两只帆布袋的是他。", "press/lin-chen", "京海晚报 · 林晨近况"],
-    ["lin-xinyu", "林心雨", "校园自然观察活动参加者", "林海和王多丽的女儿。学生时代收集植物标本，参加社区开放日时，把叶片夹在旧书里带去给小朋友看。", "曾与母亲和兄妹一同参加海外社区公益日。", "press/lin-xinyu", "京海晚报 · 林心雨近况"],
-    ["lin-hua", "林画", "海外校友开放日学生采访员", "林海和王多丽的女儿，林晨、林心雨的妹妹。曾在开放日做学生采访，协助来宾在中英文之间转述。", "她在访谈中提到，母亲参加海外活动时，集团海外办公室的 Katty 常来帮忙。", "press/lin-hua", "京海晚报 · 林画近况"],
-    ["feng-ru", "冯如", "如初教育创办人", "林一的母亲，2005 年秋与林海离婚。她在京海租下教室开补习班，后来把课后答疑和周末伴学办成如初教育。", "现任京海如初文化传播有限公司负责人，受邀在京海生活台《育儿经》谈一个人带孩子的经历。", "feng", "如初教育 · 机构主页"],
-  ];
-  for (const [id, name, role, history, family, source, sourceLabel] of profiles) {
-    const image = id === "wang-duoli" ? "wang-duoli-v2" : id;
+  const profiles = {
+    "lin-hai": {
+      name: "林海", byline: "林氏集团创办人，知名慈善家、企业家",
+      introduction: ["京海人，年轻时离乡赴海外经商。创立林氏集团。"],
+      facts: [["家乡", "京海"], ["创办企业", "林氏集团"]],
+      relations: [["wang-duoli", "妻子"], ["feng-ru", "前妻"], ["lin-chen", "儿子"], ["lin-xinyu", "女儿"], ["lin-hua", "女儿"]],
+      source: ["link", "林氏集团官网", "company"],
+    },
+    "lin-bolan": {
+      name: "林博览",
+      introduction: ["林海的表弟，曾就读京海医学院。", "林氏集团执行总裁，负责国内投资与经营，并在京海发起公益基金会救助贫困学生。"],
+      facts: [["就读院校", "京海医学院"], ["任职机构", "林氏集团"]],
+      source: ["link", "林氏集团官网", "company"],
+    },
+    "feng-ru": {
+      name: "冯如", byline: "如初教育创办人",
+      facts: [["创办机构", "如初教育"], ["任职机构", "京海如初文化传播有限公司"]],
+      relations: [["lin-hai", "前夫"], ["lin-yi", "儿子"], ["feng-ping", "女儿"]],
+      experience: "现任京海如初文化传播有限公司负责人。",
+      source: ["link", "如初教育 · 机构主页", "feng"],
+    },
+  };
+  const people = {
+    "wang-duoli": {name: "王多丽", portrait: "assets/portraits/wang-duoli-v2.webp"},
+    "feng-ping": {name: "冯萍", portrait: "assets/portraits/feng-ping.webp"},
+  };
+  for (const [id, {name}] of Object.entries(profiles)) {
+    const portrait = "assets/portraits/" + id + ".webp";
+    people[id] = {name, portrait, route: "people/" + id};
+  }
+  for (const id of linChildren) {
+    const profile = careerProfiles[id];
+    const portrait = id === "lin-yi" ? profile.portrait : id + ".webp";
+    people[id] = {name: profile.name, portrait: "assets/portraits/" + portrait, route: "career/" + id};
+  }
+  for (const [id, entry] of Object.entries(profiles)) {
+    const {name, byline, introduction = []} = entry;
+    const {portrait} = people[id];
+    const blocks = [["h", "基本信息"], ["fields", [["中文名", name], ...entry.facts]]];
+    if (entry.relations) {
+      blocks.push(["h", "人物关系"], ["relationships", entry.relations.map(([target, relation]) => [people[target], relation])]);
+    }
+    if (entry.experience) blocks.push(["h", "人物经历"], ["p", entry.experience]);
+    blocks.push(["h", "相关资料"], entry.source);
     sites.people.pages[id] = {
-      title: name + "｜公开履历", byline: "京海人物资料库 · 人物小传",
-      aliases: [name, name + " 公开履历", name + " 个人资料", name + " " + role],
-      description: name + "，" + role + "。收录人物经历及可核对的公开来源。",
-      blocks: [
-        ["image", "assets/portraits/" + image + ".webp", name + " · 资料照片", "portrait"],
-        ["fields", [["姓名", name], ["公开身份", role]]], ["p", history], ["p", family], ["link", sourceLabel, source],
-      ],
+      personName: name, portrait, title: name + "｜公开履历", byline, introduction,
+      aliases: [name, name + " 公开履历", name + " 个人资料", name + " " + (byline || introduction.join(" "))],
+      description: byline ? name + "，" + byline + "。收录人物经历及可核对的公开来源。" : introduction.join(""),
+      blocks,
     };
   }
-  for (const [id, contact] of [["lin-chen", "linchen"], ["lin-xinyu", "xinyu"], ["lin-hua", "linhua"]]) {
-    sites.people.pages[id].blocks.splice(-1, 1, ["link", "公益日 · 活动联络电话", "contacts/" + contact]);
-  }
-  sites.people.pages[""] = {title: "人物索引", blocks: [
-    ...profiles.map(([id, name, role]) => ["link", name + " · " + role, "people/" + id]),
-    ["link", "林一 · 海岬大学硕士毕业生", "career/lin-yi"],
-  ]};
-  sites.people.pages["feng-ru"].blocks.push(["link", "《育儿经》 · 嘉宾访谈", "parenting"]);
 
   Object.assign(sites.company.pages, {
     education: {
@@ -206,8 +453,7 @@ function installOpeningPublic(sites) {
         ["quote", "王多丽：林晨负责搬，从头到尾就问过我一句，空箱子往哪儿放。心雨守着一桌树叶，讲得人家都舍不得走。画画跑前跑后，把人名一个个记下来，说照片总得有个像样的图注。"],
         ["p", "采访时林海翻出另一张校友会的合照，说大儿子林一正准备去海岬大学念书。王多丽把两张照片一起交给了活动编辑。"],
         ["link", "晚报图集 · 两张照片的原图注", "press/lin-family"],
-        ["link", "人物资料 · 王多丽", "people/wang-duoli"],
-        ...profiles.slice(3, 6).map(([id, name]) => ["link", name + " · 公开履历", "people/" + id]),
+        ...communityDayChildren.map(id => ["link", people[id].name + " · 领英公开履历", people[id].route]),
       ],
     },
     "community-contacts": {
@@ -216,11 +462,11 @@ function installOpeningPublic(sites) {
       aliases: ["林家子女 联系 电话", "林画 电话 联系号码", "林晨 电话", "林心雨 电话", "林一 电话"],
       blocks: [
         ["p", "各场活动的值班人自行登记并同意在报名页展示以下活动号码。原报名已截止，活动组仍保留公示页供领取遗留物品的来宾查询。"],
-        ["h", "京海校友交流会 · 失物交还"], ["link", "林一 · 资料袋与纪念册", "contacts/liyi"],
+        ["h", "京海校友交流会 · 失物交还"], ["phone", "林一 · 资料袋与纪念册", "liyi"],
         ["h", "社区公益日 · 现场分工"],
-        ["link", "林晨 · 义卖物品交接", "contacts/linchen"],
-        ["link", "林心雨 · 自然观察展台", "contacts/xinyu"],
-        ["link", "林画 · 采访照片与来宾登记", "contacts/linhua"],
+        ["phone", "林晨 · 义卖物品交接", "linchen"],
+        ["phone", "林心雨 · 自然观察展台", "xinyu"],
+        ["phone", "林画 · 采访照片与来宾登记", "linhua"],
       ],
     },
     statement: {
@@ -367,15 +613,6 @@ function installOpeningPublic(sites) {
     ["link", "嘉宾机构 · 如初教育", "feng"],
     ["link", "联系本期嘉宾", "contacts/mother"],
   ];
-  sites.school.pages["fengping-profile"] = {
-    title: "冯萍｜学生公开履历", byline: "校友作品资料库",
-    aliases: ["冯萍", "冯萍 个人履历", "冯萍 学生 资料"],
-    description: "校友作品资料库的旧索引。学生履历及作品页。",
-    blocks: [
-      ["h", "410 · 页面已失效"],
-      ["p", "这份学生公开履历已撤下。校刊旧索引仍保留标题，作品及附件已停止对外展示。"],
-    ],
-  };
   sites.school.pages["transfer-thread"] = {
     title: "冯萍是转学了，还是退学了？", byline: "同学交流区 · 高二年级旧帖 · 最后回复于 2023 年 12 月",
     aliases: ["冯萍", "冯萍 退学", "冯萍 同学 论坛", "冯萍 博客", "冯萍 学友 讨论"],
@@ -398,7 +635,6 @@ function installOpeningPublic(sites) {
   school.pages[""].blocks = [
     ["link", "2023 年秋季校园摄影展", "school/exhibition"],
     ["link", "摄影栏投稿说明", "school/photo-notice"],
-    ["link", "学生履历索引 · 冯萍", "school/fengping-profile"],
     ["link", "同学交流 · 寻找运动会底片", "school/transfer-thread"],
   ];
   school.pages.exhibition.blocks = school.pages.exhibition.blocks.filter(([type, , destination]) =>
@@ -430,31 +666,37 @@ const openingSearch = [
   [["领英", "linkedin"], ["career"]],
   [["青山康宁", "青山疗养院", "青山康宁疗养院"], ["directory"]],
   [["白茶bxh"], ["profile"]],
-  [["松桥路", "松桥路包子", "松桥路包子铺", "早春包子铺", "笋丁包", "松桥路笋丁包"], ["places/buns"]],
-  [["惠民医院", "京海惠民医院"], ["huimin", "huimin/honours-2023", "clinical"]],
-  [["惠民医院2023", "惠民医院优秀实习生", "惠民医院优秀实习医护"], ["huimin/honours-2023"]],
+  [["松桥路", PostcodeMap.bunShop.name, ...PostcodeMap.bunShop.aliases], ["places/buns"]],
+  [[PostcodeMap.bunShop.postal], ["places/buns", "map"]],
+  [["惠民医院", "京海惠民医院"], ["huimin", "clinical"]],
+  ...PostcodeMap.hospitals.filter(hospital => hospital.aliases && hospital.id !== "huimin")
+    .map(hospital => [[hospital.name, ...hospital.aliases], [hospital.route]]),
+  [["惠民医院2023", "惠民医院优秀实习生", "惠民医院优秀实习医护"], ["huimin"]],
   [["白小菏", "白小菏领英", "bai xiaohe"], ["career/bai-xiaohe"]],
   [["京海医疗", "京海医疗系统", "京海医疗系统官网", "京海医疗系统医院名录"], ["clinical", "clinical/directory"]],
-  [["林一", "京海林一", "林一京海", "林一电话", "林一领英", "lin yi"], ["career/lin-yi"]],
+  [["成员医院名录", "京海医疗系统成员医院名录"], ["clinical/directory"]],
+  [["林一", "京海林一", "林一京海", "lin yi"], ["career/lin-yi", "campus/alumni-photo"]],
+  [["林一电话", "林一领英"], ["career/lin-yi"]],
+  [["北桥大学", "北桥大学校园论坛", "北桥论坛", "校园论坛"], ["campus/alumni-photo"]],
+  [["林一论坛", "林一八卦", "林一父亲", "林一林海", "林一北桥大学", "北桥大学林一"], ["campus/alumni-photo"]],
   [["林海", "京海林海"], ["people/lin-hai", "company"]],
   [["林博览", "林海林博览"], ["people/lin-bolan", "company"]],
   [["林氏集团", "林氏集团官网"], ["company", "weekend/curse"]],
   [["林氏集团主业", "林氏集团全球业务", "林氏集团办公地", "林氏集团办公地点", "林氏集团海外办公室", "林氏集团国内办公室"], ["company"]],
   [["林家", "财富的诅咒"], ["weekend/curse"]],
   [["林家遗传病", "林氏集团辟谣"], ["company", "weekend/curse"]],
-  [["王多丽", "王多丽医疗事故", "王多丽手术"], ["people/wang-duoli", "press/wang-duoli"]],
-  [["林晨", "林晨电话"], ["people/lin-chen"]],
-  [["林心雨", "林心雨电话"], ["people/lin-xinyu"]],
-  [["林画", "林画电话"], ["people/lin-hua"]],
+  [["王多丽", "王多丽医疗事故", "王多丽手术"], ["press/wang-duoli"]],
+  ...communityDayChildren.map(id => [
+    [...careerProfiles[id].aliases, careerProfiles[id].name + "电话"], ["career/" + id],
+  ]),
   [["katty", "林氏集团海外业务"], ["company"]],
   [["冯如"], ["people/feng-ru"]],
   [["如初", "如初教育", "如初教育官网", "如初文化", "京海如初文化传播有限公司"], ["feng", "press/feng-ru"]],
   [["育儿经", "冯如育儿经"], ["parenting"]],
-  [["冯萍"], ["school/fengping-profile", "school/transfer-thread"]],
   [["林一生日", "林一校友"], ["alumni/spring-volunteers"]],
   [["如初教育办学理念", "如初教育口号", "如初教育slogan"], ["feng"]],
   [PostcodeMap.destinations.map(place => place.name), ["clinical/directory", "map"]],
-  [["毕业旅行", "冯萍 毕业旅行"], ["school/transfer-thread"]],
+  [["冯萍", "毕业纪念册", "冯萍 毕业纪念册", "毕业旅行", "冯萍 毕业旅行"], ["school/transfer-thread"]],
   [["曲连杰"], ["weekend/missing"]],
 ];
 

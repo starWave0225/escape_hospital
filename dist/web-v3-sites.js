@@ -27,14 +27,37 @@ function renderV3AccessNotice(body, access) {
     receipt: ["此联为私下共享的回执。公开附件只到 04。", "回到冯萍的联络页", "contacts/ping"],
     "private-album": ["登录后可以查看私密相册。", "登录私密账号", "album/login"],
     memorial: ["请先核验家属分享卡。", "返回纪念档案查询", "memorial"],
-    rescued: ["救援交接记录尚未归档。", "查看求助入口", "contacts/police"],
+    rescued: ["救援交接记录尚未归档。", "拨打 110 求助"],
     truth: ["此件随调查结案材料发放。", "查看调查资料", "evidence"],
     ending: ["目前暂无可发布的案件通报。", "返回京海晚报首页", "press"],
   }[access];
-  body.append(node("p", message, "v3-access-notice"), tabLink(label, route));
+  body.append(node("p", message, "v3-access-notice"), route ? tabLink(label, route) : phoneCallButton("police", label));
+}
+
+function renderCampusThread(body, posts) {
+  const floors = node("ol", "", "campus-floors");
+  floors.setAttribute("aria-label", "帖子楼层");
+  posts.forEach(([timestamp, author, message, attachment, floorNumber], index) => {
+    const row = node("li", "", "campus-floor");
+    row.value = floorNumber ?? index + 1;
+    const user = node("div", "", "campus-user");
+    user.append(forumAvatar(author), node("strong", author));
+    if (author === posts[0][1]) user.append(node("small", "楼主", "campus-op"));
+    const content = node("div", "", "campus-message");
+    const meta = node("div", "", "campus-post-meta");
+    const time = node("time", timestamp.replace("T", " "));
+    time.dateTime = timestamp;
+    meta.append(time, node("span", row.value + " 楼"));
+    content.append(meta, node("p", message));
+    if (attachment) renderWebBlocks(content, [attachment], "campus");
+    row.append(user, content);
+    floors.append(row);
+  });
+  body.append(floors);
 }
 
 function renderV3Site(container, section, id, params, title) {
+  if (section === "clinical") return renderClinicalSite(container, id ?? "", params, title);
   if (section === "blog") return renderBlogSpace(container, id, params, title);
   const site = webSites[section];
   const page = site.pages[id ?? ""];
@@ -43,7 +66,7 @@ function renderV3Site(container, section, id, params, title) {
   frame.dataset.skin = site.skin;
   const masthead = node("header", "", "v3-masthead");
   const toolbar = node("div", "", "v3-wrap v3-toolbar");
-  const wordmark = link(site.title, section, "v3-wordmark");
+  const wordmark = site.pages[""] ? link(site.title, section, "v3-wordmark") : node("span", site.title, "v3-wordmark");
   const nav = node("nav", "", "v3-navigation");
   nav.setAttribute("aria-label", "站内导航");
   for (const [label, route] of site.navigation) {
@@ -51,22 +74,46 @@ function renderV3Site(container, section, id, params, title) {
     if (route === active) anchor.setAttribute("aria-current", "page");
     nav.append(anchor);
   }
-  toolbar.append(wordmark, nav);
+  toolbar.append(wordmark);
+  if (nav.childElementCount) toolbar.append(nav);
   masthead.append(toolbar);
 
   const layout = node("div", "", "v3-wrap v3-reading");
   const article = node("article", "", "v3-article");
-  const heading = node("h1", title);
+  const encyclopediaEntry = section === "people" && page.personName;
+  const heading = node("h1", encyclopediaEntry ? page.personName : title);
   heading.tabIndex = -1;
   frame.append(masthead);
-  if (!id && institutionHomePhotos[section]) frame.append(buildInstitutionBanner(section, heading));
-  else article.append(heading);
-  if (page.byline && canReadV3Page(page.access)) article.append(node("p", page.byline, "v3-byline"));
+  if (encyclopediaEntry) {
+    const intro = node("header", "", "encyclopedia-intro");
+    const text = node("div");
+    text.append(heading);
+    if (page.byline) text.append(node("p", page.byline, "encyclopedia-identity"));
+    for (const paragraph of page.introduction) text.append(node("p", paragraph));
+    const portrait = node("img");
+    portrait.src = page.portrait;
+    portrait.alt = page.personName + " · 资料照片";
+    intro.append(text, portrait);
+    article.append(intro);
+  } else {
+    if (!id && institutionHomePhotos[section]) frame.append(buildInstitutionBanner(section, heading));
+    else article.append(heading);
+    if (page.byline && canReadV3Page(page.access)) article.append(node("p", page.byline, "v3-byline"));
+  }
   const body = node("div", "", "source-body v3-content");
-  renderWebPage(body, section, id, params);
+  if (section === "campus") {
+    heading.after(node("p", (page.posts.length - 1) + " 条回复", "v3-byline"));
+    renderCampusThread(body, page.posts);
+  } else renderWebPage(body, section, id, params);
   article.append(body);
   layout.append(article);
   frame.append(layout);
+  if (site.footerLink) {
+    const [label, route] = site.footerLink;
+    const footer = node("footer", "", "v3-affiliation");
+    footer.append(tabLink(label, route, "v3-affiliation-link"));
+    frame.append(footer);
+  }
   container.replaceChildren(frame);
   return heading;
 }

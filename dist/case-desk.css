@@ -1,31 +1,27 @@
-.investigation .desk-tool {
-  background: #27384c; color: #f3ebd9; border: 1px solid #526173;
-  font: 600 .8rem system-ui; border-radius: 7px; padding: .42rem .6rem; cursor: pointer;
-}
 #case-desk {
   width: min(46rem, 94vw); max-height: 88svh; padding: 0; margin: auto;
   color: #243446; background: #f5f2ea; border: 1px solid #acacad;
   border-radius: 12px; box-shadow: 0 24px 80px #0006; overscroll-behavior: contain;
 }
 #case-desk::backdrop { background: #0c1624b8; }
-.evidence-bag-icon {
-  display: block; position: relative; overflow: hidden; isolation: isolate; width: 2.55rem; height: 1.9rem;
-  background: #e5bc79; border: 1px solid #b78c4d; border-radius: .18rem;
-  box-shadow: inset 0 0 0 2px #ecc995, 0 2px 4px #17212e55;
+.evidence-bag-icon, .folder-icon {
+  display: inline-block; flex: none; width: 1.85em; height: 1.45em; position: relative;
+  filter: drop-shadow(0 1px 1px #713d1135);
 }
-.evidence-bag-icon::before {
-  content: ""; position: absolute; inset: 0 0 36%; background: #f3d8a6;
-  clip-path: polygon(0 0,100% 0,100% 55%,50% 100%,0 55%);
+.evidence-bag-icon { font-size: 1.43rem; }
+.evidence-bag-icon::before, .folder-icon::before {
+  content: ""; position: absolute; inset: 0; border-radius: .15em; background: #dc942f;
+  clip-path: polygon(0 0,39% 0,48% 15%,95% 15%,100% 22%,100% 96%,0 96%);
 }
-.evidence-bag-icon::after {
-  content: ""; position: absolute; top: 48%; left: 43%; width: 14%; aspect-ratio: 1;
-  border-radius: 50%; background: #9b663b; box-shadow: 0 1px 0 #ffe3b1;
+.evidence-bag-icon::after, .folder-icon::after {
+  content: ""; position: absolute; inset: 27% 0 0; border: 1px solid #e3a647;
+  border-top-color: #ffe397; border-radius: .13em .13em .21em .21em; background: linear-gradient(#ffe08a,#ffc65a);
 }
-#case-desk .bag-count { margin: 0 0 .8rem; color: #665b49; }
-.bag-index { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .5rem; padding: 0; margin: 0; list-style: none; }
-.bag-index li > * { display: flex; align-items: center; width: 100%; min-height: 2.75rem; box-sizing: border-box; }
-#case-desk .bag-index button { padding: .55rem .8rem; background: #fffbf1; border-color: #b7a07a; text-align: start; }
-.bag-locked { padding: .55rem .8rem; color: #625f58; background: #e9e6df; border: 1px dashed #b9b4a9; border-radius: 6px; }
+.document-icon {
+  display: inline-block; position: relative; justify-self: center; width: 1.17em; height: 1.45em;
+  border: 1px solid #8da3b9; border-radius: 2px; background: repeating-linear-gradient(#aebdca 0 1px,transparent 1px 4px) center 56% / 58% 36% no-repeat, white;
+}
+.bag-locked .document-icon { filter: grayscale(1); opacity: .6; }
 #case-desk article audio { display: block; max-width: 100%; }
 #case-desk > header {
   position: sticky; top: 0; z-index: 3; display: flex; gap: .5rem; align-items: center;
@@ -36,7 +32,7 @@
 #case-desk input { width: 100%; padding: .7rem; color: #27384c; background: white; border: 1px solid #b8b8b2; border-radius: 6px; }
 #case-desk article { padding: 1rem 0; border-bottom: 1px solid #ccc5b8; }
 #case-desk p,.map-pins p { white-space: pre-line; line-height: 1.7; overflow-wrap: anywhere; }
-#case-desk button:not(.ru-candle), .investigation :is(.map-pins,.map-result-card,.recent-calls,#browser-bookmarks-list) button {
+#case-desk button:not(.ru-candle), .investigation :is(.map-pins,.map-result-card,.recent-calls) button {
   font: inherit; font-size: .85rem; padding: .42rem .66rem; border: 1px solid #b5c0ca;
   border-radius: 6px; color: #264362; background: #fff; cursor: pointer;
 }
@@ -46,6 +42,37 @@
 .cg-locked { display: grid; place-items: center; background: #dfddd6; border-radius: 6px; color: #6d7274; }
 #case-desk .cg-grid img { width: 100%; aspect-ratio: 1.55; object-fit: cover; display: block; margin-bottom: .4rem; }
 #case-desk section > img { display: block; margin: auto; max-width: 100%; max-height: 68svh; }
+#case-desk.folder-window[open] {
+  display: grid; grid-template-rows: auto auto minmax(0,1fr) auto; width: min(49rem,94vw); height: min(30rem,82svh);
+  overflow: hidden; border: 1px solid #a7b3bd; border-radius: 9px; background: #fff; color: #20272d;
+  font: .91rem/1.5 "Segoe UI","Microsoft YaHei",sans-serif;
+}
+#case-desk.folder-window > header { position: static; padding: .5rem .65rem .5rem 1rem; background: #e9eff5; color: #26333c; }
+#case-desk.folder-window h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; outline: none; font-family: inherit; font-size: .94rem; }
+#case-desk.folder-window > header .folder-icon { font-size: .65rem; }
+#case-desk.folder-window > header button { color: inherit; background: transparent; border: 0; padding: .05rem .75rem; font-size: 1.35rem; }
+#case-desk.folder-window > header button:hover { background: #bf3232; color: white; }
+.folder-nav { display: flex; align-items: center; gap: .45rem; padding: .5rem .65rem; background: #f6f8fa; border-block: 1px solid #d9e0e5; }
+#case-desk .folder-nav button { border: 0; color: #273949; background: transparent; }
+#case-desk .folder-nav button:enabled:hover { background: #e4edf5; }
+#case-desk .folder-nav > button { font-size: 1.05rem; padding: .2rem .6rem; }
+#case-desk .folder-nav > button:disabled { opacity: .35; }
+.folder-path { display: flex; align-items: center; flex: 1; min-width: 0; padding: .12rem .5rem; overflow: auto hidden; border: 1px solid #d6dce2; border-radius: .35rem; background: white; }
+.folder-path > * { white-space: nowrap; flex: none; }
+#case-desk .folder-path button { padding: .2rem .3rem; }
+.folder-path button::after { content: ""; display: inline-block; margin-left: .6rem; width: .32rem; height: .32rem; border: solid #778591; border-width: 1px 1px 0 0; transform: translateY(-.12rem) rotate(45deg); }
+.folder-path > span { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; padding-inline: .25rem; }
+#case-desk.folder-window > section { overflow: auto; padding: .65rem 1rem 1rem; }
+#case-desk.folder-window > footer { padding: .4rem 1rem; border-top: 1px solid #dce2e6; color: #52606c; background: #f7f9fb; font-size: .77rem; }
+.file-columns, #case-desk .file-row { display: grid; align-items: center; gap: .6rem; grid-template-columns: 1.9rem minmax(0,1fr) minmax(4rem,24%); }
+.file-columns { padding: .4rem .6rem; margin-bottom: .2rem; border-bottom: 1px solid #e1e6ea; font-size: .78rem; color: #576570; }
+.file-columns > :first-child { grid-column: span 2; }
+.file-columns > :last-child { border-left: 1px solid #dce3ea; padding-left: .45rem; }
+#case-desk.folder-window .file-row { width: 100%; min-height: 2.8rem; padding: .3rem .6rem; text-align: left; border: 1px solid transparent; border-radius: .25rem; background: white; color: inherit; font: inherit; }
+#case-desk.folder-window button.file-row:hover, #case-desk.folder-window button.file-row:focus-visible { background: #eaf4fd; border-color: #c5dff2; }
+.file-row small { color: #62727e; padding-left: .45rem; font-size: .77rem; }
+#case-desk .file-row.bag-locked { color: #707a83; }
+#case-desk.folder-window .cg-grid { align-content: start; }
 .map-pins:not(:empty) { padding: 1rem; background: #f7faf9; color: #263c42; }
 .pin-row { display: flex; align-items: center; gap: .35rem; margin-block: .6rem; }
 .pin-link { flex: 1; overflow-wrap: anywhere; color: #236577; }
@@ -53,11 +80,8 @@
 .recent-calls button { display: block; width: 100%; text-align: left; margin-top: .4rem; }
 @media(max-width: 540px) {
   #case-desk .cg-grid { grid-template-columns: repeat(2,1fr); }
-  .desktop-taskbar .taskbar-apps { grid-column: 1 / 3; justify-self: start; flex-wrap: nowrap; }
-  .investigation .desk-tool { padding-inline: .32rem; white-space: nowrap; }
 }
 
-#bookmark-filter { width: 100%; padding: .55rem; margin-bottom: .65rem; border: 1px solid #8899aa; border-radius: 6px; }
 .record-sheet { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.85; padding:1.1rem; background:#f4f1e9; color:#333831; border-inline-start:3px solid #917353; }
 .private-exit { background:#171b20; color:#d5c6b0; border:1px solid #82725b; text-align:center; padding:2rem; min-width:min(19rem,88vw); }
 .private-exit p { letter-spacing:.35em; }

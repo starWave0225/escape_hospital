@@ -121,10 +121,6 @@
 .investigation .forum-topic .forum-byline { margin: 0; padding-bottom: .55rem; border-bottom: 1px solid var(--paper-line); }
 .investigation .forum-topic .forum-quote { margin-bottom: 0; font-size: 1.06rem; }
 .investigation .forum-user { font-weight: 700; }
-.investigation .forum-board-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; justify-content: space-between; }
-.investigation .forum-filters { display: flex; flex-wrap: wrap; gap: .4rem; }
-.investigation .forum-filters a { padding: .28rem .62rem; border-radius: .22rem; text-decoration: none; }
-.investigation .forum-filters a[aria-current] { background: #d8e4f0; font-weight: 700; }
 .investigation .forum-search { display: flex; gap: .4rem; max-width: 100%; }
 .investigation .forum-search input { width: 10rem; min-width: 0; padding: .25rem .5rem; border: 1px solid var(--paper-line); border-radius: .22rem; background: #fbfdff; color: #22374d; }
 .investigation .forum-search button { min-height: 0; padding: .25rem .6rem; color: #eff7ff; background: #345579; border-color: #2e4e70; white-space: nowrap; }

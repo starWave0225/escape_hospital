@@ -13,15 +13,15 @@ const mediaRoutes = new Map([
   ["endings/truth", "sound-return"], ["evidence/ward-camera", "sound-camera"],
 ]);
 const openingRoutes = new Set([
-  "thread/help", "profile", "inbox", "career", "career/lin-yi", "career/bai-xiaohe", "map", "directory",
+  "desktop",
+  "thread/help", "profile", "inbox", "career", ...Object.keys(careerProfiles).map(id => "career/" + id), "map", "directory",
   ...nurseThreads.map(thread => "thread/" + thread.id),
   "company", "company/offices", "company/health", "company/representative", "company/team", "company/brothers", "company/family",
   "company/statement", "company/community-contacts", "company/admin", "company/workspace", "archive/hospital-slip",
   "press/wang-duoli", "health-watch/night-transfer", "alumni/lin-yi", "alumni/overseas-update", "alumni/spring-volunteers",
-  "feng", "feng/classroom", "feng/questions", "parenting", "school/fengping-profile", "school/transfer-thread",
-  ...Object.keys(openingPhones).map(id => "contacts/" + id),
+  "feng", "feng/classroom", "feng/questions", "parenting", "school/transfer-thread",
   ...["fengping", "fengru", "ping-board", "ping-albums", "ping-public", "ping-music", ...Object.keys(pingPrivatePages)].map(blogRoute),
-  ...["places", "huimin", "clinical", "people", "radio", "weekend"].flatMap(section =>
+  ...["campus", "places", "huimin", "clinical", "people", "radio", "weekend"].flatMap(section =>
     Object.keys(webSites[section].pages).map(id => section + (id ? "/" + id : ""))),
 ]);
 const latestRoutes = new Set([
@@ -78,26 +78,25 @@ const portal = {title: "京海搜索与浏览器", domain: "jinghai-search.local
 const forum = {title: HospitalForum.name, domain: "jinghai-bbs.local"};
 const career = {title: "领英", domain: "linkedin.local"};
 const directory = {title: "青山康宁疗养中心", domain: "jinghai-hospital.local"};
-const mapSite = {title: "岬汀群岛地图", domain: "maps.local"};
+const mapSite = {title: "京海地图", domain: ""};
 const catalogue = [
+  previewPage("desktop", "桌面新手引导", {title: "电脑桌面", domain: ""}, {stage: "fresh"}),
   previewPage("start", "京海搜索首页", portal),
   previewPage("search?q=" + encodeURIComponent("曲医生 麻醉科"), "搜索结果 · 曲医生", portal, {latest: true}),
   previewPage("search?q=RC-23-017", "搜索结果 · 如初教育项目编号", portal, {latest: true}),
-  previewPage("health-register/doctor-qu", "收藏夹 · 回看网页", portal, {stage: "bookmarks", latest: true}),
-  previewPage("forum", "都市传说板", forum, {stage: "fresh"}),
+  previewPage("start", "书签栏 · 回看网页", portal, {stage: "bookmarks", latest: true}),
+  previewPage("forum", "京海街坊 · 全部帖子", forum, {stage: "fresh"}),
   previewPage("thread/help", "林一的求救帖", forum, {note: "原始求救与发送私信"}),
   previewPage("thread/help", "求救帖 · 删除后", forum, {stage: "inbox", latest: true}),
   previewPage("profile", "白茶bxh · 公开动态", forum),
   ...nurseThreads.map(thread => previewPage("thread/" + thread.id, thread.title, forum, {terms: [thread.author, thread.title]})),
-  previewPage("profile/watcher", "松桥北 · 公开动态", forum),
   previewPage("inbox", "站内私信 · 发帖已失联", forum, {stage: "inbox", latest: true}),
   previewPage("inbox", "站内私信 · 找到冯萍账号后", forum, {note: "新留言、回复与授权通信"}),
-  previewPage("thread/lin-family-rumor", "又有人说林家是家族诅咒了", forum),
   ...ForumLegends.map(thread => previewPage("thread/" + thread.id, thread.title, forum)),
   previewPage("career", "领英 · 搜索公开档案", career),
   previewPage("career?q=" + encodeURIComponent("林一 京海"), "领英 · 查找林一的结果", career, {latest: true}),
-  previewPage("career/lin-yi", "林一的公开档案", career),
-  previewPage("career/bai-xiaohe", openingNurseProfile.title, career, {latest:true, terms:openingNurseProfile.aliases}),
+  ...Object.entries(careerProfiles).map(([id, profile]) =>
+    previewPage("career/" + id, profile.title, career, {latest:true, terms:profile.aliases})),
   previewPage("directory", "院区和门诊名录", directory),
   previewPage("map", "查地址或邮编", mapSite),
   ...PostcodeMap.destinations.map(place => previewPage("map?" + new URLSearchParams({q: place.name}),
@@ -137,6 +136,9 @@ for (const [file, title, route] of [
   ["private/blue-jacket-selfie-v2", "私密自拍 · 浅蓝外套", "album/private"],
 ]) addImage("assets/feng-ping-photos-v2/" + file + ".jpg", title, route);
 addImage(familyTvPhoto, "小萍拍的妈妈和哥哥 · 看《潜伏》", "blog/fengping");
+for (const [id, profile] of Object.entries(careerProfiles)) {
+  addImage("assets/portraits/" + profile.portrait, profile.name + " · 领英证件照", "career/" + id);
+}
 addImage(caseImages.birthday, "七岁生日照 · 正面", "album/private");
 addImage("assets/evidence/lin-hai-funeral-hall-v2.webp", "林海灵堂 · 全屏图", "archive");
 addImage("assets/evidence/ward-303-visits-poster.jpg", "303 观察室监控 · 画面截帧", "evidence/ward-camera");
@@ -147,6 +149,9 @@ for (const [section, site] of Object.entries(webSites)) {
     const route = section === "blog" ? blogRoute(id) : section + (id ? "/" + id : "");
     const entry = previewPage(route, page.title, site, {access: page.access, note: page.byline, terms: page.aliases ?? (!id ? site.keywords : [])});
     catalogue.push(entry);
+    for (const [, , , attachment] of page.posts ?? []) {
+      if (attachment?.[0] === "image") addImage(attachment[1], attachment[2], route, entry.stage);
+    }
     for (const [type, path, caption] of (page.blocks ?? [])) {
       if (type === "image") addImage(path, caption, route, entry.stage);
       if (type === "diary-photo") addImage("assets/diary/" + path + ".webp", caption, route);

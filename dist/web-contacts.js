@@ -9,7 +9,7 @@ const WebContacts = {
     success: "已转交家属。请以家属发布的信息为准。",
   },
   mother: {
-    title: "冯如 · 私人联络",
+    title: "冯如",
     phone: "62187539",
     summary: "《育儿经》人物页留下的联系电话。",
     initial: "你说他在医院？告诉我是哪一家。我是他妈妈，我去接。",
@@ -18,7 +18,7 @@ const WebContacts = {
     success: "我在路上。你不用再给他打电话了。",
   },
   ping: {
-    title: "冯萍 · 电话",
+    title: "冯萍",
     phone: "62905182",
     summary: "从公开相册和《育儿经》关联资料找到的联系号码。",
     initial: "你说你看到了求救帖？能把原话念一遍吗？我想确认是我哥。",
@@ -26,7 +26,7 @@ const WebContacts = {
     success: "是我哥。这是我妈的日记副本。请别说是我给你的。查到转送项目的名字就发给我，我手里还有那批单据。如果查到真正的院区，我可以替你问房号。",
   },
   katty: {
-    title: "Katty · 独立联络点",
+    title: "Katty",
     phone: "63743925",
     summary: "海外校友活动留存的联络方式。Katty 负责集团海外业务，曾为 **林画** 安排诊疗。",
     initial: "林画跟我提过她哥哥。你知道他现在在哪儿吗？我可以联系京海的人去接应。",
@@ -37,6 +37,7 @@ const WebContacts = {
   police: {
     title: "京海警方 · 报警",
     phone: "110",
+    phoneOnly: true,
     inPhoneByDefault: true,
     summary: "接收紧急求助，受理后可继续补交调查材料。",
     initial: "您好，这里是京海 110。请问发生了什么事？需要我们到哪里接应？",

@@ -16,7 +16,12 @@
 .investigation .edge-search-title { margin: 0 0 .55rem; font: 710 1.55rem/1.25 var(--sans); color: #edf4fc; }
 .investigation .edge-home .start-search { margin-inline: auto; width: min(100%, 38rem); }
 .investigation .edge-home .start-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.investigation .edge-home .start-search input { min-height: 2.9rem; border-radius: .65rem; }
+.investigation .edge-home .start-search input {
+  min-height: 2.9rem; padding-inline: 1rem; border: 1px solid #8495a8; border-radius: .65rem;
+  background: #fff; color: #18283a; color-scheme: light;
+}
+.investigation .edge-home .start-search input::placeholder { color: #526375; opacity: 1; }
+.investigation .edge-home .start-search input:focus-visible { outline: 2px solid #8ac9ff; outline-offset: 2px; }
 .investigation .edge-home .start-search button { min-height: 2.9rem; border-radius: .65rem; }
 .investigation .edge-shortcuts {
   display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem .75rem; margin-top: 1.35rem;
@@ -31,7 +36,6 @@
   background: #374d5b; color: #fff; font-size: 1.2rem; font-weight: 700;
 }
 .investigation .edge-shortcut[data-shortcut="forum"] .edge-shortcut-icon { background: #3e3851; }
-.investigation .edge-shortcut[data-shortcut="press"] .edge-shortcut-icon { background: #872c3d; }
 .investigation .edge-shortcut[data-shortcut="career"] .edge-shortcut-icon { background: #0a66c2; }
 
 .investigation .source-body .web-note-action {
@@ -127,6 +131,10 @@
 .place-review time { font-size: .84rem; opacity: .78; }
 .place-stars { grid-column: 2; color: #ab710c; letter-spacing: .1em; }
 .investigation .place-review p { grid-column: 2 / -1; margin: .25rem 0 0; }
+.place-contribution { display: grid; gap: .4rem; padding: 1rem 0; }
+.place-contribution + .place-contribution { border-top: 1px solid var(--v3-line); }
+.investigation .v3-content .place-contribution :is(h3, p) { margin: 0; }
+.place-contribution-meta { display: flex; align-items: center; gap: .65rem; font-size: .85rem; font-variant-numeric: tabular-nums; }
 .office-login-panel {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

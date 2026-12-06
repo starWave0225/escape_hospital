@@ -1,0 +1,62 @@
+.at-game-home > :not(#game-home):not(dialog):not(noscript) { display: none !important; }
+#game-home { position: relative; isolation: isolate; min-height: 100svh; overflow: hidden; background: #101c1d; color: #eee8da; }
+.home-art {
+  --room: url("assets/framed-family-portraits.webp");
+  position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(90deg, #08100d80, transparent 45%),
+    linear-gradient(0deg, #08100d7a, transparent 18%), var(--room) 84% center / cover no-repeat;
+}
+.home-layout { min-height: 100svh; display: flex; flex-direction: column; align-items: flex-start; padding: clamp(1.4rem,5vh,3.6rem) clamp(1.45rem,6.2vw,7rem); }
+.home-top, .home-foot { display: flex; align-items: center; }
+.home-top { gap: .78rem; font-size: .8rem; font-weight: 600; letter-spacing: .19em; color: #ede4ce; }
+.home-mark { box-sizing: border-box; display: inline-block; width: 1.3rem; height: 1.55rem; border: 2px solid #d28a78; border-bottom: 0; position: relative; }
+.home-mark::after { content: ""; position: absolute; inset: 2px 3px 0 2px; border-left: 2px solid #d28a78; border-top: 2px solid #d28a78; transform: skewY(-16deg); }
+.home-main { margin-block: auto; padding-block: clamp(2rem,7vh,5.5rem); }
+#game-name { width: min(35vw, 36rem); margin: 0 0 clamp(1.45rem, 4vh, 3.2rem); }
+#game-name img { display: block; width: 100%; height: auto; }
+.home-menu { width: min(100%,16.7rem); display: grid; }
+#game-home .home-menu button { display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 2.85rem; padding: .55rem .15rem; border: 0; border-bottom: 1px solid #c6bdab45; border-radius: 0; background: transparent; color: #e6e4d9; font: 600 .94rem/1.45 var(--sans); letter-spacing: .14em; text-align: left; transition: color .18s, background .18s; }
+#game-home .home-menu button span { color: #c1afa0; font: 1.25rem/1 Georgia,serif; letter-spacing: 0; }
+#game-home .home-menu .home-play { border: 1px solid #e2cfad; margin-bottom: .55rem; padding: .75rem 1.15rem; min-height: 3rem; background: #e9dcc4; color: #232724; box-shadow: inset 3px 0 #a35746; }
+#game-home .home-play span { color: #403a32; }
+#game-home .home-menu button:hover:enabled, #game-home .home-menu button:focus-visible { background: #efe5ca1c; color: #fff9e7; }
+#game-home .home-menu .home-play:hover, #game-home .home-menu .home-play:focus-visible { background: #f6ead4; color: #151d1b; }
+#game-home .home-menu button:disabled { color: #a2a9a3; cursor: default; }
+.home-foot { gap: .6rem; color: #bac0b8; font-size: .76rem; letter-spacing: .07em; }
+.save-indicator { width: .45rem; height: .45rem; border: 1px solid #c79877; transform: rotate(45deg); }
+#save-dialog { width: min(27rem,calc(100% - 2rem)); max-height: 80svh; overflow: auto; padding: 1.5rem; color: #323b38; background: #ede5d4; border: 1px solid #bbaa91; box-shadow: 0 1.5rem 6rem #02060587; }
+#save-dialog::backdrop { background: #061012b5; }
+#save-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #b9aa93; padding-bottom: .7rem; }
+#save-dialog h2 { font: 700 1.5rem/1.4 var(--serif); margin: 0; }
+#save-dialog button { color: inherit; background: none; border: 0; font: inherit; }
+#save-dialog #save-close { font: 1.6rem/1 Georgia,serif; width: 2.4rem; height: 2.4rem; }
+#save-dialog form { display: grid; gap: .75rem; padding-top: 1.2rem; }
+#save-dialog label { font-weight: 600; }
+#save-dialog input { width: 100%; border: 1px solid #a79a84; color: #29322e; background: #fffaf0; padding: .65rem .75rem; }
+#save-dialog button[type=submit] { padding: .7rem 1rem; background: #283733; color: #f6ecd8; }
+#save-dialog .save-row { display: grid; width: 100%; gap: .28rem; padding: .85rem .4rem; text-align: left; border-bottom: 1px solid #c5b9a3; }
+#save-dialog .save-row:hover { background: #ded4bf; }
+#save-dialog .clear-saves { margin-top: 1rem; padding: .45rem .65rem; color: #7c3e31; border: 1px solid #b49b87; }
+#save-dialog .clear-saves:hover { background: #e4d7c3; }
+.save-row small { color: #566058; }
+#save-dialog :focus-visible { outline: 2px solid #844e39; outline-offset: 2px; }
+@media(min-aspect-ratio: 2/1) {
+  .home-art { background: linear-gradient(90deg, #101c1d, transparent 23%) right / 178svh 100% no-repeat, var(--room) right center / auto 100% no-repeat; }
+}
+@media(max-width: 1024px) and (orientation: portrait) {
+  #game-home { --scene-height: min(48svh, 85vw, max(12rem, 100svh - 22rem)); }
+  .home-art { inset: 0 0 auto; height: var(--scene-height); background: linear-gradient(0deg, #101c1d, transparent 18%), var(--room) 93% center / cover no-repeat; }
+  .home-layout { display: grid; grid-template-rows: var(--scene-height) 1fr auto; align-items: start; padding: 0 1.65rem 1.1rem; }
+  .home-top { justify-self: start; margin-top: 1.15rem; background: #0b1719b3; padding: .28rem .55rem; font-size: .7rem; gap: .55rem; }
+  .home-mark { width: 1rem; height: 1.2rem; }
+  .home-main { width: 100%; margin: auto 0; padding: .5rem 0 1.4rem; }
+  #game-name { width: min(77vw, 25rem); margin-bottom: 1.15rem; }
+  .home-menu { width: 100%; }
+  .home-foot { margin-top: auto; }
+}
+@media(max-height: 540px) and (orientation: landscape) {
+  .home-layout { padding-block: .8rem; }
+  .home-main { padding-block: .6rem; }
+  #game-name { width: min(33vw, 36vh); margin-bottom: .8rem; }
+  #game-home .home-menu button, #game-home .home-menu .home-play { min-height: 2rem; padding-block: .28rem; }
+}

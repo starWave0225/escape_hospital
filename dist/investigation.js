@@ -4,45 +4,40 @@ const page = document.querySelector("#case-page");
 const bookmarksList = document.querySelector("#browser-bookmarks-list");
 const bookmarksToggle = document.querySelector("#browser-bookmarks-toggle");
 const bookmarksPanel = document.querySelector("#browser-bookmarks");
+const bookmarkFilter = document.getElementById("bookmark-filter");
+const bookmarkBar = document.getElementById("bookmark-bar-links");
 const contactsList = document.querySelector("#browser-contacts-list");
-const contactsToggle = document.querySelector("#browser-contacts-toggle");
 const contactsPanel = document.querySelector("#browser-contacts");
 const desktopPhone = document.querySelector("#desktop-phone");
+const mapWindow = document.getElementById("map-app");
+const mapContent = document.getElementById("map-app-content");
+const mapShortcuts = document.querySelectorAll("[data-open-map]");
+let mapOpener;
 const phoneSaveNotice = document.querySelector("#phone-save-notice");
 const dialer = document.querySelector("#browser-dialer");
 const phoneKeypad = document.querySelector("#browser-keypad");
 const phoneNumber = document.querySelector("#phone-number");
 const phoneFeedback = document.querySelector("#phone-feedback");
-const browserPanels = [[contactsPanel, contactsToggle], [bookmarksPanel, bookmarksToggle]];
-const stateKey = "escape-hospital-web-case-v2";
-const bookmarksKey = "escape-hospital-browser-bookmarks";
-const watcherAccount = HospitalForum.watcher;
+const panels = new Map([
+  [contactsPanel, [...document.querySelectorAll('button[aria-controls="browser-contacts"]')]],
+  [bookmarksPanel, [bookmarksToggle]],
+]);
+let phoneOpener = desktopPhone;
+const stateKey = GameSaves.stateKey;
+const bookmarksKey = GameSaves.key("escape-hospital-browser-bookmarks");
 const helpThread = {
   id: "help", author: HospitalForum.author, title: HospitalForum.title,
-  category: "求证", posts: [[HospitalForum.author, HospitalForum.post], [watcherAccount.name, watcherAccount.reply]],
+  activity: "刚刚", boardPosition: 1,
+  category: "求证", posts: [[HospitalForum.author, HospitalForum.post]],
 };
-const familyRumor = {
-  id: "lin-family-rumor",
-  title: "又有人说林家是家族诅咒了",
-  author: "好好睡觉",
-  category: "旧闻",
-  posts: [
-    ["好好睡觉", "先是**王多丽**没了，五月又听说**林海**和几个孩子都住了院。我妈还说他们老宅有东西，我去晚报翻了半天，只看见说是家里人接去休养。"],
-    ["午休别找我", "都没说住哪家医院，怎么就传成一家人得了同一种病？"],
-  ],
-};
-const forumThreads = [ForumLegends[0], helpThread, familyRumor, ...ForumLegends.slice(1), ...nurseThreads];
-const forumCategories = [...new Set(forumThreads.map(thread => thread.category))];
-const featuredThreads = new Set(["ferry-last-stop", "library-receipt", "bridge-sound"]);
-const forumViews = { all: "看帖", featured: "精品", photos: "图片" };
-const threadById = new Map(forumThreads.map((thread, index) => [thread.id, { ...thread,
-  activity: thread.id === helpThread.id ? HospitalForum.published.slice(-5)
-    : thread.activity ?? ["23:51", "", "23:40", "23:32", "23:08", "22:54", "22:13", "21:36"][index],
-}]));
+const threadById = new Map([helpThread, ...nurseThreads, ...ForumLegends].map(thread => [thread.id, thread]));
 const desktop = document.querySelector("#desktop-view");
+const desktopNotice = document.getElementById("case-notification");
+const desktopNoticeClose = desktopNotice.querySelector(".desktop-alert-close");
 const browser = document.querySelector("#browser-view");
 const startMenu = document.querySelector("#desktop-start");
 const startMenuButton = document.querySelector("#start-menu-button");
+const desktopGuide = createDesktopGuide();
 const taskbarEdge = document.querySelector("#taskbar-edge");
 const backButton = document.querySelector("#browser-back");
 const forwardButton = document.querySelector("#browser-forward");
@@ -51,6 +46,7 @@ const browserAddress = document.querySelector("#browser-address");
 const bookmarkButton = document.querySelector("#browser-bookmark");
 const tabStrip = document.querySelector("#browser-tab-strip");
 const followButton = document.querySelector("#forum-follow");
+const forumSearch = document.getElementById("forum-search");
 let currentAddressText = "";
 let lastRenderedHash;
 // Each native history entry remembers the game tab and reading position it belongs to.
@@ -59,11 +55,19 @@ function restoreBrowserSession() {
   if (!history.state?.visitKey) return;
   try {
     const snapshot = JSON.parse(sessionStorage.getItem(browserSessionKey));
-    if (!snapshot?.visits.some(entry => entry.key === history.state.visitKey)) return;
+    if (!snapshot) return;
+    const index = snapshot.visits.findIndex(entry => entry.key === history.state.visitKey);
+    if (index < 0) return;
     for (const entry of snapshot.visits) {
       entry.tab = entry.tab === -1 ? {} : snapshot.tabs[entry.tab];
     }
     snapshot.active = snapshot.tabs[snapshot.active];
+    snapshot.tabs = snapshot.tabs.filter(tab => isBrowserPage(tab.route));
+    if (!snapshot.tabs.includes(snapshot.active)) {
+      const lastVisit = snapshot.visits.slice(0, index + 1).findLast(entry =>
+        isBrowserPage(entry.route) && snapshot.tabs.includes(entry.tab));
+      snapshot.active = lastVisit?.tab ?? snapshot.tabs.at(-1);
+    }
     return snapshot;
   } catch {
     return undefined;
@@ -80,8 +84,8 @@ const sections = {
   start: "Microsoft Edge",
   search: "京海搜索",
   map: PostcodeMap.region + "地图",
-  forum: HospitalForum.name + " · 本地怪谈",
-  thread: HospitalForum.name + " · 都市传说板",
+  forum: HospitalForum.name,
+  thread: HospitalForum.name,
   profile: HospitalForum.name + " · 账号发帖记录",
   inbox: HospitalForum.name + " · 站内私信",
   career: "LinkedIn · 公开档案",
@@ -100,23 +104,19 @@ const legacyRoutes = {
   family: "press/lin-family", news: "press", relay: "contacts/katty", report: "contacts/report",
   airport: "evidence/pickup", hospital: "directory", messages: "evidence", group: "company",
 };
-const linYiProfile = {
-  name: "林一（Lin Yi）",
-  description: "京海 · 2026 届硕士毕业生 · 求职中",
-};
 const forumPages = new Set(["forum", "thread", "profile", "inbox"]);
 const bookmarks = new Map();
 const knownContacts = new Set();
 const savedPhoneContacts = new Set();
-const contactDirectory = new Map([
-  ["inbox", HospitalForum.author + " · 站内私信"],
-  ...contactIds.map(id => ["contacts/" + id, WebContacts[id].title]),
-]);
+const phoneContactRoutes = new Set(contactIds
+  .filter(id => WebContacts[id].phone && (WebContacts[id].inPhoneByDefault || Object.hasOwn(phoneSourcePages, id)))
+  .map(id => "contacts/" + id));
 const pingClues = new Set();
 const contactMessages = Object.create(null);
 const contactDrafts = Object.create(null);
 const readSources = new Set();
 let openingProgress = {};
+let saveName = "调查存档";
 let resumeRoute = "";
 let forumStep = 0;
 let forumFollowed = false;
@@ -131,8 +131,9 @@ let endingContact;
 let reportComplete = false;
 let archiveAccessed = archiveSessionOpen;
 let activeCall;
-let connectTimer;
 let phoneNoticeTimer;
+let desktopNoticeTimer;
+let desktopNoticeAudio;
 
 function resetContacts() {
   knownContacts.clear();
@@ -164,9 +165,15 @@ try {
 
 try {
   const saved = JSON.parse(localStorage.getItem(stateKey));
+  if (!saved?.openingProgress && !saved?.resumeRoute && (!location.hash || location.hash === "#desktop")) {
+    openingProgress.desktopGuideStep = "boot";
+  }
   if (saved) {
+    if (typeof saved.saveName === "string" && saved.saveName) saveName = saved.saveName;
+    if (typeof saved.privateArchiveOpen === "boolean") setArchiveSession(saved.privateArchiveOpen);
     if (saved.openingProgress && typeof saved.openingProgress === "object" && !Array.isArray(saved.openingProgress)) openingProgress = saved.openingProgress;
-    if (typeof saved.resumeRoute === "string" && /^#[a-z]/.test(saved.resumeRoute)) resumeRoute = saved.resumeRoute;
+    if (openingProgress.pages?.["thread/help"]?.title === helpThread.title) openingProgress.helpPostRead = true;
+    if (saved.resumeRoute) resumeRoute = isBrowserPage(saved.resumeRoute) ? saved.resumeRoute : "#start";
     for (const route of saved.readSources ?? []) if (readingSources.has(route)) readSources.add(route);
     forumStep = saved.forumStep > 0 ? 1 : 0;
     forumFollowed = saved.forumFollowed === true;
@@ -182,13 +189,11 @@ try {
     memorialOpened = saved.memorialOpened === true;
     recentSearches = (saved.recentSearches ?? []).filter(query => typeof query === "string").slice(0, 5);
     for (const route of Array.isArray(saved.knownContacts) ? saved.knownContacts : []) {
-      if (contactDirectory.has(route)) knownContacts.add(route);
+      if (phoneContactRoutes.has(route)) knownContacts.add(route);
     }
     for (const id of saved.savedPhoneContacts ?? []) {
       if (WebContacts[id]?.phone && knownContacts.has("contacts/" + id)) savedPhoneContacts.add(id);
     }
-    if (forumStep) knownContacts.add("inbox");
-    if (pingClues.has("diary")) knownContacts.add("contacts/ping");
     for (const id of contactIds) {
       const previous = saved.contactMessages?.[id];
       const messages = (Array.isArray(previous) ? previous : [previous])
@@ -206,7 +211,8 @@ try {
       else if (id === "report" && !saved.reportComplete && messages.length) {
         contactDrafts[id] = messages.at(-1).message;
       }
-      if (messages.length || typeof draft === "string" || saved.endingContact === id) knownContacts.add("contacts/" + id);
+      const route = "contacts/" + id;
+      if (phoneContactRoutes.has(route) && (messages.length || typeof draft === "string" || saved.endingContact === id)) knownContacts.add(route);
     }
     if (Object.hasOwn(WebContacts.endings, saved.ending)) ending = saved.ending;
     if (contactIds.includes(saved.endingContact)) endingContact = saved.endingContact;
@@ -216,9 +222,11 @@ try {
 } catch {}
 
 function save() {
+  if (!GameSaves.isCurrent()) return;
   CaseDesk.sync();
   try {
     localStorage.setItem(stateKey, JSON.stringify({
+      saveName, savedAt: Date.now(), privateArchiveOpen: archiveSessionOpen,
       resumeRoute, openingProgress, readSources: [...readSources], forumStep, forumFollowed, pingClues: [...pingClues], archiveCredentialsVerified: archiveAccessed,
       albumAccountOpen, albumArchiveOpened, albumMessageForwarded, contactMessages, contactDrafts, ending, endingContact, reportComplete,
       correspondenceAuthorized, memorialOpened, recentSearches, knownContacts: [...knownContacts],
@@ -252,18 +260,25 @@ function button(label, type = "button") {
   return element;
 }
 
-function addPortrait(avatar, person) {
-  const photo = node("img", "", "profile-portrait");
-  photo.alt = "";
-  photo.addEventListener("error", () => photo.remove(), { once: true });
-  photo.src = "assets/portraits/" + person + ".webp";
-  avatar.append(photo);
-}
-
 function getRoute() {
   const [path, query] = location.hash.slice(1).split("?");
   const [section, id] = (Object.hasOwn(legacyRoutes, path) ? legacyRoutes[path] : path).split("/");
   if (!section || section === "desktop") return { section: "desktop" };
+  if (section === "people" && linChildren.includes(id)) {
+    const route = "career/" + id + (query ? "?" + query : "");
+    history.replaceState(history.state, "", new URL("#" + route, location.href));
+    return getRoute();
+  }
+  const entryPage = webSites[section]?.entryPage;
+  if (entryPage && (path === section || path === section + "/")) {
+    history.replaceState(history.state, "", new URL("#" + section + "/" + entryPage, location.href));
+    return getRoute();
+  }
+  if (section === "contacts") {
+    const source = Object.hasOwn(phoneSourcePages, id) ? phoneSourcePages[id] : "start";
+    history.replaceState(history.state, "", new URL("#" + source, location.href));
+    return getRoute();
+  }
   const params = new URLSearchParams(query);
   if (!mainRoute(path)) return {section:"start", params:new URLSearchParams()};
   return {
@@ -295,10 +310,13 @@ function addressRoute(value) {
   const [section, id, extra] = (match[2] ?? routes[0]).replace(/\/$/, "").toLowerCase().split("/");
   if (!routes.includes(section) || extra) return undefined;
   const query = match[3] ?? "";
-  if (!id) return section + query;
+  if (!id) {
+    const entryPage = webSites[section]?.entryPage;
+    return section + (entryPage ? "/" + entryPage : "") + query;
+  }
   if (section === "thread" && threadById.has(id)) return section + "/" + id + query;
-  if (section === "profile" && id === "watcher") return "profile/watcher" + query;
-  if (section === "career" && ["lin-yi", "bai-xiaohe"].includes(id)) return "career/" + id + query;
+  if (section === "people" && linChildren.includes(id)) return "career/" + id + query;
+  if (section === "career" && Object.hasOwn(careerProfiles, id)) return "career/" + id + query;
   if (webSites[section] && Object.hasOwn(webSites[section].pages, id)) return section + "/" + id + query;
   return undefined;
 }
@@ -316,12 +334,15 @@ function forumThreadKeywords(thread) {
   return [thread.title, thread.author, thread.category, ...thread.posts.map(([, text]) => text)].join(" ");
 }
 
-function nurseProfileKeywords() {
-  return nurseThreads.map(forumThreadKeywords).join(" ");
+function publishedNurseThreads() {
+  return forumStep === 0 ? [helpThread, ...nurseThreads] : nurseThreads;
 }
 
-function isPublished(thread) {
-  return thread.id !== helpThread.id || forumStep === 0;
+function publishedForumThreads() {
+  const threads = [...ForumLegends];
+  // 求救帖删除后，白茶的两篇旧帖仍在各自约定的位置。
+  for (const thread of publishedNurseThreads()) threads.splice(thread.boardPosition - 1, 0, thread);
+  return threads;
 }
 
 function searchKey(value) {
@@ -334,13 +355,13 @@ function searchResults(query) {
   if (!match) return [];
   const titles = {
     forum: HospitalForum.name, profile: HospitalForum.author + " · 公开动态",
-    career: "LinkedIn 领英", "career/lin-yi": "林一 · 领英公开履历",
-    "career/bai-xiaohe": "白小菏 · 领英公开履历",
+    career: "LinkedIn 领英",
     directory: "青山康宁疗养中心", map: needle + " · 地图",
   };
   return match[1].filter(mainRoute).map(route => {
     const [section, id = ""] = route.split("/");
-    const title = titles[route] ?? webSites[section].pages[id].title;
+    const title = section === "career" && id ? careerProfiles[id].name + " · 领英公开履历"
+      : titles[route] ?? webSites[section].pages[id].title;
     const destination = route === "map" ? "map?" + new URLSearchParams({q: needle}) : route;
     return {destination, domain: domainFor(section), title};
   });
@@ -352,10 +373,10 @@ function showSearch(body, query) {
   body.append(heading);
   const results = query ? searchResults(query) : [];
   body.append(node("p", query ? `「${query}」 · ${results.length} 条结果` : "在地址栏输入要搜索的内容。", "search-count"));
-  renderCaseSearchHistory(body, query);
+  renderCaseSearchHistory(body);
   if (!query) return;
   if (!results.length) {
-    body.append(node("p", "没有找到相关页面。请核对完整姓名、机构名称或词组。"));
+    body.append(node("p", "没有找到相关页面。"));
     return;
   }
   const list = node("ol", "", "search-results");
@@ -372,12 +393,56 @@ function searchRoute(query) {
   return "search?" + new URLSearchParams({ q: query });
 }
 
-function renderCaseSearchHistory(body, current = "") {
-  const earlier = recentSearches.filter(query => query !== current);
-  if (!earlier.length) return;
-  const history = node("div", "", "case-search-history");
-  history.append(node("p", "最近搜索", "record-origin"), ...earlier.map(query => link(query, searchRoute(query), "record-link")));
+function rememberSearch(query) {
+  recentSearches = [query, ...recentSearches.filter(value => value !== query)].slice(0, 5);
+  save();
+}
+
+function renderCaseSearchHistory(body) {
+  if (!recentSearches.length) return;
+  const history = node("section", "", "case-search-history");
+  history.setAttribute("aria-label", "最近搜索");
+  const manage = button("管理");
+  manage.className = "history-manage";
+  manage.setAttribute("aria-pressed", "false");
+  const items = node("div", "", "history-terms");
+  history.append(node("p", "最近搜索", "record-origin"), manage, items);
   body.append(history);
+
+  function draw(editing) {
+    items.replaceChildren();
+    for (const query of recentSearches) {
+      if (!editing) {
+        items.append(link(query, searchRoute(query), "record-link"));
+        continue;
+      }
+      const remove = button(query);
+      remove.className = "history-remove";
+      remove.setAttribute("aria-label", "删除搜索记录「" + query + "」");
+      const cross = node("span", "×");
+      cross.setAttribute("aria-hidden", "true");
+      remove.append(cross);
+      remove.onclick = () => {
+        recentSearches = recentSearches.filter(value => value !== query);
+        save();
+        const next = remove.nextElementSibling || remove.previousElementSibling;
+        remove.remove();
+        if (next) next.focus();
+        else {
+          history.remove();
+          (body.querySelector("#start-search") || browserAddress).focus({preventScroll: true});
+        }
+      };
+      items.append(remove);
+    }
+  }
+  manage.onclick = () => {
+    const editing = manage.getAttribute("aria-pressed") !== "true";
+    manage.setAttribute("aria-pressed", String(editing));
+    manage.textContent = editing ? "完成" : "管理";
+    draw(editing);
+  };
+  draw(false);
 }
 
 function showStart(body) {
@@ -401,8 +466,8 @@ function showStart(body) {
   const shortcuts = node("nav", "", "edge-shortcuts");
   shortcuts.setAttribute("aria-label", "常用网站");
   for (const [label, route, mark] of [
-    ["京海街坊 · 都市传说板", "forum", "怪"], ["京海晚报", "press", "晚"],
-    ["LinkedIn", "career", "in"], ["地图 · 地址与邮编查询", "map", "图"],
+    ["京海街坊", "forum", "街"],
+    ["LinkedIn", "career", "in"],
   ]) {
     const shortcut = tabLink(label, route, "edge-shortcut");
     shortcut.dataset.shortcut = route;
@@ -422,24 +487,18 @@ function saveBookmarks() {
 
 function renderContactDirectory() {
   const links = [];
-  for (const route of knownContacts) {
-    if(!mainRoute(route))continue;
-    const id = route.split("/")[1];
+  for (const id of savedPhoneContacts) {
     const contact = WebContacts[id];
-    if (contact?.phone && !savedPhoneContacts.has(id)) continue;
     const item = node("li");
-    const link = tabLink(contactDirectory.get(route), route, "browser-contact-link");
+    const link = phoneCallButton(id, contact.title, "browser-contact-link");
     const avatar = node("span", id === "police" ? "警" : link.textContent[0], "phone-avatar");
     avatar.setAttribute("aria-hidden", "true");
-    item.append(avatar, link);
-    if (contact?.phone) {
-      link.append(node("span", formatContactNumber(contact.phone), "browser-contact-number"));
-      const call = button("");
-      call.className = "phone-call-button phone-handset";
-      call.setAttribute("aria-label", "拨打" + contact.title);
-      call.addEventListener("click", () => placePhoneCall(id));
-      item.append(call);
-    }
+    item.id = "phone-contact-" + id;
+    item.tabIndex = -1;
+    link.append(node("span", formatContactNumber(contact.phone), "browser-contact-number"));
+    const call = phoneCallButton(id, "", "phone-call-button phone-handset");
+    call.setAttribute("aria-label", "拨打" + contact.title);
+    item.append(avatar, link, call);
     links.push(item);
   }
   contactsList.replaceChildren(...links);
@@ -449,69 +508,67 @@ function formatContactNumber(number) {
   return number.replace(/^(\d{4})(\d{4})$/, "$1 $2");
 }
 
+function contactNumberField(label, id) {
+  const field = node("label", "", "contact-number-field");
+  field.append(node("span", label), contactNumberButton(id));
+  return field;
+}
+
 function contactNumberButton(id) {
   const contact = WebContacts[id];
   const number = button(formatContactNumber(contact.phone));
   number.className = "contact-save-number";
-  number.title = "双击存入手机通讯录";
-  number.setAttribute("aria-label", contact.title + "，" + number.textContent + "，双击存入手机通讯录");
-  function saveNumber() {
+  number.dataset.contactId = id;
+  number.title = "点击存入并打开通讯录";
+  number.setAttribute("aria-label", contact.title + "，" + number.textContent + "，" + number.title);
+  number.setAttribute("aria-controls", contactsPanel.id);
+  number.addEventListener("click", () => {
     const saved = savedPhoneContacts.has(id);
     if (!saved) {
+      knownContacts.add("contacts/" + id);
       savedPhoneContacts.add(id);
       save();
       renderContactDirectory();
     }
+    phoneOpener = number;
+    selectPhoneTab(document.getElementById("directory-tab"));
+    setPanel(contactsPanel, true);
+    document.getElementById("phone-contact-" + id).focus();
     phoneSaveNotice.textContent = contact.title + (saved ? " 已在通讯录中" : " 已存入手机通讯录");
     clearTimeout(phoneNoticeTimer);
     phoneNoticeTimer = setTimeout(() => { phoneSaveNotice.textContent = ""; }, 2400);
-  }
-  number.addEventListener("dblclick", saveNumber);
-  number.addEventListener("click", event => {
-    if (event.detail === 0) saveNumber(); // Native keyboard or assistive activation.
   });
   return number;
 }
 
-function rememberVisibleContacts(section) {
+function rememberVisibleContacts() {
   const previous = knownContacts.size;
-  if (section === "inbox") knownContacts.add("inbox");
   if (!page.querySelector(".v3-access-notice")) {
-    for (const anchor of page.querySelectorAll('a[href^="#contacts/"], a[href="#inbox"]')) {
-      const route = anchor.hash.slice(1).split("?")[0];
-      if (contactDirectory.has(route) && anchor.getClientRects().length) {
-        knownContacts.add(route);
-        const id = route.split("/")[1];
-        if (WebContacts[id]?.phone && !anchor.nextElementSibling?.classList.contains("contact-save-number")) {
-          anchor.after(contactNumberButton(id));
-        }
-      }
+    for (const control of page.querySelectorAll(".contact-save-number[data-contact-id]")) {
+      if (!control.getClientRects().length) continue;
+      knownContacts.add("contacts/" + control.dataset.contactId);
     }
   }
-  if (previous !== knownContacts.size) {
-    save();
-    renderContactDirectory();
-  }
+  if (previous !== knownContacts.size) save();
 }
 
 function endContactCall() {
-  clearTimeout(connectTimer);
+  activeCall?.scene?.close();
   activeCall = undefined;
 }
 
 function dialContact(id) {
-  if (!mainRoute("contacts/"+id) || !knownContacts.has("contacts/" + id) || !WebContacts[id]?.phone || (ending && ending !== "rescued")) return false;
+  const route = "contacts/" + id;
+  if (!phoneContactRoutes.has(route) || !knownContacts.has(route) || (ending && ending !== "rescued")) return false;
   endContactCall();
-  const call = {id, connected: false};
-  activeCall = call;
+  const trigger = document.activeElement;
+  const returnFocus = contactsPanel.contains(trigger) ? phoneOpener : trigger;
   CaseDesk.called(id);
-  openTab("contacts/" + id);
-  connectTimer = setTimeout(() => {
-    if (activeCall !== call) return;
-    call.connected = true;
-    const route = getRoute();
-    if (route.section === "contacts" && route.id === id) render(true);
-  }, 700);
+  const scene = createPhoneScene(id, () => {
+    endContactCall();
+    returnFocus?.focus({preventScroll: true});
+  });
+  activeCall = {route: location.hash, scene};
   return true;
 }
 
@@ -560,12 +617,19 @@ document.querySelector("#phone-delete").addEventListener("click", () => editPhon
 phoneNumber.addEventListener("input", () => { phoneFeedback.hidden = true; });
 function placePhoneCall(id) {
   if (dialContact(id)) {
-    setBrowserPanel(contactsPanel, contactsToggle, false);
+    setPanel(contactsPanel, false);
     phoneFeedback.hidden = true;
   } else {
     phoneFeedback.textContent = "无法接通。请核对已取得的号码。";
     phoneFeedback.hidden = false;
   }
+}
+function phoneCallButton(id, label, className = "lead-card contact-dial") {
+  const control = button(label);
+  control.className = className;
+  control.disabled = Boolean(ending && ending !== "rescued");
+  control.onclick = () => placePhoneCall(id);
+  return control;
 }
 dialer.addEventListener("submit", event => {
   event.preventDefault();
@@ -575,47 +639,60 @@ dialer.addEventListener("submit", event => {
 });
 
 function renderBookmarks() {
-  let filter = document.getElementById("bookmark-filter");
-  if (!filter) {
-    filter = node("input");
-    filter.type = "search";
-    filter.id = "bookmark-filter";
-    filter.placeholder = "筛选收藏的标题或网址";
-    filter.setAttribute("aria-label", filter.placeholder);
-    filter.oninput = renderBookmarks;
-    bookmarksList.before(filter);
-  }
-  filter.hidden = !bookmarks.size;
-  if (!bookmarks.size) filter.value = "";
+  bookmarkBar.replaceChildren();
   bookmarksList.replaceChildren();
-  if (!bookmarks.size) bookmarksList.append(node("li", "点击地址栏的星星，收藏当前网页。"));
   for (const [route, title] of bookmarks) {
-    if(!mainRoute(route))continue;
-    const item = node("li");
+    if (!mainRoute(route)) continue;
     const [path, query] = route.split("?");
     const [section, id] = path.split("/");
-    item.append(tabLink(title, route, "browser-bookmark-link"),
-      node("span", addressFor(section, id, new URLSearchParams(query)), "browser-bookmark-address"));
-    if (!item.textContent.toLowerCase().includes(filter.value.trim().toLowerCase())) continue;
-    const remove = button("移除");
+    const address = addressFor(section, id, new URLSearchParams(query));
+    const shortcut = tabLink("", route, "bookmark-shortcut");
+    shortcut.append(node("span", title));
+    shortcut.title = title;
+    bookmarkBar.append(shortcut);
+    const item = node("li");
+    const open = tabLink("", route, "browser-bookmark-link");
+    open.append(node("span", title), node("small", address));
+    const remove = button("×");
     remove.setAttribute("aria-label", "移除收藏 " + title);
-    remove.onclick = () => {
+    remove.title = "移除收藏";
+    remove.onclick = event => {
+      const nextRoute = item.nextElementSibling?.querySelector("a")?.hash;
       bookmarks.delete(route);
       saveBookmarks();
       updateBookmarkButton();
       renderBookmarks();
+      if (event.detail === 0) {
+        const next = [...bookmarksList.querySelectorAll("a")].find(link => link.hash === nextRoute && !link.parentElement.hidden);
+        (next || (bookmarkFilter.hidden ? bookmarksToggle : bookmarkFilter)).focus();
+      }
     };
-    item.append(remove);
+    item.append(open, remove);
     bookmarksList.append(item);
   }
-  if (!bookmarksList.childElementCount) bookmarksList.append(node("li", "没有匹配的收藏。"));
+  bookmarkFilter.hidden = !bookmarkBar.childElementCount;
+  if (bookmarkFilter.hidden) bookmarkFilter.value = "";
+  filterBookmarks();
 }
+
+function filterBookmarks() {
+  const query = normalizeSearch(bookmarkFilter.value);
+  bookmarksList.querySelector(".bookmarks-empty")?.remove();
+  for (const row of bookmarksList.children) {
+    row.hidden = !normalizeSearch(row.querySelector("a").textContent).includes(query);
+  }
+  if (!bookmarksList.querySelector("li:not([hidden])")) {
+    bookmarksList.append(node("li", query ? "没有匹配的书签。" : "点击地址栏的星标即可添加书签。", "bookmarks-empty"));
+  }
+}
+bookmarkFilter.addEventListener("input", filterBookmarks);
 
 function updateBookmarkButton() {
   bookmarkButton.hidden = !activeBookmark;
   const saved = Boolean(activeBookmark && bookmarks.has(activeBookmark.route));
   bookmarkButton.setAttribute("aria-pressed", String(saved));
   bookmarkButton.title = saved ? "取消收藏" : "收藏此页";
+  bookmarkButton.setAttribute("aria-label", bookmarkButton.title);
 }
 
 bookmarkButton.addEventListener("click", () => {
@@ -628,59 +705,81 @@ bookmarkButton.addEventListener("click", () => {
   renderBookmarks();
 });
 
-function boardRoute(category, query = "", view = "all") {
+forumSearch.addEventListener("submit", event => {
+  event.preventDefault();
+  const query = forumSearch.elements.q.value.trim();
+  location.hash = "forum" + forumQuery(query, 1);
+});
+
+const forumPageSize = 10;
+
+function forumQuery(query, page, originalOnly = false) {
   const params = new URLSearchParams();
-  if (view !== "all") params.set("view", view);
-  if (category) params.set("category", category);
   if (query) params.set("q", query);
-  return "forum" + (params.size ? "?" + params.toString() : "");
+  if (page > 1) params.set("page", String(page));
+  if (originalOnly) params.set("see_lz", "1");
+  return params.size ? "?" + params : "";
+}
+
+function forumPagination(query, page, pageCount) {
+  const nav = node("nav", "", "forum-pagination");
+  nav.setAttribute("aria-label", "帖子分页");
+  function pageLink(label, target) {
+    const item = link(label, "forum" + forumQuery(query, target), "forum-page-link");
+    item.setAttribute("aria-label", label === String(target) ? "第 " + target + " 页" : label);
+    return item;
+  }
+  if (page > 1) nav.append(pageLink("上一页", page - 1));
+  for (let number = 1; number <= pageCount; number++) {
+    if (number === page) {
+      const current = node("span", String(page), "forum-page-link");
+      current.setAttribute("aria-current", "page");
+      current.setAttribute("aria-label", "第 " + page + " 页");
+      nav.append(current);
+    } else nav.append(pageLink(String(number), number));
+  }
+  if (page < pageCount) nav.append(pageLink("下一页", page + 1));
+  return nav;
+}
+
+const campusAvatars = new Map([
+  ["北门烤冷面", "campus-grilled-noodles"],
+  ["Serendipity", "campus-sleepy-cat"],
+  ["贝克街篮球王", "campus-basket"],
+]);
+
+function forumAvatar(author, filename = campusAvatars.get(author)) {
+  const avatar = node("span", "", "forum-avatar");
+  avatar.setAttribute("aria-hidden", "true");
+  const portrait = author === HospitalForum.author;
+  const photo = node("img", "", portrait ? "profile-portrait" : "");
+  photo.alt = "";
+  const defaultSrc = "assets/forum-avatars/carp.webp";
+  const src = portrait ? "assets/portraits/night-nurse.webp"
+    : filename ? "assets/forum-avatars/" + filename + ".webp" : defaultSrc;
+  if (src !== defaultSrc) {
+    photo.addEventListener("error", () => {
+      photo.classList.remove("profile-portrait");
+      photo.src = defaultSrc;
+    }, { once: true });
+  }
+  photo.src = src;
+  avatar.append(photo);
+  return avatar;
 }
 
 function showForumBoard(body, params) {
-  const category = params.get("category");
   const query = (params.get("q") ?? "").trim();
-  const requestedView = params.get("view");
-  const view = Object.hasOwn(forumViews, requestedView) ? requestedView : "all";
-  const toolbar = node("div", "", "forum-board-tools");
-  const views = node("nav", "", "forum-view-tabs");
-  views.setAttribute("aria-label", "帖子视图");
-  for (const [value, label] of Object.entries(forumViews)) {
-    const tab = link(label, boardRoute("", "", value), "forum-view-tab");
-    if (value === view) tab.setAttribute("aria-current", "page");
-    views.append(tab);
-  }
-  const filters = node("nav", "", "forum-filters");
-  filters.setAttribute("aria-label", "按主题筛选");
-  for (const name of ["", ...forumCategories]) {
-    const tab = link(name || "全部主题", boardRoute(name, query, view), "forum-filter");
-    if ((!category && !name) || category === name) tab.setAttribute("aria-current", "true");
-    filters.append(tab);
-  }
-  const form = node("form", "", "forum-search");
-  form.setAttribute("role", "search");
-  const search = node("input");
-  search.type = "search";
-  search.setAttribute("aria-label", "搜索帖子");
-  search.placeholder = "吧内搜索";
-  search.maxLength = 60;
-  search.value = query;
-  form.append(search, button("搜索", "submit"));
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    location.hash = boardRoute(category, search.value.trim(), view);
-  });
-  toolbar.append(views, form, filters);
   const list = node("ul", "", "forum-thread-list");
-  list.dataset.view = view;
   const terms = query ? normalizeSearch(query).split(/\s+/u) : [];
-  const accountMatch = terms.length && !category && view === "all" && textMatches(nurseProfileKeywords(), terms);
-  const matches = [...threadById.values()].filter(thread =>
-    isPublished(thread) &&
-    (view === "all" || (view === "featured" && featuredThreads.has(thread.id)) ||
-      (view === "photos" && Boolean(thread.attachment))) &&
-    (!category || thread.category === category) &&
-    textMatches(forumThreadKeywords(thread), terms));
-  for (const thread of matches) {
+  const accountMatch = terms.length && textMatches(publishedNurseThreads().map(forumThreadKeywords).join(" "), terms);
+  const matches = publishedForumThreads().filter(thread => textMatches(forumThreadKeywords(thread), terms));
+  const pageCount = Math.max(1, Math.ceil(matches.length / forumPageSize));
+  const requestedPage = Number(params.get("page"));
+  const page = Number.isInteger(requestedPage) ? Math.max(1, Math.min(pageCount, requestedPage)) : 1;
+  const offset = (page - 1) * forumPageSize;
+  const origin = forumQuery(query, page);
+  for (const thread of matches.slice(offset, offset + forumPageSize)) {
     const row = node("li", "", "forum-row");
     const count = thread.posts.length - 1;
     const badge = node("span", String(count), "forum-reply-count");
@@ -688,37 +787,48 @@ function showForumBoard(body, params) {
     badge.setAttribute("aria-label", count + " 条回复");
     badge.title = count + " 条回复";
     const detail = node("div", "", "forum-row-main");
-    const title = link(thread.title, "thread/" + thread.id, "forum-thread-title");
-    const heading = node("div", "", "forum-row-title");
-    heading.append(title, node("span", thread.category, "forum-category"));
+    const destination = "thread/" + thread.id + origin;
+    const title = link(thread.title, destination, "forum-thread-title");
     const content = thread.posts[0][1].replaceAll("**", "").replace(/\s+/gu, " ");
     const previewLength = thread.id === helpThread.id ? 20 : 70;
-    detail.append(heading, node("p",
+    detail.append(title, node("p",
       content.length > previewLength ? content.slice(0, previewLength) + "…" : content, "forum-thread-preview"));
     if (thread.attachment) {
       const thumbnail = node("img", "", "forum-thumb");
       thumbnail.src = thread.attachment.src;
       thumbnail.alt = "";
       thumbnail.loading = "lazy";
-      const preview = link("", "thread/" + thread.id, "forum-thumb-link");
+      const preview = link("", destination, "forum-thumb-link");
       preview.setAttribute("aria-label", "查看配图：" + thread.title);
       preview.append(thumbnail);
       detail.append(preview);
     }
     const activity = node("span", "", "forum-meta forum-activity");
-    activity.append(node("span", thread.author), node("time", thread.activity));
+    const byline = node("span", "", "forum-byline");
+    byline.append(forumAvatar(thread.author, thread.posts[0][2]), node("span", thread.author));
+    activity.append(byline);
+    if (thread.activity) activity.append(node("time", thread.activity));
     row.append(badge, detail, activity);
     list.append(row);
   }
-  body.append(toolbar);
   if (accountMatch) body.append(link("用户 · " + HospitalForum.author, "profile"));
   if (matches.length) body.append(list);
   else if (!accountMatch) body.append(node("p", "没有符合条件的帖子。"), link("查看全部帖子", "forum"));
+  if (pageCount > 1) body.append(forumPagination(query, page, pageCount));
+}
+
+function markHelpPostRead() {
+  if (!openingProgress.helpPostRead) {
+    openingProgress.helpPostRead = true;
+    save();
+  }
 }
 
 function showThread(body, id, params) {
   const tools = node("div", "", "forum-thread-tools");
-  tools.append(link("‹ 返回都市传说板", "forum", "forum-back"));
+  const query = params.get("q");
+  const page = Number(params.get("page"));
+  tools.append(link("‹ 返回帖子列表", "forum" + forumQuery(query, page), "forum-back"));
   body.append(tools);
   const thread = threadById.get(id);
   if (!thread) {
@@ -728,26 +838,25 @@ function showThread(body, id, params) {
   if (id === helpThread.id && forumStep >= 1) {
     const notice = node("section", "", "forum-topic forum-deleted");
     notice.append(node("strong", "404", "forum-error-code"), node("p", HospitalForum.deleted),
-      link("查看发帖人资料", "profile"), " · ", link("打开站内私信", "inbox"));
+      link("查看发帖人资料", "profile"), " · ", link("私信", "inbox"));
     body.append(notice);
     return;
   }
+  if (id === helpThread.id) markHelpPostRead();
   const originalOnly = params.get("see_lz") === "1";
   if (thread.posts.length > 1) {
     const toggle = link(originalOnly ? "查看全部楼层" : "只看楼主",
-      "thread/" + id + (originalOnly ? "" : "?see_lz=1"), "forum-floor-filter");
+      "thread/" + id + forumQuery(query, page, !originalOnly), "forum-floor-filter");
     tools.append(toggle);
   }
-  thread.posts.forEach(([author, text], index) => {
+  thread.posts.forEach(([author, text, avatarFile], index) => {
     if (originalOnly && author !== thread.author) return;
     const isHelpPost = id === helpThread.id && index === 0;
     const post = node("article", "", "forum-topic forum-floor");
     const authorPanel = node("div", "", "forum-author");
-    const avatar = node("span", Array.from(author)[0], "forum-avatar");
-    if (author === HospitalForum.author) addPortrait(avatar, "night-nurse");
-    avatar.setAttribute("aria-hidden", "true");
+    const avatar = forumAvatar(author, avatarFile);
     const authorName = author === HospitalForum.author ? link(author, "profile", "forum-user")
-      : id === helpThread.id ? link(author, "profile/watcher", "forum-user") : node("span", author, "forum-user");
+      : node("span", author, "forum-user");
     if (author === HospitalForum.author) {
       const avatarLink = link("", "profile", "forum-avatar-link");
       avatarLink.setAttribute("aria-label", "查看" + author + "的资料");
@@ -770,17 +879,11 @@ function showThread(body, id, params) {
     }
     const floorInfo = node("footer", "", "forum-floor-meta");
     floorInfo.append(node("span", (index + 1) + " 楼"));
-    if (id === helpThread.id) floorInfo.append(node("time", isHelpPost ? HospitalForum.published : watcherAccount.joinedAt));
-    else if (index === 0) floorInfo.append(node("time", thread.activity));
+    if (index === 0 && thread.activity) floorInfo.append(node("time", thread.activity));
     content.append(floorInfo);
     post.append(authorPanel, content);
     body.append(post);
   });
-  if (id === helpThread.id) {
-    const actions = node("div", "", "forum-thread-actions");
-    actions.append(link("查看楼主以前的帖子", "profile"), link("私信楼主", "inbox"));
-    body.append(actions);
-  }
 }
 
 function updateBoardSidebar(board) {
@@ -788,20 +891,14 @@ function updateBoardSidebar(board) {
   sidebar.hidden = !board;
   if (!board) return;
   const stats = node("dl", "", "forum-side-stats");
-  const replyCount = forumThreads.reduce((total, thread) => total + thread.posts.length - 1, 0);
-  for (const [label, count] of [["主题", forumThreads.length - Number(forumStep >= 1)], ["回复", replyCount]]) {
+  const published = publishedForumThreads();
+  const replyCount = published.reduce((total, thread) => total + thread.posts.length - 1, 0);
+  for (const [label, count] of [["主题", published.length], ["回复", replyCount]]) {
     const pair = node("div");
     pair.append(node("dt", label), node("dd", String(count)));
     stats.append(pair);
   }
-  const links = node("ul", "", "record-list forum-side-index");
-  for (const category of forumCategories) {
-    const item = node("li");
-    item.append(link(category, boardRoute(category), "record-link"));
-    links.append(item);
-  }
-  sidebar.replaceChildren(node("h2", "本吧信息"), stats,
-    node("h3", "按分类看帖"), links);
+  sidebar.replaceChildren(node("h2", "本吧信息"), stats);
 }
 
 function updateFollowButton() {
@@ -809,83 +906,142 @@ function updateFollowButton() {
   followButton.textContent = forumFollowed ? "已关注" : "关注";
 }
 
-function showProfile(body, id) {
-  if (id === "watcher") {
-    const account = node("div", "", "forum-account");
-    const avatar = node("span", "松", "forum-avatar");
-    avatar.setAttribute("aria-hidden", "true");
-    const details = node("div");
-    details.append(node("strong", watcherAccount.name), node("p", "注册于 " + watcherAccount.joinedAt, "record-origin"));
-    account.append(avatar, details);
-    body.append(account, node("h3", "近期回复"), node("p", watcherAccount.reply),
-      link("查看关联主题", "thread/help"), link("返回都市传说板", "forum"));
-    return;
-  }
+function showProfile(body) {
   const account = node("div", "", "forum-account");
-  const avatar = node("span", "茶", "forum-avatar");
-  avatar.setAttribute("aria-hidden", "true");
-  addPortrait(avatar, "night-nurse");
+  const avatar = forumAvatar(HospitalForum.author);
   const details = node("div");
   details.append(node("strong", HospitalForum.author), node("p", HospitalForum.signature, "record-origin"));
-  account.append(avatar, details, link("打开站内私信", "inbox"));
+  account.append(avatar, details, link("私信", "inbox"));
   body.append(account, node("h3", "公开动态"));
-  for (const thread of nurseThreads) {
+  for (const thread of publishedNurseThreads()) {
     const entry = node("article", "", "forum-dynamic");
-    entry.append(node("time", thread.activity), link(thread.title, "thread/" + thread.id),
-      marked("p", thread.posts[0][1]), link((thread.posts.length - 1) + " 条回复", "thread/" + thread.id));
+    entry.append(node("time", thread.activity),
+      link(thread.title, "thread/" + thread.id));
+    for (const paragraph of thread.posts[0][1].split("\n")) entry.append(marked("p", paragraph));
+    entry.append(link((thread.posts.length - 1) + " 条回复", "thread/" + thread.id));
     body.append(entry);
   }
-  const actions = node("div", "", "forum-thread-actions");
-  actions.append(link(forumStep ? "查看原帖状态" : "回到求助帖", "thread/help"),
-    tabLink("在新标签页打开京海搜索", "search"));
-  body.append(actions);
+}
+
+function inboxMessage(text, outgoing = false) {
+  const row = node("div", "", outgoing ? "pm-message pm-sent" : "pm-message pm-received");
+  row.setAttribute("aria-label", outgoing ? "我" : HospitalForum.author);
+  row.append(outgoing ? node("span", "我", "pm-self") : forumAvatar(HospitalForum.author),
+    marked("p", text, "pm-bubble"));
+  return row;
 }
 
 function showInbox(body, params) {
-  body.append(link(HospitalForum.author + " · 查看主页", "profile"));
-  const original = node("details");
-  original.append(node("summary", "私信引用 · " + HospitalForum.title),
-    node("p", HospitalForum.published, "record-origin"),
-    marked("blockquote", HospitalForum.post));
-  body.append(original);
+  const exchange = nurseMessages[openingProgress.nurseQuestion] ?? nurseMessages[0];
+  const list = node("aside", "", "pm-sidebar");
+  const contact = node("div", "", "pm-contact");
+  const summary = node("div");
+  const preview = node("small", "新会话", "pm-preview");
+  summary.append(node("strong", HospitalForum.author), preview);
+  contact.append(forumAvatar(HospitalForum.author), summary);
+  list.append(node("h3", "最近会话"), contact);
+
+  const chat = node("section", "", "pm-chat");
+  chat.setAttribute("aria-label", "与" + HospitalForum.author + "的私信");
+  const header = node("header", "", "pm-header");
+  header.append(forumAvatar(HospitalForum.author), node("strong", HospitalForum.author),
+    link("查看主页", "profile", "pm-profile"));
+  const log = node("div", "", "pm-history");
+  log.setAttribute("role", "log");
+  log.setAttribute("aria-label", "聊天记录");
+  log.tabIndex = 0;
+  const quote = node("details", "", "pm-reference");
+  const caption = node("summary");
+  caption.append(node("span", "关联帖子"), node("strong", HospitalForum.title));
+  quote.append(caption, node("time", HospitalForum.published), marked("p", HospitalForum.post),
+    link("查看原帖", "thread/help", "pm-profile"));
+  quote.addEventListener("toggle", () => {
+    if (quote.open) markHelpPostRead();
+  });
+  log.append(quote);
+  const composer = node("footer", "", "pm-composer");
+  chat.append(header, log, composer);
+  body.append(list, chat);
+
   if (forumStep === 0) {
-    body.append(node("h3", "给楼主发一条私信"));
-    const choices = node("div", "", "forum-thread-actions forum-questions");
-    nurseMessages.forEach(({question}, index) => {
-      const ask = button(question);
-      ask.addEventListener("click", () => {
-        CaseDesk.collect("post", "京海街坊 · 02:47", helpThread.author + "\n" + helpThread.posts[0][1], "thread/help");
-        openingProgress.nurseQuestion = index;
-        forumStep = 1;
-        save();
-        render(true);
-        document.querySelector(".forum-dialogue")?.classList.add("arriving");
-      });
-      choices.append(ask);
-    });
-    body.append(choices, link("回到求助帖", "thread/help"));
+    showInboxQuestions(composer);
     return;
   }
-  const exchange = nurseMessages[openingProgress.nurseQuestion] ?? nurseMessages[0];
-  const dialogue = node("div", "", "forum-dialogue");
-  dialogue.append(node("p", exchange.question, "forum-outgoing"), node("small", "已读"));
-  exchange.reply.forEach((line, index) => {
-    const reply = node("p", line, "web-reply");
-    reply.style.animationDelay = (0.6 + index * 1.15) + "s";
-    dialogue.append(reply);
+  if (openingProgress.nurseMessageAt) {
+    const time = node("time", openingProgress.nurseMessageAt.slice(11, 16), "pm-time");
+    time.dateTime = openingProgress.nurseMessageAt;
+    log.append(time);
+  }
+  log.append(inboxMessage(exchange.question, true), node("small", "已读", "pm-receipt"));
+  for (const line of exchange.reply) log.append(inboxMessage(line));
+  const blocked = node("p", HospitalForum.blocked, "pm-blocked");
+  if (albumArchiveOpened || params.has("attach")) {
+    log.append(blocked, node("h3", "林一的调查通信", "pm-divider"));
+    showInboxFollowup(log, composer, params, preview);
+  } else composer.append(blocked);
+  const received = log.querySelectorAll(".pm-received .pm-bubble");
+  preview.textContent = received[received.length - 1].textContent;
+  requestAnimationFrame(() => { log.scrollTop = log.scrollHeight; });
+}
+
+function showInboxQuestions(composer) {
+  const form = node("form", "", "pm-draft");
+  const choices = node("div", "", "pm-choices");
+  choices.setAttribute("role", "group");
+  choices.setAttribute("aria-label", "快捷消息");
+  const draft = node("output", "选择一条消息…", "pm-draft-text");
+  const send = button("发送", "submit");
+  send.className = "pm-send";
+  send.disabled = true;
+  let selected;
+  nurseMessages.forEach(({question}, index) => {
+    const choice = button(question);
+    choice.setAttribute("aria-pressed", "false");
+    choice.addEventListener("click", () => {
+      selected = index;
+      for (const option of choices.children) option.setAttribute("aria-pressed", String(option === choice));
+      draft.textContent = question;
+      send.disabled = false;
+    });
+    choices.append(choice);
   });
-  const status = node("div", "", "forum-deleted");
-  status.style.animationDelay = (0.6 + exchange.reply.length * 1.15) + "s";
-  status.append(node("p", HospitalForum.blocked), link("查看原帖", "thread/help"),
-    " · ", link("查看发帖人资料", "profile"));
-  dialogue.append(status);
-  body.append(dialogue);
-  if (!albumArchiveOpened && !params.has("attach")) return;
-  body.append(node("h3", "林一的调查通信"));
+  form.append(choices, draft, send);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (selected === undefined || forumStep !== 0) return;
+    CaseDesk.collect("post", "京海街坊 · 02:47", helpThread.author + "\n" + helpThread.posts[0][1], "thread/help");
+    openingProgress.nurseQuestion = selected;
+    openingProgress.nurseMessageAt = document.querySelector(".taskbar-clock").dateTime;
+    forumStep = 1;
+    save();
+    render(true);
+    const log = page.querySelector(".pm-history");
+    if (!log || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const preview = page.querySelector(".pm-preview");
+    preview.textContent = "我：" + nurseMessages[selected].question;
+    const arrivals = Array.from(page.querySelectorAll(".pm-received, .pm-blocked"))
+      .slice(0, nurseMessages[selected].reply.length + 1);
+    arrivals.forEach((item, index) => {
+      item.hidden = true;
+      setTimeout(() => {
+        if (!item.isConnected) return;
+        const atBottom = log.scrollHeight - log.clientHeight - log.scrollTop < 32;
+        item.hidden = false;
+        if (item.matches(".pm-received")) preview.textContent = item.querySelector(".pm-bubble").textContent;
+        if (atBottom) log.scrollTop = log.scrollHeight;
+      }, 600 + index * 1150);
+    });
+  });
+  composer.append(form);
+}
+
+function showInboxFollowup(log, composer, params, preview) {
+  for (const {url, reply} of openingProgress.inboxLinks ?? []) {
+    log.append(inboxMessage(url, true), inboxMessage(reply));
+  }
   if (albumMessageForwarded) {
-    body.append(marked("p", "我看到这个账号发了三句话，时间是 " + albumMessageDate + "。\n\n" + albumMessage, "forum-outgoing"),
-      node("p", HospitalForum.author + " · 新消息", "record-origin"),
-      marked("p", "三点十六……我发完帖才过了半个钟头。\n她以前也在这个点给我发过消息。我手机里还留着，你想看看吗？", "web-reply"));
+    log.append(inboxMessage("我看到这个账号发了三句话，时间是 " + albumMessageDate + "。\n\n" + albumMessage, true),
+      inboxMessage("三点十六……我发完帖才过了半个钟头。\n她以前也在这个点给我发过消息。我手机里还留着，你想看看吗？"));
     if (!correspondenceAuthorized) {
       const request = button("请求林一共享往来记录");
       request.addEventListener("click", () => {
@@ -893,14 +1049,14 @@ function showInbox(body, params) {
         save();
         render(true);
       });
-      body.append(request);
+      composer.append(request);
     } else {
-      body.append(marked("p", "可以给你看。是我自己的聊天备份。里面有我妈的消息，也有那个账号发来的。", "web-reply"),
+      log.append(inboxMessage("可以给你看。是我自己的聊天备份。里面有我妈的消息，也有那个账号发来的。"),
         tabLink("打开林一授权的通信记录", "correspondence"));
     }
     return;
   }
-  const form = node("form", "", "lookup-form");
+  const form = node("form", "", "pm-share");
   const label = node("label", "给林一捎个网页");
   const source = node("input");
   source.id = label.htmlFor = "inbox-source";
@@ -911,10 +1067,9 @@ function showInbox(body, params) {
     const [section, id] = attached.split("/");
     source.value = addressFor(section, id, new URLSearchParams());
   }
-  const reply = node("p", "", "web-reply");
-  reply.setAttribute("role", "status");
-  reply.hidden = true;
-  form.append(label, source, button("发送网页", "submit"));
+  const send = button("发送网页", "submit");
+  send.className = "pm-send";
+  form.append(label, source, send);
   form.addEventListener("submit", event => {
     event.preventDefault();
     const routes = evidenceLinks(source.value.trim());
@@ -924,92 +1079,157 @@ function showInbox(body, params) {
       render(true);
       return;
     }
-    reply.hidden = false;
-    if (routes.has("alumni/birthday")) reply.textContent = "这是我交给校友会的。那年蜡烛断了一截，小萍坚持也要点上。你在哪儿看到她最近写的东西了？";
-    else if (albumAccountOpen && routes.has("album/private")) reply.textContent = "这件蓝外套我认得。可这批照片很早就上传了。你看见她留字了吗？";
-    else if (routes.has("school/memorial")) reply.textContent = "校刊那篇我读过。那是二〇二三年的事了。你说的消息是什么时候写的？";
-    else reply.textContent = "我这边只能看一眼。把你想让我读的那条原文单独发过来，好吗？";
+    let reply = "我这边只能看一眼。把你想让我读的那条原文单独发过来，好吗？";
+    if (routes.has("alumni/birthday")) reply = "这是我交给校友会的。那年蜡烛断了一截，小萍坚持也要点上。你在哪儿看到她最近写的东西了？";
+    else if (albumAccountOpen && routes.has("album/private")) reply = "这件蓝外套我认得。可这批照片很早就上传了。你看见她留字了吗？";
+    else if (routes.has("school/memorial")) reply = "校刊那篇我读过。那是二〇二三年的事了。你说的消息是什么时候写的？";
+    const url = source.value.trim();
+    (openingProgress.inboxLinks ??= []).push({url, reply});
+    save();
+    log.append(inboxMessage(url, true), inboxMessage(reply));
+    preview.textContent = reply;
+    source.value = "";
+    log.scrollTop = log.scrollHeight;
   });
-  body.append(form, reply);
+  composer.append(form);
 }
 
-function showCareerHome(body, query) {
-  const home = node("section", "", "professional-section");
-  const heading = node("h2", "查找公开档案");
-  heading.tabIndex = -1;
-  const form = node("form", "", "lookup-form professional-search");
-  const label = node("label", "姓名");
+function careerPortrait(profile, small = false) {
+  const image = node("img", "", small ? "professional-mini-avatar" : "professional-avatar");
+  image.src = "assets/portraits/" + profile.portrait;
+  image.alt = small ? "" : profile.name + " · 职业档案头像";
+  return image;
+}
+
+function careerSearchForm(query = "") {
+  const form = node("form", "", "professional-search");
+  form.setAttribute("role", "search");
+  form.setAttribute("aria-label", "领英会员搜索");
   const input = node("input");
-  input.id = "career-search";
-  label.htmlFor = input.id;
   input.type = "search";
+  input.setAttribute("aria-label", "姓名");
   input.placeholder = "请输入完整姓名";
   input.maxLength = 160;
   input.required = true;
   input.value = query;
-  form.append(label, input, button("站内搜索", "submit"));
+  form.append(input, button("搜索", "submit"));
   form.addEventListener("submit", event => {
     event.preventDefault();
     const name = input.value.trim();
-    goBrowser("#career" + (name ? "?" + new URLSearchParams({ q: name }) : ""));
+    if (name) goBrowser("#career?" + new URLSearchParams({q: name}));
   });
-  home.append(heading, form);
+  return form;
+}
+
+function showCareerHome(body, query) {
+  const home = node("section", "", "professional-card professional-search-home");
+  const heading = node("h2", "查找公开档案");
+  heading.tabIndex = -1;
+  home.append(heading, careerSearchForm(query));
   if (query) {
-    const name = searchKey(query);
-    if (["白小菏", "baixiaohe"].includes(name)) {
-      home.append(link("白小菏 · 公开履历", "career/bai-xiaohe", "professional-search-result"));
-    } else if (["林一", "linyi"].includes(name)) {
-      const result = node("article", "", "professional-search-result");
-      const avatar = node("span", "LY", "professional-mini-avatar");
-      avatar.setAttribute("aria-hidden", "true");
-      addPortrait(avatar, "lin-yi");
-      const details = node("div");
-      details.append(link(linYiProfile.name, "career/lin-yi", "record-link"), node("p", linYiProfile.description));
-      result.append(avatar, details);
+    const match = Object.entries(careerProfiles).find(([, profile]) =>
+      profile.aliases.some(alias => searchKey(alias) === searchKey(query)));
+    if (match) {
+      const [id, profile] = match;
+      const result = link("", "career/" + id, "professional-search-result");
+      const info = node("span");
+      info.append(node("strong", profile.displayName ?? profile.name));
+      if (profile.headline) info.append(node("span", profile.headline));
+      if (profile.location) info.append(node("small", profile.location));
+      result.append(careerPortrait(profile, true), info);
       home.append(result);
-    } else {
-      home.append(node("p", "没有找到对应的公开档案。"));
-    }
+    } else home.append(node("p", "没有找到对应的公开档案。"));
   }
   body.append(home);
 }
 
-function showCareer(body) {
-  const hero = node("section", "", "professional-hero");
+function careerSectionLinks(container, links = []) {
+  for (const [label, route, photo, description] of links) {
+    const anchor = tabLink(label, route, "professional-link");
+    if (photo) {
+      const image = node("img");
+      image.src = "assets/press/" + photo + ".webp";
+      image.alt = description;
+      image.decoding = "async";
+      anchor.classList.add("professional-attachment");
+      anchor.prepend(image);
+    }
+    container.append(anchor);
+  }
+}
+
+function showCareer(body, profile) {
+  const layout = node("div", "", "professional-layout");
+  const hero = node("section", "", "professional-card professional-hero");
   const cover = node("div", "", "professional-cover");
   cover.setAttribute("aria-hidden", "true");
-  const summary = node("div", "", "professional-summary");
-  const avatar = node("span", "LY", "professional-avatar");
-  avatar.setAttribute("aria-hidden", "true");
-  addPortrait(avatar, "lin-yi");
-  const name = node("h2", "林一 · Lin Yi");
+  const intro = node("div", "", "professional-intro");
+  const name = node("h2", profile.displayName ?? profile.name);
   name.tabIndex = -1;
-  summary.append(avatar, name, node("p", "2026 届硕士毕业生 · 求职中"), node("p", "中国 · 京海", "record-origin"));
-  hero.append(cover, summary);
-  const education = node("section", "", "professional-section");
-  education.append(node("h3", "教育经历"),
-    marked("p", "**海岬大学** · **国际企业管理硕士**"),
-    node("p", "2024 年秋 — 2026 年 6 月"),
-    tabLink("海岬大学官网", "university"),
-    marked("p", "北桥大学本科 · 2019 年 — 2023 年"),
-    tabLink("北桥大学毕业生档案", "alumni/lin-yi"));
-  const activity = node("section", "", "professional-section");
-  activity.append(node("h3", "近期动态"), marked("p", "毕业了，**六月回京海**。想找企业管理方向的工作，有合适的岗位欢迎联系。"),
-    tabLink("京海校友交流会｜旧图集", "press/lin-family"));
-  activity.append(node("p", "校友采访简历写着，父亲林海在京海创办了林氏集团。"));
-  activity.append(tabLink("校友交流会 · 活动联络电话", "contacts/liyi"));
-  body.append(hero, education, activity);
+  const identity = node("div", "", "professional-identity");
+  identity.append(name);
+  if (profile.headline) identity.append(node("p", profile.headline));
+  const metadata = node("p", "", "professional-location");
+  metadata.append(node("span", profile.age + " 岁"));
+  if (profile.affiliation) metadata.append(node("span", profile.affiliation));
+  if (profile.location) metadata.append(node("span", profile.location));
+  identity.append(metadata);
+  if (profile.about) identity.append(node("p", profile.about, "professional-summary"));
+  intro.append(careerPortrait(profile), identity);
+  if (profile.contact) {
+    const contact = contactNumberField(...profile.contact);
+    contact.classList.add("professional-contact");
+    intro.append(contact);
+  }
+  hero.append(cover, intro);
+  layout.append(hero);
+
+  const directory = node("nav", "", "professional-directory");
+  directory.setAttribute("aria-label", "档案目录");
+  hero.append(directory);
+  for (const section of profile.sections) {
+    const card = node("section", "", "professional-card professional-section");
+    const heading = node("h3", section.heading);
+    heading.tabIndex = -1;
+    card.append(heading);
+    const jump = button(section.heading);
+    jump.onclick = () => {
+      heading.focus({preventScroll: true});
+      card.scrollIntoView({block: "start"});
+    };
+    directory.append(jump);
+    for (const entry of section.entries ?? []) {
+      const row = node("div", "", "professional-entry");
+      if (entry.title) row.append(node("h4", entry.title));
+      if (entry.organization && entry.title !== entry.organization) row.append(node("p", entry.organization));
+      if (entry.detail) row.append(node("p", entry.detail));
+      if (entry.date) row.append(node("p", entry.date, "professional-meta"));
+      if (entry.note) row.append(node("p", entry.note, "professional-note"));
+      if (entry.fields) {
+        const fields = node("dl", "", "professional-fields");
+        for (const [label, value] of entry.fields) fields.append(node("dt", label), node("dd", value));
+        row.append(fields);
+      }
+      careerSectionLinks(row, entry.links);
+      card.append(row);
+    }
+    if (section.post) {
+      const post = node("article", "", "professional-post");
+      const author = node("header");
+      const byline = node("div");
+      byline.append(node("strong", profile.name), node("small", profile.headline));
+      author.append(careerPortrait(profile, true), byline);
+      post.append(author, marked("p", section.post.text));
+      card.append(post);
+    }
+    layout.append(card);
+  }
+  body.append(layout);
 }
 
 function showDirectory(body) {
   body.append(node("p", "院区信息 · 更新于 2026 年 3 月", "record-origin"));
-  for (const [title, address] of [
-    ["西院区住院部", "榕安路 36 号。"],
-    ["东院区住院部", "**松桥路 18 号**。住院探视请从东门登记。"],
-    ["松桥路社区门诊", "**松桥路 66 号**。只看门诊，没有住院床位。"],
-  ]) {
-    body.append(node("h3", title), marked("p", address));
-  }
+  body.append(node("h3", "东院区住院部"), marked("p", "**松桥路 18 号**。住院探视请从东门登记。"));
   renderWebBlocks(body, [["image", caseImages.campus, "东院区住院部 · 东门接转入口。"]], "directory");
 }
 
@@ -1071,7 +1291,7 @@ function nextVisit(direction) {
   const current = visits[visitIndex];
   for (let i = visitIndex + direction; visits[i]; i += direction) {
     const visit = visits[i];
-    if (browserTabs.includes(visit.tab) && (visit.tab !== current.tab || visit.route !== current.route)) return i;
+    if (isBrowserPage(visit.route) && browserTabs.includes(visit.tab) && (visit.tab !== current.tab || visit.route !== current.route)) return i;
   }
   return -1;
 }
@@ -1109,6 +1329,7 @@ function syncTabs(route, title) {
 }
 
 function goBrowser(route) {
+  if (launchMapRoute(route)) return;
   if (location.hash !== route) {
     location.hash = route;
   } else {
@@ -1121,6 +1342,7 @@ function goBrowser(route) {
 
 function openTab(destination) {
   const route = "#" + (destination ?? "start");
+  if (launchMapRoute(route)) return;
   const existing = destination && browserTabs.find(tab => tab.route === route);
   if (existing) {
     activeTab = existing;
@@ -1151,49 +1373,134 @@ function changeBrowserHistory(direction) {
   if (next >= 0) history.go(next - visitIndex);
 }
 
+function prepareDesktopNoticeAudio() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  try {
+    desktopNoticeAudio ??= new Context();
+    if (desktopNoticeAudio.state !== "running") desktopNoticeAudio.resume().catch(() => {});
+  } catch { /* The visual notification also works without an audio device. */ }
+}
+
+function playDesktopNoticeChime() {
+  prepareDesktopNoticeAudio();
+  const audio = desktopNoticeAudio;
+  if (!audio) return;
+  desktopNoticeAudio = undefined;
+  const start = audio.currentTime;
+  for (const [offset, frequency, duration] of [[0, 659.25, .32], [.14, 880, .46]]) {
+    const time = start + offset;
+    const tone = audio.createOscillator();
+    const volume = audio.createGain();
+    tone.frequency.value = frequency;
+    volume.gain.setValueAtTime(0, time);
+    volume.gain.linearRampToValueAtTime(.15, time + .012);
+    volume.gain.exponentialRampToValueAtTime(.0001, time + duration);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(time);
+    tone.stop(time + duration);
+  }
+  // Discard suspended notes as well, so a later interaction cannot play an old alert.
+  setTimeout(() => audio.close().catch(() => {}), 850);
+}
+
+function renderDesktopNotice() {
+  const arrival = openingProgress.openingNoticeAt;
+  const isResumeNotice = !arrival && Boolean(resumeRoute || forumStep || ending);
+  desktopNotice.querySelector(".desktop-alert-open").onclick = isResumeNotice ? resumeInvestigation : () => openTab("forum");
+  desktopNoticeClose.hidden = !isResumeNotice;
+  if (isResumeNotice && openingProgress.resumeNoticeDismissed) {
+    desktopNotice.hidden = true;
+    return;
+  }
+  if (isResumeNotice) {
+    desktopNotice.querySelector("small").textContent = "Microsoft Edge · 上次调查";
+    const [site, record = ""] = resumeRoute.slice(1).split("?")[0].split("/");
+    desktopNotice.querySelector("strong").textContent = webSites[site]?.pages?.[record]?.title || sections[site] ||
+      (ending ? WebContacts.endings[ending].title : "京海街坊 · 站内私信");
+    desktopNotice.querySelector("span").textContent = "回到调查";
+  } else {
+    desktopNotice.querySelector("small").textContent = HospitalForum.name + " · 热帖 · " + HospitalForum.published.slice(-5);
+    desktopNotice.querySelector("strong").textContent = HospitalForum.title;
+    desktopNotice.querySelector("span").textContent = "进入贴吧";
+  }
+  function reveal() {
+    desktopNotice.hidden = false;
+    if (!arrival || openingProgress.openingNoticePresented) return;
+    openingProgress.openingNoticePresented = true;
+    save();
+    playDesktopNoticeChime();
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      desktopNotice.animate([{opacity: 0, transform: "translateY(12px)"}, {opacity: 1, transform: "translateY(0)"}],
+        {duration: 240, easing: "ease-out"});
+    }
+  }
+  const remaining = (arrival ?? 0) - Date.now();
+  if (remaining > 0) {
+    desktopNotice.hidden = true;
+    desktopNoticeTimer = setTimeout(reveal, remaining);
+  } else {
+    reveal();
+  }
+}
+
 function render(focusHeading = false) {
+  clearTimeout(desktopNoticeTimer);
+  if (typeof GameHome !== "undefined" && GameHome.update()) {
+    desktopGuide.close();
+    hideDesktopMap();
+    lastRenderedHash = location.hash;
+    return;
+  }
   const { section, id, params } = getRoute();
+  if (section === "map") {
+    const background = lastRenderedHash && lastRenderedHash !== "#home" ? lastRenderedHash : "#desktop";
+    history.replaceState(history.state, "", new URL(background, location.href));
+    if (lastRenderedHash !== background) render();
+    showDesktopMap(params.get("q"));
+    return;
+  }
+  if (activeCall && activeCall.route !== location.hash) endContactCall();
   if (section === "blog" && (id?.startsWith("ping-") || id === "fengping" || id === "fengru")) {
     const hash = "#" + blogRoute(id);
     if (location.hash !== hash) history.replaceState(history.state, "", new URL(hash, location.href));
   }
   const visitChanged = syncVisit(section === "desktop");
   const routeChanged = location.hash !== lastRenderedHash;
+  if (routeChanged) hideDesktopMap();
   if (routeChanged) stopCaseMusic();
   lastRenderedHash = location.hash;
   const inArchiveHome = section === "archive" && !id;
   if (!inArchiveHome) closeArchiveAltar();
   desktop.hidden = section !== "desktop";
   browser.hidden = !desktop.hidden;
-  taskbarEdge.setAttribute("aria-pressed", String(!browser.hidden));
-  taskbarEdge.setAttribute("aria-label", browser.hidden ? "打开 Microsoft Edge" : "最小化 Microsoft Edge");
+  if (routeChanged && !contactsPanel.hidden) setPanel(contactsPanel, false);
+  if (browser.hidden && !bookmarksPanel.hidden) setPanel(bookmarksPanel, false);
+  updateEdgeButton();
   if (section === "desktop") {
     document.title = "地狱无门 · 桌面";
-    const alert = document.querySelector("#case-notification");
-    if (resumeRoute || forumStep || ending) {
-      alert.querySelector("small").textContent = "Microsoft Edge · 上次调查";
-      const [site, record = ""] = resumeRoute.slice(1).split("?")[0].split("/");
-      alert.querySelector("strong").textContent = webSites[site]?.pages?.[record]?.title || sections[site] ||
-        (ending ? WebContacts.endings[ending].title : "京海街坊 · 站内私信");
-      alert.querySelector("span").textContent = "回到调查";
-    } else {
-      alert.querySelector("small").textContent = HospitalForum.name + " · 热帖 · " + HospitalForum.published.slice(-5);
-      alert.querySelector("strong").textContent = HospitalForum.title;
-      alert.querySelector("span").textContent = "打开帖子";
-    }
     if (focusHeading) desktop.querySelector("[data-open-browser]").focus();
+    if (desktopGuide.show()) desktopNotice.hidden = true;
+    else renderDesktopNotice();
     return;
   }
+  desktopGuide.close();
 
   const query = (params.get("q") ?? "").trim().slice(0, 160);
-  if (section === "search" && query && routeChanged) {
-    recentSearches = [query, ...recentSearches.filter(value => value !== query)].slice(0, 5);
-    save();
+  if (section === "search" && query && !activeTab.view.searchRecorded) {
+    activeTab.view.searchRecorded = true;
+    rememberSearch(query);
   }
   const sitePages = webSites[section]?.pages;
   const webPage = sitePages && Object.hasOwn(sitePages, id ?? "") ? sitePages[id ?? ""] : undefined;
   if (routeChanged) {
     resumeRoute = location.hash;
+    if ((section === "forum" && !params.size) || (section === "thread" && id === helpThread.id)) {
+      delete openingProgress.openingNoticeAt;
+      delete openingProgress.openingNoticePresented;
+      desktopNoticeAudio?.close().catch(() => {});
+      desktopNoticeAudio = undefined;
+    }
     const route = section + "/" + id;
     if (readingSources.has(route) && canReadV3Page(webPage?.access) && (section !== "archive" || archiveSessionOpen)) readSources.add(route);
     save();
@@ -1205,22 +1512,20 @@ function render(focusHeading = false) {
   const inAlbumLogin = section === "album" && (id === "login" || (!albumAccountOpen && ["sealed", "private", "overtime"].includes(id)));
   const title = inArchiveLogin ? "个人档案登录"
     : inAlbumLogin ? webSites.album.pages.login.title
-    : section === "contacts" && id && webPage && !knownContacts.has("contacts/" + id) ? "联络方式未取得"
     : section === "endings" && !canViewEnding(id) ? "消息回执" : webPage?.title ?? {
     start: "新标签页",
     search: "搜索结果",
-    map: "地址与邮编查询",
-    forum: "都市传说板",
+    forum: query ? "吧内搜索结果" : "全部帖子",
     thread: id === helpThread.id && forumStep ? "帖子已删除" : threadById.get(id)?.title ?? "帖子不存在",
-    profile: (id === "watcher" ? watcherAccount.name : HospitalForum.author) + " · 个人主页",
+    profile: HospitalForum.author + " · 个人主页",
     inbox: "站内私信",
-    career: id === "lin-yi" ? linYiProfile.name : id === "bai-xiaohe" ? openingNurseProfile.title : "LinkedIn",
+    career: careerProfiles[id]?.title ?? "LinkedIn",
     directory: "查找院区",
   }[section] ?? "页面未找到";
 
   const tabTitle = section === "company" && id === "workspace" && openingProgress.companySignedIn && params.has("doc")
     ? bolanOfficeFile(params).title
-    : section === "map" && query ? query + " · 地图" : section === "search" && query ? query + " · 搜索" : title;
+    : section === "search" && query ? query + " · 搜索" : title;
   syncTabs(location.hash, tabTitle);
   document.title = title + " · " + sections[section];
   const address = addressFor(section, id, params);
@@ -1233,15 +1538,16 @@ function render(focusHeading = false) {
   const body = node("div", "", "source-body");
   page.dataset.section = section;
   const onForum = forumPages.has(section);
+  if (onForum) forumSearch.elements.q.value = section === "forum" ? query : "";
   const edgeHome = section === "start" || section === "search";
   browser.classList.toggle("forum-window", onForum);
+  browser.classList.toggle("forum-inbox-window", section === "inbox");
   browser.classList.toggle("edge-home", edgeHome);
   browser.classList.toggle("professional-window", section === "career");
   browser.classList.toggle("press-window", Boolean(inPress));
   browser.classList.toggle("institution-window", Boolean(inInstitution));
   browser.classList.toggle("v3-window", Boolean(inV3Site));
   browser.classList.toggle("archive-login-window", inArchiveLogin);
-  browser.classList.toggle("map-window", section === "map");
   browser.classList.toggle("story-web-window", Boolean(webSites[section]) && !inPress && !inInstitution && !inV3Site && !inArchiveLogin);
 
   const publicBoard = section === "forum" || (section === "thread" && id !== helpThread.id);
@@ -1266,7 +1572,7 @@ function render(focusHeading = false) {
     focusTarget = renderV3Site(page, section, id, params, title);
   } else {
     renderStandardPage(body, section, id, query, params, webPage);
-    if (section === "career" || section === "map" || edgeHome) {
+    if (section === "career" || edgeHome) {
       page.replaceChildren(body);
       focusTarget = body.querySelector("h2");
     } else {
@@ -1275,7 +1581,10 @@ function render(focusHeading = false) {
     }
   }
   tidyMainPage(page, section, id);
-  rememberVisibleContacts(section);
+  if (section === "thread" || section === "campus" || (section === "school" && id === "transfer-thread")) {
+    enablePostPhotos(page.querySelector(".source-body"));
+  }
+  rememberVisibleContacts();
   CaseDesk.visit(section, id, params, tabTitle, webPage);
   const bookmarkRoute = section === "blog" && id?.startsWith("ping-") ? blogRoute(id) : addressRoute(address);
   activeBookmark = bookmarkRoute ? {route: bookmarkRoute, title: tabTitle} : undefined;
@@ -1296,21 +1605,12 @@ function render(focusHeading = false) {
 function renderStandardPage(body, section, id, query, params, webPage) {
   if (section === "start") showStart(body);
   else if (section === "search") showSearch(body, query);
-  else if (section === "map") {
-    PostcodeMap.mount(body, query, value => {
-      goBrowser("#map" + (value ? "?" + new URLSearchParams({ q: value }) : ""));
-    });
-  } else if (section === "career") {
-    if (id === "bai-xiaohe") {
-      const entry = node("article", "", "professional-section");
-      entry.append(node("h2", openingNurseProfile.title));
-      renderWebBlocks(entry, openingNurseProfile.blocks, "career");
-      body.append(entry);
-    } else if (id === "lin-yi") showCareer(body);
+  else if (section === "career") {
+    if (id) showCareer(body, careerProfiles[id]);
     else showCareerHome(body, query);
   } else if (section === "forum") showForumBoard(body, params);
   else if (section === "thread") showThread(body, id, params);
-  else if (section === "profile") showProfile(body, id);
+  else if (section === "profile") showProfile(body);
   else if (section === "inbox") showInbox(body, params);
   else if (section === "album" && webPage && id !== "blog") {
     if (id === "login" || (!albumAccountOpen && ["sealed", "private", "overtime"].includes(id))) {
@@ -1328,8 +1628,7 @@ function renderStandardPage(body, section, id, query, params, webPage) {
     else renderV3AccessNotice(body, webPage.access);
   }
   else if (webPage) {
-    if (section === "contacts" && id && !knownContacts.has("contacts/" + id)) renderContacts(body, id);
-    else renderRecordsSite(body, section, id, params, content => renderWebPage(content, section, id, params));
+    renderRecordsSite(body, section, id, params, content => renderWebPage(content, section, id, params));
   }
   else body.append(node("p", "找不到这个地址。"));
 }
@@ -1339,79 +1638,140 @@ function setStartMenu(open) {
   startMenuButton.setAttribute("aria-expanded", String(open));
 }
 
-function setBrowserPanel(panel, toggle, open) {
+function showDesktopMap(query, opener = document.activeElement) {
+  if (mapWindow.hidden) mapOpener = opener;
+  setStartMenu(false);
+  for (const panel of panels.keys()) {
+    if (!panel.hidden) setPanel(panel, false);
+  }
+  const value = (query ?? openingProgress.mapQuery ?? "").trim().slice(0, 160);
+  if (value !== (openingProgress.mapQuery ?? "")) {
+    openingProgress.mapQuery = value;
+    save();
+  }
+  mapWindow.hidden = false;
+  updateEdgeButton();
+  for (const shortcut of mapShortcuts) shortcut.setAttribute("aria-expanded", "true");
+  mapContent.replaceChildren();
+  PostcodeMap.mount(mapContent, value, showDesktopMap);
+  mapContent.scrollTop = 0;
+  document.getElementById("map-lookup-input").focus({preventScroll: true});
+}
+
+function hideDesktopMap(restoreFocus = false) {
+  if (mapWindow.hidden) return;
+  mapWindow.hidden = true;
+  updateEdgeButton();
+  for (const shortcut of mapShortcuts) shortcut.setAttribute("aria-expanded", "false");
+  if (restoreFocus) {
+    const target = mapOpener && mapOpener !== document.body && mapOpener.getClientRects().length
+      ? mapOpener : document.querySelector(".taskbar-button[data-open-map]");
+    target.focus({preventScroll: true});
+  }
+  mapOpener = undefined;
+}
+
+function launchMapRoute(route, opener) {
+  if (!/^#map(?:\?|$)/.test(route)) return false;
+  const query = new URLSearchParams(route.slice("#map".length));
+  showDesktopMap(query.get("q"), opener);
+  return true;
+}
+
+function setPanel(panel, open) {
+  if (open) hideDesktopMap();
   panel.hidden = !open;
-  toggle.setAttribute("aria-expanded", String(open));
-  if (panel === contactsPanel) {
-    desktopPhone.setAttribute("aria-expanded", String(open));
-    if (open) {
-      phoneSaveNotice.textContent = "";
-      contactsPanel.querySelector('[aria-selected="true"]').focus({preventScroll: true});
-    }
+  for (const toggle of panels.get(panel)) toggle.setAttribute("aria-expanded", String(open));
+  if (open && panel === contactsPanel) {
+    phoneSaveNotice.textContent = "";
+    contactsPanel.querySelector('[aria-selected="true"]').focus({preventScroll: true});
+  } else if (open) {
+    bookmarkFilter.value = "";
+    filterBookmarks();
+    (bookmarkFilter.hidden ? document.getElementById("bookmarks-close") : bookmarkFilter).focus({preventScroll: true});
   }
 }
 
-function closePhone() {
-  setBrowserPanel(contactsPanel, contactsToggle, false);
-  (browser.hidden ? desktopPhone : contactsToggle).focus();
+function closePanel(panel) {
+  setPanel(panel, false);
+  (panel === contactsPanel ? phoneOpener : bookmarksToggle).focus({preventScroll: true});
 }
 
-desktopPhone.addEventListener("click", () => setBrowserPanel(contactsPanel, contactsToggle, contactsPanel.hidden));
-document.querySelector("#phone-close").addEventListener("click", closePhone);
+document.getElementById("phone-close").addEventListener("click", () => closePanel(contactsPanel));
+document.getElementById("bookmarks-close").addEventListener("click", () => closePanel(bookmarksPanel));
 startMenuButton.addEventListener("click", () => setStartMenu(startMenu.hidden));
-for (const [panel, toggle] of browserPanels) {
-  toggle.addEventListener("click", () => setBrowserPanel(panel, toggle, panel.hidden));
+for (const [panel, toggles] of panels) {
+  for (const toggle of toggles) {
+    toggle.addEventListener("click", () => {
+      if (panel === contactsPanel && panel.hidden) phoneOpener = toggle;
+      setPanel(panel, panel.hidden);
+    });
+  }
 }
 document.addEventListener("click", event => {
   if (!event.target.closest("#desktop-start, #start-menu-button")) setStartMenu(false);
-  for (const [panel, toggle] of browserPanels) {
-    if (panel === contactsPanel && desktopPhone.contains(event.target)) continue;
-    if (!toggle.contains(event.target) && (!panel.contains(event.target) || event.target.closest("a"))) {
-      setBrowserPanel(panel, toggle, false);
+  const path = event.composedPath();
+  for (const [panel, toggles] of panels) {
+    if (panel === contactsPanel && path.includes(phoneOpener)) continue;
+    if (!panel.hidden && !toggles.some(toggle => path.includes(toggle)) && (!path.includes(panel) || event.target.closest("a"))) {
+      setPanel(panel, false);
     }
   }
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !startMenu.hidden) {
+  if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  if (!startMenu.hidden) {
     setStartMenu(false);
     startMenuButton.focus();
+    return;
   }
-  if (event.key === "Escape") {
-    for (const [panel, toggle] of browserPanels) {
-      if (!panel.hidden) {
-        if (panel === contactsPanel) closePhone();
-        else {
-          setBrowserPanel(panel, toggle, false);
-          toggle.focus();
-        }
-      }
-    }
+  if (!mapWindow.hidden) hideDesktopMap(true);
+  for (const panel of panels.keys()) {
+    if (!panel.hidden) closePanel(panel);
   }
 });
 function resumeInvestigation() {
-  goBrowser(activeTab?.route || resumeRoute || (ending ? "#endings/" + ending : forumStep ? "#inbox" : "#thread/help"));
+  const firstPage = openingProgress.openingNoticeAt ? "#start" : "#thread/help";
+  const route = isBrowserPage(activeTab?.route) ? activeTab.route : resumeRoute;
+  goBrowser(route || (ending ? "#endings/" + ending : forumStep ? "#inbox" : firstPage));
 }
-document.querySelector("#case-notification").addEventListener("click", resumeInvestigation);
-taskbarEdge.addEventListener("click", () => {
+desktopNoticeClose.addEventListener("click", () => {
+  openingProgress.resumeNoticeDismissed = true;
+  desktopNotice.hidden = true;
+  save();
+  desktop.querySelector("[data-open-browser]").focus({preventScroll: true});
+});
+function updateEdgeButton() {
+  const foreground = !browser.hidden && mapWindow.hidden;
+  taskbarEdge.setAttribute("aria-pressed", String(foreground));
+  taskbarEdge.setAttribute("aria-label", foreground ? "最小化 Microsoft Edge" : "打开 Microsoft Edge");
+}
+function toggleBrowserWindow() {
+  if (!mapWindow.hidden) {
+    hideDesktopMap();
+    if (!browser.hidden) {
+      taskbarEdge.focus({preventScroll: true});
+      return;
+    }
+  }
   if (browser.hidden) resumeInvestigation();
   else goBrowser("#desktop");
-});
+}
+taskbarEdge.addEventListener("click", toggleBrowserWindow);
+document.querySelector("#browser-minimize").addEventListener("click", () => goBrowser("#desktop"));
 for (const shortcut of document.querySelectorAll("[data-open-browser]")) {
   shortcut.addEventListener("click", () => {
     setStartMenu(false);
     resumeInvestigation();
   });
 }
-for (const shortcut of document.querySelectorAll("[data-open-map]")) {
+for (const shortcut of mapShortcuts) {
   shortcut.addEventListener("click", () => {
-    setStartMenu(false);
-    const existingMap = browserTabs.find(tab => /^#map(?:\?|$)/.test(tab.route));
-    if (existingMap) {
-      activeTab = existingMap;
-      goBrowser(activeTab.route);
-    } else openTab("map");
+    if (shortcut.classList.contains("taskbar-button") && !mapWindow.hidden) hideDesktopMap(true);
+    else showDesktopMap(null, shortcut);
   });
 }
+document.getElementById("map-close").addEventListener("click", () => hideDesktopMap(true));
 document.querySelector("#browser-close").addEventListener("click", () => goBrowser("#desktop"));
 followButton.addEventListener("click", () => {
   forumFollowed = !forumFollowed;
@@ -1422,22 +1782,36 @@ document.querySelector("#browser-new-tab").addEventListener("click", () => openT
 backButton.addEventListener("click", () => changeBrowserHistory(-1));
 forwardButton.addEventListener("click", () => changeBrowserHistory(1));
 document.addEventListener("click", event => {
-  const anchor = event.target.closest("a[data-new-tab]");
+  const anchor = event.target.closest("a");
   if (!anchor || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  event.preventDefault();
-  openTab(anchor.hash.slice(1));
+  if (launchMapRoute(anchor.hash, anchor)) {
+    event.preventDefault();
+  } else if (mapWindow.contains(anchor) && anchor.hash) {
+    event.preventDefault();
+    hideDesktopMap(anchor.hash === location.hash);
+    if (anchor.hash !== location.hash) openTab(anchor.hash.slice(1));
+  } else if (anchor.hasAttribute("data-new-tab")) {
+    event.preventDefault();
+    openTab(anchor.hash.slice(1));
+  }
 });
 omnibox.addEventListener("submit", event => {
   event.preventDefault();
   const input = browserAddress.value.trim();
-  if (input) goBrowser("#" + (addressRoute(input) ?? searchRoute(input)));
+  if (input) {
+    const destination = addressRoute(input);
+    const route = "#" + (destination ?? searchRoute(input));
+    if (destination && /^map(?:\?|$)/.test(destination)) browserAddress.value = currentAddressText;
+    if (!destination && route === location.hash) rememberSearch(input);
+    goBrowser(route);
+  }
 });
 browserAddress.addEventListener("focus", () => browserAddress.select());
 browserAddress.addEventListener("keydown", event => {
   if (event.key === "Escape") browserAddress.value = currentAddressText;
 });
 document.addEventListener("keydown", event => {
-  if (!browser.hidden && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "l") {
+  if (!browser.hidden && mapWindow.hidden && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "l") {
     event.preventDefault();
     browserAddress.focus();
     browserAddress.select();
@@ -1449,6 +1823,8 @@ window.addEventListener("hashchange", () => {
   if (lastRenderedHash !== location.hash) render(true);
 });
 window.addEventListener("pagehide", () => {
+  endContactCall();
+  if (!GameSaves.isCurrent()) return;
   rememberReadingPosition();
   try {
     sessionStorage.setItem(browserSessionKey, JSON.stringify({
@@ -1460,7 +1836,7 @@ window.addEventListener("pagehide", () => {
     // Navigation still works in memory when session storage is unavailable.
   }
 });
-page.addEventListener("toggle", () => rememberVisibleContacts(getRoute().section), true);
+page.addEventListener("toggle", rememberVisibleContacts, true);
 renderBookmarks();
 renderContactDirectory();
 render();

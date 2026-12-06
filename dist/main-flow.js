@@ -3,18 +3,28 @@
 // Shared with the preview catalogue. Retired pages remain on disk outside the playable routes.
 const mainRoutes = {
   desktop:"",start:"",search:"",forum:"",map:"",inbox:"",directory:"",
-  thread:"*",profile:" watcher",career:" lin-yi bai-xiaohe",
-  places:" buns white-tea",huimin:" honours-2023",people:" lin-hai lin-bolan wang-duoli lin-chen lin-xinyu lin-hua feng-ru",
+  thread:"*",profile:"",career:["", ...Object.keys(careerProfiles)].join(" "),
+  campus:Object.keys(webSites.campus.pages).join(" "),
+  places:" buns white-tea",huimin:" east-entrance lost-found honours-2023",people:Object.keys(webSites.people.pages).join(" "),
   company:" about business announcements community brothers family statement education offices team admin workspace",
   press:" lin-hai feng-ru wang-duoli lin-family",weekend:" curse missing",radio:" credits",
-  feng:" founder classroom questions",parenting:"",alumni:"spring-volunteers",school:" transfer-thread fengping-profile",
+  feng:" founder classroom questions",parenting:"",alumni:"spring-volunteers",school:" transfer-thread",
   blog:"fengping fengru ping-albums ping-public ping-music ping-board ping-family ping-diary ping-brother ping-hidden ping-letters",
-  archive:" login hospital-slip transfer calls diagnosis",clinical:" directory login operation hai chen xinyu hua ru",
-  contacts:" police group liyi linchen xinyu linhua qufamily",endings:"group rescued truth ru silent",
+  archive:" login hospital-slip transfer calls diagnosis",
+  clinical:["", "directory", ...Object.keys(hospitalProfiles), "login", "operation", "hai", "chen", "xinyu", "hua", "ru"].join(" "),
+  endings:"group rescued truth ru silent",
+};
+const phoneSourcePages = {
+  liyi: "career/lin-yi", linchen: "career/lin-chen", xinyu: "career/lin-xinyu", linhua: "career/lin-hua",
+  qufamily: "weekend/missing", group: "company/admin",
 };
 function mainRoute(route) {
   const [site,id="",extra] = route.replace(/^#/,"").split("?")[0].split("/");
   return !extra && Object.hasOwn(mainRoutes,site) && (mainRoutes[site] === "*" || mainRoutes[site].split(" ").includes(id));
+}
+function isBrowserPage(route) {
+  return typeof route === "string" && route.startsWith("#") && mainRoute(route)
+    && !/^#(?:desktop|map)(?:[/?]|$)/.test(route);
 }
 const patientFiles = {
   hai:["林海","DA-0312","注意力下降，步态不稳","03.12　改由国内办公室指定人员接手照护。复评报告单送林博览。","06.28"],
@@ -46,17 +56,40 @@ for (const [key,[name]] of Object.entries(patientFiles)) {
 }
 webSites.weekend.pages.missing=mainPage("赴东南亚后失联，曲连杰家属寻人",[
   ["p","京海寻人 · 六月更新"],["p","曲连杰，原惠民医院麻醉科医生。五月赴东南亚后未再联系家人。姐姐说，他临走前留下一份通话备份，家人一直不知道另一端是谁。"],
-  ["quote","如果您认识他，或知道四月十七日晚上那通电话是谁打来的，请联系我们。"],["link","家属留电","contacts/qufamily"]]);
-webSites.school.pages["transfer-thread"]=mainPage("毕业旅行去哪里？｜同学交流",[
-  ["messages",[["2023.06.11","周遥","先填意向，毕业再去。别把家里电话写上，留个能找到你的地方就行。"],
-    ["06.12","许栩","冯萍说去海边她负责拍照。表我收齐了，换班群之前大家存一份。"]]]]);
-webSites.school.pages[""]=mainPage("同学交流",[["link","毕业旅行去哪里？","school/transfer-thread"]]);
-webSites.school.pages["fengping-profile"]=mainPage("冯萍｜学生履历",[["fields",[["年级","2023 年秋 · 高二"],["社团","摄影社"],["作品","窗台、回程的渡口"]]]]);
+  ["quote","如果您认识他，或知道四月十七日晚上那通电话是谁打来的，请联系我们。"],["phone","家属留电","qufamily"]]);
+const graduationPosts = [
+  ["2023.06.11", "周遥（楼主）", "时间好快啊，这就要毕业了，我们收集一下大家的信息做毕业册~"],
+  ["06.12", "许栩", "好欸！我来填第一个"],
+  ["06.12", "周宜", "照片能自己挑吗？我妈已经把我那张蓝底证件照翻出来了，救命。"],
+  ["06.12", "冯萍", "周宜，用运动会那张呗。"],
+  ["06.12", "周宜", "要那张！我还以为你只拍到我把杆踢飞了。"],
+  ["06.12", "冯萍", "踢飞那张也有，单独发你哈哈哈。"],
+  ["06.12", "周遥（楼主）", "先把这几个人填的表放下面了，后面的接着填。大家毕业了也要常联系"],
+];
+const graduationDirectory = [
+  ["周遥", "school/zhouyao", "周五的球我带。谁把上回借走的打气筒也捎上？"],
+  ["许栩"],
+  ["秦朗"],
+  ["叶嘉宁", "school/jianing", "上周在车棚捡的那只小橘，今天终于肯从洗衣机底下出来吃饭了。"],
+  ["冯萍", "blog/fengping"],
+  ["周宜"],
+  ["梁子昂"],
+  ["田恬"],
+  ["陆鸣", "school/luming", "《晴天》前奏练了一个星期。明明一个人弹挺顺，一按录音就错。"],
+  ["章悦"],
+];
+for (const [name, route, note] of graduationDirectory) {
+  if (!note) continue;
+  const [, id] = route.split("/");
+  webSites.school.pages[id] = mainPage(name + "的个人主页", [["p", note]]);
+  mainRoutes.school += " " + id;
+}
+webSites.school.pages["transfer-thread"] = mainPage("毕业纪念册｜同学交流", [
+  ["messages", graduationPosts.map(([date, author, message], index) => [date, (index + 1) + " 楼 · " + author, message])],
+]);
+webSites.school.pages[""] = mainPage("同学交流", [["link", "毕业纪念册", "school/transfer-thread"]]);
 webSites.school.navigation=[["同学交流","school/transfer-thread"]];
-webSites.clinical.navigation=[["医院名录","clinical/directory"],["档案查询","clinical/login"]];
-webSites.clinical.pages[""].blocks=[["link","成员医院与精神卫生转介名录","clinical/directory"],["link","档案查询","clinical/login"]];
 Object.assign(WebContacts.group,{title:"林博览",summary:"国内办公室 · 私人联络",initial:"我是博览，哪位？"});
-webSites.contacts.pages.group.title="林博览";
 Object.assign(WebContacts.endings,{
   group:{title:"遗传灾厄",text:"那通电话之后，林一被转移。林家人相继死在疗养机构。你的收件箱里多出一份东南亚团建行程，上面有你的全名。"},
   rescued:{title:"林一获救",text:"林一的号码第一次打了回来。“是你看到帖子的吗？我出来了。”"},
@@ -95,7 +128,7 @@ function entryForm(body,label,action,accept) {
   return input;
 }
 function officeSupplement(sheet,file) {
-  sheet.append(link("林博览 · 私人电话","contacts/group"));
+  sheet.append(contactNumberField("林博览 · 私人电话", "group"));
   if(file===bolanOfficeFiles.reading) {
     function show(){
       sheet.append(recordText(statementText));
@@ -127,7 +160,7 @@ function privateExit(leave) {
 }
 function medicalQuery(body) {
   const p=openingProgress;
-  entryForm(body,p.clinicalOpen?"姓名或病案号":"档案检索","查询",(value,result)=>{
+  const field=entryForm(body,p.clinicalOpen?"姓名或病案号":"档案查阅口令",p.clinicalOpen?"查询":"验证口令",(value,result)=>{
     if(!p.clinicalOpen){
       if(value.toUpperCase()===openingFacts.medicalPass){p.clinicalOpen=true;save();render(true)}
       else result.textContent="缺少查阅权限。请输入门户口令。";
@@ -143,13 +176,28 @@ function medicalQuery(body) {
     }
     result.textContent="查无登记。";
   });
+  if(!p.clinicalOpen)field.type="password";
 }
 function flowPage(body,section,id) {
   const p=openingProgress;
   if(section==="school" && id==="transfer-thread"){
     renderWebBlocks(body,webSites.school.pages[id].blocks,section);
     const fold=node("details");
-    fold.append(node("summary","预览表格"),recordText("姓名　意向　联系方式或主页\n周遥　山里　班群里找我\n许栩　都行　班群\n冯萍　海边　xiaoping-blog.local/blog/fengping\n周宜　南京　找周遥"));
+    const table = node("table", "", "v3-fields class-directory");
+    table.setAttribute("aria-label", "班级通讯录");
+    const header = table.createTHead().insertRow();
+    for (const label of ["姓名", "联系方式", "个人主页"]) {
+      const cell = node("th", label);
+      cell.scope = "col";
+      header.append(cell);
+    }
+    const rows = table.createTBody();
+    for (const [name, route] of graduationDirectory) {
+      const row = rows.insertRow();
+      const [site, page] = route ? route.split("/") : [];
+      row.append(node("td", name), node("td", "----"), node("td", route ? addressFor(site, page, new URLSearchParams()) : ""));
+    }
+    fold.append(node("summary", "预览表格"), table);
     body.append(fileLink("下载班级通讯录.xlsx","trip.xlsx"),fold);
   }else if(section==="archive"){
     if(!archiveSessionOpen)return true;
@@ -220,23 +268,24 @@ function quAttachments(body){
 function finishCase(id,recipient="police"){
   ending=id;endingContact=recipient;endContactCall();save();goBrowser("#endings/"+id);
 }
-function flowCall(body,id){
-  const p=openingProgress;
-  if(id==="group"){
-    if(!ending){
-      const alert=button("告诉表叔，林一发帖说自己被困了");
-      alert.onclick=()=>finishCase("group",id);body.append(alert);
+function quFamilyCall(scene) {
+  const speaker = "曲连杰的姐姐";
+  function received() {
+    scene.say(speaker, ["我把他留下的两段电话合在一起了，日期都在。", "你听听，是不是你说的那个人。"], () => {
+      scene.choice("查看曲家附件", () => scene.documentView("曲家附件", quAttachments, received));
+    });
+  }
+  if (openingProgress.package) return received();
+  scene.say(speaker, ["四月十七日晚上九点零六分，他接过一个电话。", "您能帮我核实另一端是谁吗？"], () => {
+    if (openingProgress.journal?.["archive/calls"]) {
+      scene.choice("出示林博览的通话记录", () => {
+        openingProgress.package = true;
+        save();
+        scene.playerSays("我这边有林博览的记录。四月十七日，21:06，去电。", received);
+      });
     }
-  }else if(id==="qufamily"){
-    if(!p.package){
-      body.append(node("p","姐姐：四月十七日晚上九点零六分，他接过一个电话。您能帮我核实另一端是谁吗？"));
-      if(p.journal?.["archive/calls"]){
-        const b=button("出示林博览的通话记录");b.onclick=()=>{p.package=true;save();render(true)};body.append(b);
-      }
-    }
-  }else if(id==="police")policeDesk(body);
-  else return false;
-  return true;
+    scene.choice("我再核实一下。", scene.hangUp);
+  });
 }
 
 function policeDesk(body){
@@ -286,12 +335,24 @@ function policeDesk(body){
     }
     submit.onclick=submitCase;
     card.append(evidence,submit,result);
-    if(id==="yi" && !p.rescued)hospitalInput(card,"向警方报出院名",()=>{
-      submitCase();p.rescued=true;ending="rescued";endingContact="police";save();
-      card.querySelector(".hospital-entry").remove();
-      card.append(link("现场回电 · 林一获救","endings/rescued"));
-    });
-    if(id==="yi" && p.rescued)card.append(link("查看救援回执","endings/rescued"));
+    if (id === "yi") {
+      const receipt = link(p.rescued ? "查看救援回执" : "现场回电 · 林一获救", "endings/rescued");
+      receipt.onclick = event => {
+        event.preventDefault();
+        endContactCall();
+        goBrowser("#endings/rescued");
+      };
+      if (p.rescued) card.append(receipt);
+      else hospitalInput(card, "向警方报出院名", () => {
+        submitCase();
+        p.rescued = true;
+        ending = "rescued";
+        endingContact = "police";
+        save();
+        card.querySelector(".hospital-entry").remove();
+        card.append(receipt);
+      }, "report-hospital-name");
+    }
   }
   const done=button("结束调查"),feedback=node("p");
   done.onclick=()=>{
@@ -311,7 +372,7 @@ function tidyMainPage(root,section,id){
   for(const a of root.querySelectorAll('a[href^="#"]')){
     const route=a.hash.slice(1);
     if(!route)continue;
-    if(!mainRoute(route) || route==="contacts/group" && !(section==="company"&&id==="workspace")
+    if(!mainRoute(route)
       || route.startsWith("archive") && section!=="archive"
       || route.startsWith("blog/") && section!=="blog"){
       a.remove();

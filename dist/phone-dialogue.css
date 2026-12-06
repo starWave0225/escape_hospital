@@ -1,0 +1,86 @@
+.call-scene {
+  width: min(62rem, 95vw); max-width: none; max-height: none; padding: 0; margin: auto;
+  border: 1px solid #55665f; border-radius: .3rem; background: #102021; color: #efece3;
+  box-shadow: 0 1.5rem 6rem #0009;
+}
+.call-scene::backdrop { background: #071013d9; }
+.call-scene.call-status-only { width: min(24rem, 92vw); }
+.call-status-only .call-stage { height: auto; }
+.call-status-only .call-bar { position: relative; padding: 1.4rem; }
+.call-stage {
+  position: relative; isolation: isolate; overflow: hidden; height: min(38rem, 89svh);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background: radial-gradient(ellipse at 69% 37%,#739089 0%,#46645f 28%,#213b3a 53%,#0b1a1c 86%);
+  font-family: "Segoe UI","Microsoft YaHei",sans-serif;
+}
+.call-stage::before {
+  content: ""; position: absolute; z-index: -2; inset: 0;
+  background: linear-gradient(90deg,#07131670,transparent 52%),
+    repeating-linear-gradient(112deg,transparent 0 8%,#16303224 8.1% 8.9%,transparent 9.1% 12%);
+}
+.call-bar {
+  position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: flex-start; justify-content: space-between;
+  padding: clamp(1rem,4vw,2.6rem); gap: .75rem; pointer-events: none;
+}
+.call-identity { color: #f4eee3; text-shadow: 0 1px 4px #102424; }
+.call-state { display: flex; align-items: center; gap: .65rem; font-size: .75rem; letter-spacing: .16em; color: #d5e8d9; }
+.call-state::before { content: ""; width: .48rem; height: .48rem; border-radius: 50%; background: #a9c6af; box-shadow: 0 0 .7rem #90baa9; }
+.call-identity h2 { margin: .55rem 0 .12rem; font: 600 clamp(1rem,2.1vw,1.35rem)/1.5 "SimSun","Songti SC",serif; }
+.call-number { font: .79rem/1.5 Consolas,monospace; letter-spacing: .12em; color: #d4dcd1; }
+.call-scene button { font: inherit; cursor: pointer; }
+.call-scene .call-hang { pointer-events: auto; background: #2f1b1cdd; border: 1px solid #b58175; color: #f9d4c8; font-size: .83rem; border-radius: 2rem; min-height: 2.55rem; padding: .4rem 1.2rem; }
+.call-hang:hover { filter: brightness(1.18); }
+.call-portrait {
+  position: absolute; z-index: -1; inset: 2% -3% auto auto; height: 88%; width: 82%; object-fit: contain; object-position: right bottom;
+  mask-image: linear-gradient(to bottom, #000 0 77%, transparent 100%);
+  transition: filter .2s ease;
+}
+.call-portrait[hidden] { display: none; }
+.player-turn .call-portrait { filter: brightness(.7); }
+.call-dialogue {
+  margin: .9rem clamp(.9rem,3vw,2rem) clamp(.9rem,3vw,1.7rem); padding: clamp(.8rem,2.2vw,1.35rem) clamp(1rem,3vw,2.15rem);
+  background: linear-gradient(110deg,#0d191cf7,#101f22ed); border: 1px solid #7a897963;
+  border-top: 2px solid #b19668; border-radius: 2px; max-height: 53%; overflow-y: auto;
+}
+.call-speaker { display: block; color: #e5c79b; font-size: .9rem; letter-spacing: .12em; }
+.call-speaker:empty, .call-line:empty { display: none; }
+.call-line { margin: .4rem 0; color: #f7f2e8; font: 500 clamp(1.06rem,2vw,1.38rem)/1.65 "Songti SC","SimSun",serif; }
+.call-choices { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.call-choices:not(:empty) { margin-top: .7rem; }
+.call-choices > button, .call-answer button {
+  padding: .48rem .95rem; min-height: 2.5rem; text-align: left; border: 1px solid #91a19880;
+  background: #253732; color: #f1f0e5; border-radius: .18rem; font-size: .88rem;
+}
+.call-choices > button:hover, .call-answer button:hover { background: #354b44; }
+.call-choices > .call-next { margin-left: auto; padding-inline: 1.2rem; }
+.call-next::after { content: ""; display: inline-block; vertical-align: middle; margin-left: .65rem; border: .24rem solid transparent; border-left-color: #cebb96; }
+.call-scene :focus-visible { outline: 2px solid #e6cda3; outline-offset: 2px; }
+.call-answer { width: 100%; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; }
+.call-answer label { flex: 1 1 10rem; display: grid; color: #dedbcc; font-size: .84rem; }
+.call-answer input { width: 100%; min-height: 2.5rem; background: #f3f0e5; color: #172722; border: 1px solid #a8b6a7; border-radius: .18rem; padding-inline: .6rem; }
+.call-answer p { margin: 0; width: 100%; color: #efd0a4; font-size: .85rem; }
+.call-answer p:empty { display: none; }
+.call-paper .call-dialogue { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto minmax(0,1fr); align-items: center; gap: .75rem; height: 77%; max-height: 77%; padding: .8rem 1rem; }
+.call-paper .call-choices { margin: 0; }
+.call-document { grid-column: 1 / -1; align-self: stretch; padding: .7rem 1rem; overflow: auto; background: #f0eee5; color: #29352f; font-size: .9rem; }
+.call-document :is(h3,h4,p) { margin: .5rem 0; }
+.call-document .police-desk article { margin: .65rem 0; background: #faf8ee; }
+.call-document :is(button, input:not([type=checkbox])) { max-width: 100%; border: 1px solid #86958a; border-radius: .2rem; color: #23342c; background: #fffdf7; padding: .35rem .6rem; }
+.call-document button:hover { background: #e3e6d8; }
+.call-document a { color: #214f47; text-decoration: underline; }
+.call-document audio { max-width: 100%; }
+.call-document > details { margin-block: .65rem; }
+@media(max-width: 600px) {
+  .call-scene { width: 96vw; }
+  .call-stage { height: min(44rem,91svh); }
+  .call-portrait { inset: 13% -16% auto auto; height: 65%; width: 135%; object-position: center bottom; }
+  .call-dialogue { max-height: 55%; }
+  .call-paper .call-dialogue { height: 75%; max-height: 75%; }
+}
+@media(max-height: 480px) {
+  .call-bar { padding: .5rem 1rem; }
+  .call-stage { height: 94svh; }
+  .call-identity h2 { display: inline; margin-right: .5rem; }
+  .call-dialogue { margin: .5rem; padding: .5rem .8rem; }
+  .call-paper .call-dialogue { height: 72%; max-height: 72%; }
+}

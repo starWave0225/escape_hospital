@@ -2,70 +2,81 @@
 <html lang="zh-CN">
 <head>
   <base href="../dist/">
-  <script src="../preview/state.js?v=8" defer></script>
+  <script src="../preview/state.js?v=15" defer></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111722">
-  <meta name="description" content="京海街坊的都市传说板，讨论京海本地怪谈、旧闻和亲身经历。">
-  <title>都市传说板 · 京海街坊</title>
-  <link rel="stylesheet" href="investigation.css?v=7">
-  <link rel="stylesheet" href="desktop.css?v=8">
-  <link rel="stylesheet" href="forum.css?v=4">
-  <link rel="stylesheet" href="profile.css?v=3">
-  <link rel="stylesheet" href="map-lookup.css?v=3">
-  <link rel="stylesheet" href="web-flow.css?v=9">
+  <meta name="description" content="住在京海，吃饭买菜、问路找店，有事来问问街坊。">
+  <title>全部帖子 · 京海街坊</title>
+  <link rel="stylesheet" href="investigation.css?v=8">
+  <link rel="stylesheet" href="desktop.css?v=22">
+  <link rel="stylesheet" href="forum.css?v=9">
+  <link rel="stylesheet" href="profile.css?v=6">
+  <link rel="stylesheet" href="map-lookup.css?v=5">
+  <link rel="stylesheet" href="web-flow.css?v=12">
   <link rel="stylesheet" href="records-site.css?v=5">
   <link rel="stylesheet" href="press-site.css?v=4">
   <link rel="stylesheet" href="institution-sites.css?v=4">
   <link rel="stylesheet" href="bolan-office.css?v=1">
-  <link rel="stylesheet" href="photo-album.css?v=4">
-  <link rel="stylesheet" href="web-v3-sites.css">
+  <link rel="stylesheet" href="photo-album.css?v=6">
+  <link rel="stylesheet" href="web-v3-sites.css?v=12">
+  <link rel="stylesheet" href="clinical-site.css?v=8">
   <link rel="stylesheet" href="opening-blog.css?v=19">
   <link rel="stylesheet" href="ward-camera.css">
   <link rel="stylesheet" href="archive-login.css?v=6">
-  <link rel="stylesheet" href="case-publication.css?v=4">
-  <script src="forum-thread.js?v=8" defer></script>
-  <script src="forum-legends.js?v=2" defer></script>
-  <script src="map-lookup.js?v=7" defer></script>
+  <link rel="stylesheet" href="case-publication.css?v=5">
+  <script src="forum-thread.js?v=14" defer></script>
+  <script src="forum-legends.js?v=9" defer></script>
+  <script src="game-saves.js?v=9" defer></script>
+  <script src="map-lookup.js?v=13" defer></script>
   <script src="web-public.js?v=10" defer></script>
-  <script src="web-evidence.js?v=13" defer></script>
+  <script src="web-evidence.js?v=14" defer></script>
   <script src="web-v3-pages.js?v=4" defer></script>
-  <script src="case-publication.js?v=2" defer></script>
-  <script src="web-contacts.js?v=9" defer></script>
-  <script src="opening-flow.js?v=6" defer></script>
-  <script src="opening-public.js?v=11" defer></script>
+  <script src="case-publication.js?v=3" defer></script>
+  <script src="web-contacts.js?v=11" defer></script>
+  <script src="opening-flow.js?v=8" defer></script>
+  <script src="opening-public.js?v=59" defer></script>
   <script src="blog-piano.js?v=4" defer></script>
   <script src="opening-blog.js?v=29" defer></script>
-  <script src="web-flow.js?v=33" defer></script>
-  <script src="main-flow.js?v=4" defer></script>
-  <script src="source-notes.js?v=4" defer></script>
+  <script src="web-flow.js?v=46" defer></script>
+  <script src="main-flow.js?v=21" defer></script>
+  <script src="source-notes.js?v=5" defer></script>
   <script src="case-tools.js?v=8" defer></script>
-  <script src="records-site.js?v=4" defer></script>
+  <script src="records-site.js?v=6" defer></script>
   <script src="diary.js" defer></script>
   <script src="press-site.js?v=8" defer></script>
   <script src="institution-sites.js?v=8" defer></script>
   <script src="bolan-office.js?v=5" defer></script>
-  <script src="photo-album.js?v=11" defer></script>
-  <script src="web-v3-sites.js?v=10" defer></script>
+  <script src="photo-album.js?v=13" defer></script>
+  <script src="clinical-site.js?v=12" defer></script>
+  <script src="web-v3-sites.js?v=18" defer></script>
   <script src="ward-camera.js?v=2" defer></script>
-  <script src="archive-login.js?v=6" defer></script>
-  <link rel="stylesheet" href="case-desk.css?v=3">
-  <script src="case-desk.js?v=4" defer></script>
-  <script src="investigation.js?v=37" defer></script>
+  <script src="archive-login.js?v=7" defer></script>
+  <link rel="stylesheet" href="case-desk.css?v=6">
+  <script src="case-desk.js?v=13" defer></script>
+  <link rel="stylesheet" href="phone-dialogue.css?v=2">
+  <script src="phone-dialogue.js?v=6" defer></script>
+  <script src="desktop-guide.js?v=6" defer></script>
+  <script src="investigation.js?v=82" defer></script>
 </head>
 <body class="investigation">
   <main class="desktop-view" id="desktop-view" aria-label="Windows 11 桌面">
-    <button class="desktop-alert" type="button" id="case-notification"><small>京海街坊 · 02:47</small><strong>有一条新帖</strong><span>打开帖子</span></button>
+    <div aria-live="polite" aria-atomic="true">
+      <div class="desktop-alert" id="case-notification" hidden>
+        <button class="desktop-alert-open" type="button"><small>京海街坊 · 热帖 · 02:47</small><strong>有一条新帖</strong><span>进入贴吧</span></button>
+        <button class="desktop-alert-close" type="button" aria-label="关闭上次调查卡片" title="关闭" hidden>×</button>
+      </div>
+    </div>
     <div class="desktop-shortcuts">
       <button type="button" class="desktop-shortcut" data-open-browser>
         <span class="desktop-icon" aria-hidden="true"></span>
         <span>Microsoft Edge</span>
       </button>
       <button type="button" class="desktop-shortcut" id="desktop-phone" aria-controls="browser-contacts" aria-expanded="false">
-        <span class="phone-app-icon" aria-hidden="true">☎</span>
+        <img class="phone-app-icon" src="assets/iphone-phone.png" alt="" width="60" height="60">
         <span>手机</span>
       </button>
-      <button type="button" class="desktop-shortcut" data-open-map>
+      <button type="button" class="desktop-shortcut" data-open-map aria-controls="map-app" aria-expanded="false">
         <span class="map-app-icon" aria-hidden="true"></span>
         <span>地图</span>
       </button>
@@ -81,7 +92,10 @@
     <div class="browser-tabs">
       <div class="browser-tab-strip" id="browser-tab-strip" aria-label="浏览器标签页"></div>
       <button type="button" class="browser-new-tab" id="browser-new-tab" aria-label="新建标签页">+</button>
-      <button type="button" class="browser-close" id="browser-close" aria-label="关闭浏览器，返回桌面">×</button>
+      <div class="browser-window-actions">
+        <button type="button" class="browser-minimize" id="browser-minimize" aria-label="最小化浏览器" title="最小化">−</button>
+        <button type="button" class="browser-close" id="browser-close" aria-label="关闭浏览器，返回桌面" title="关闭">×</button>
+      </div>
     </div>
     <div class="browser-tools">
       <button type="button" class="browser-back" id="browser-back" aria-label="上一页" disabled>←</button>
@@ -96,26 +110,29 @@
         </div>
         <button type="submit" aria-label="搜索地址栏">搜索</button>
       </form>
-      <button type="button" class="browser-panel-toggle" id="browser-contacts-toggle" aria-controls="browser-contacts" aria-expanded="false">电话</button>
-      <button type="button" class="browser-panel-toggle" id="browser-bookmarks-toggle" aria-controls="browser-bookmarks" aria-expanded="false">收藏夹</button>
     </div>
+    <nav class="bookmark-bar" aria-label="书签栏">
+      <button type="button" id="browser-bookmarks-toggle" aria-controls="browser-bookmarks" aria-expanded="false"><span class="bookmark-folder-icon" aria-hidden="true"></span>所有书签</button>
+      <div id="bookmark-bar-links"></div>
+    </nav>
+    <aside id="browser-bookmarks" aria-labelledby="browser-bookmarks-heading" hidden>
+      <header><h2 id="browser-bookmarks-heading">所有书签</h2><button type="button" id="bookmarks-close" aria-label="关闭书签">×</button></header>
+      <input id="bookmark-filter" type="search" placeholder="搜索书签" aria-label="搜索书签" autocomplete="off">
+      <ul id="browser-bookmarks-list"></ul>
+    </aside>
   </header>
-  <aside class="browser-panel" id="browser-bookmarks" aria-labelledby="browser-bookmarks-heading" hidden>
-    <h2 id="browser-bookmarks-heading">收藏夹</h2>
-    <ul id="browser-bookmarks-list"></ul>
-  </aside>
   <header class="professional-bar" aria-label="LinkedIn 公开档案">
     <div class="shell">
-      <a href="#career" class="professional-brand"><span class="professional-mark" aria-hidden="true">in</span>LinkedIn</a>
+      <a href="#career" class="professional-brand" aria-label="LinkedIn 首页">Linked<span class="professional-mark">in</span></a>
       <nav aria-label="领英导航"><a href="#career">找人</a></nav>
     </div>
   </header>
   <header class="forum-banner" aria-label="京海街坊">
     <div class="shell forum-identity">
-      <img class="forum-emblem" src="assets/forum-night.webp" alt="">
+      <span class="forum-emblem" aria-hidden="true">街坊</span>
       <div class="forum-identity-copy">
         <h1 class="forum-banner-name"><a href="#forum">京海街坊</a></h1>
-        <p class="forum-banner-description">京海本地的灵异经历、旧闻与都市传说</p>
+        <p class="forum-banner-description">住在京海，吃饭买菜、问路找店，有事来问问街坊。</p>
       </div>
       <button type="button" class="forum-follow" id="forum-follow" aria-pressed="false">关注</button>
     </div>
@@ -124,16 +141,15 @@
     <div class="shell">
       <a class="brand" href="#forum">京海街坊</a>
       <nav aria-label="站内导航">
-        <a class="site-link" href="#forum" data-page="forum">都市传说板</a>
+        <a class="site-link" href="#forum" data-page="forum">看帖</a>
       </nav>
+      <form class="forum-search" id="forum-search" role="search" aria-label="吧内搜索">
+        <input type="search" name="q" maxlength="60" aria-label="搜索帖子" placeholder="吧内搜索">
+        <button type="submit">搜索</button>
+      </form>
     </div>
   </header>
   <div class="shell">
-    <header class="case-head">
-      <p class="case-kicker">京海街坊 / 异闻讨论区</p>
-      <h1>都市传说</h1>
-      <p class="case-subtitle">京海本地的怪谈、旧闻和亲历帖。</p>
-    </header>
     <div class="case-grid">
       <main class="case-page" id="case-page"></main>
       <aside class="case-sidebar forum-sidebar" id="forum-sidebar" aria-label="本吧信息" hidden></aside>
@@ -144,6 +160,15 @@
     </footer>
   </div>
   </div>
+  <section id="map-app" class="map-window" role="dialog" aria-labelledby="map-app-title" hidden>
+    <header class="map-titlebar">
+      <span class="map-app-icon" aria-hidden="true"></span>
+      <h2 id="map-app-title">京海地图</h2>
+      <button type="button" id="map-close" aria-label="关闭地图" title="关闭地图">×</button>
+    </header>
+    <div id="map-app-content"></div>
+  </section>
+
   <aside class="browser-panel" id="browser-contacts" aria-labelledby="browser-contacts-heading" hidden>
     <header class="phone-heading">
       <h2 id="browser-contacts-heading">通讯录</h2>
@@ -151,7 +176,7 @@
     </header>
     <section class="phone-pane" id="phone-directory" role="tabpanel" aria-labelledby="directory-tab">
       <ul id="browser-contacts-list"></ul>
-      <small>双击网页上的电话号码即可添加联系人。</small>
+      <small>点击网页上的电话号码即可存入通讯录。</small>
     </section>
     <section class="phone-pane" id="phone-pad" role="tabpanel" aria-labelledby="dialer-tab" hidden>
       <form class="browser-dialer" id="browser-dialer">
@@ -176,7 +201,7 @@
       <span class="desktop-icon" aria-hidden="true"></span>
       <span>Microsoft Edge</span>
     </button>
-    <button type="button" class="desktop-shortcut" data-open-map>
+    <button type="button" class="desktop-shortcut" data-open-map aria-controls="map-app" aria-expanded="false">
       <span class="map-app-icon" aria-hidden="true"></span>
       <span>地图</span>
     </button>
@@ -185,9 +210,11 @@
     <div class="taskbar-apps">
       <button type="button" class="taskbar-button taskbar-start" id="start-menu-button" aria-label="开始" aria-controls="desktop-start" aria-expanded="false"><span aria-hidden="true"></span></button>
       <button type="button" class="taskbar-button" id="taskbar-edge" aria-label="打开 Microsoft Edge"><span class="desktop-icon" aria-hidden="true"></span></button>
-      <button type="button" class="taskbar-button" data-open-map aria-label="打开地图" title="地图"><span class="map-app-icon" aria-hidden="true"></span></button>
+      <button type="button" class="taskbar-button" aria-label="手机" title="手机" aria-controls="browser-contacts" aria-expanded="false"><img class="phone-app-icon" src="assets/iphone-phone.png" alt="" width="24" height="24"></button>
+      <button type="button" class="taskbar-button" data-open-map aria-label="地图" title="地图" aria-controls="map-app" aria-expanded="false"><span class="map-app-icon" aria-hidden="true"></span></button>
+      <button type="button" class="taskbar-button" aria-label="档案袋" title="档案袋" aria-haspopup="dialog" aria-controls="case-desk"><span class="evidence-bag-icon" aria-hidden="true"></span></button>
     </div>
-    <time class="taskbar-clock" datetime="2026-06-23T03:24">03:24<br>2026/6/23</time>
+    <time class="taskbar-clock" datetime="2026-06-23T03:24" hidden></time>
   </div>
 </body>
 </html>
