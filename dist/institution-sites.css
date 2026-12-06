@@ -345,25 +345,32 @@
   background: linear-gradient(#041a39aa, transparent);
 }
 .company-site .institution-bar-inner { padding: 0; min-height: 5rem; }
-.investigation .company-site :is(.institution-brand, .institution-nav-link) { color: white; }
-.company-site .institution-wordmark strong { font-size: 1.34rem; letter-spacing: .1em; }
-.company-site .institution-wordmark small { color: white; letter-spacing: .38em; }
-.company-site .institution-mark {
+.investigation .company-brand, .investigation .company-site .institution-nav-link { color: white; }
+.company-brand .institution-wordmark strong { font-size: 1.34rem; letter-spacing: .1em; }
+.company-brand .institution-wordmark small { color: white; letter-spacing: .38em; }
+.company-mark {
   position: relative;
-  background: none;
-  box-shadow: none;
+  display: inline-block;
+  flex: none;
   width: 2.8rem;
+  height: 2.65rem;
 }
-.company-site .institution-mark::before, .company-site .institution-mark::after {
+.company-mark::before, .company-mark::after {
   content: "";
   position: absolute;
   inset: 0;
   background: white;
   clip-path: polygon(42% 0, 66% 0, 33% 77%, 86% 77%, 77% 99%, 0 99%);
 }
-.company-site .institution-mark::after {
-  background: var(--signal);
+.company-mark::after {
+  background: #64e7f6;
   clip-path: polygon(73% 0, 96% 0, 67% 68%, 44% 68%);
+}
+.browser-tab-title .company-mark {
+  width: 1em;
+  height: 1em;
+  margin-inline-end: .4em;
+  vertical-align: -.12em;
 }
 .company-site .institution-nav { gap: clamp(.85rem, 2.7vw, 3rem); }
 .company-site .institution-nav-link { min-height: 5rem; font-size: .95rem; font-weight: 500; }
@@ -457,22 +464,19 @@
 .investigation .company-controls button:is(:hover,[aria-pressed="true"]) { border-color: var(--signal); color: var(--signal); }
 .investigation .company-site :is(.institution-bar,.company-hero,.company-footer) :focus-visible { outline-color: var(--signal); }
 .company-news { padding-block: clamp(2.8rem, 5vw, 6rem); }
-.company-news-columns, .company-features, .company-offices { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 6rem); }
-.investigation .company-site :is(.company-row,.company-report,.company-feature,.company-more) {
+.company-features, .company-offices { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 6rem); }
+.investigation .company-site :is(.company-row,.company-feature,.company-more) {
   text-decoration: none;
   color: var(--site-ink);
 }
-.investigation .company-site :is(.company-row,.company-report,.company-feature,.company-more):hover { color: var(--site-accent); }
-.company-report { display: block; }
-.company-site :is(.company-feature,.company-report,.company-row) small {
+.investigation .company-site :is(.company-row,.company-feature,.company-more):hover { color: var(--site-accent); }
+.company-site :is(.company-feature,.company-row) small {
   display: block;
   color: var(--site-accent);
   letter-spacing: .08em;
   font-size: .84rem;
   font-variant-numeric: tabular-nums;
 }
-.company-report small { margin: 1rem 0 .4rem; }
-.company-report strong { font-size: clamp(1.15rem, 1.65vw, 1.7rem); line-height: 1.55; }
 .company-news-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .investigation .company-news-header h3 { margin: 0; font: 650 clamp(1.5rem, 2.25vw, 2.4rem)/1.3 var(--sans); }
 .company-more { font-size: .87rem; }
@@ -495,7 +499,7 @@
 .company-site .institution-heading { font-size: clamp(1.7rem, 3vw, 3.2rem); color: white; }
 .company-site .institution-crumb-home { color: #ecf6ff; }
 .company-site .company-article { max-width: 58rem; }
-.company-site .company-intro { font-size: clamp(1.1rem, 1.45vw, 1.55rem); line-height: 1.85; }
+.company-site .company-intro { font-size: clamp(1.1rem, 1.45vw, 1.55rem); line-height: 1.85; white-space: pre-line; }
 .company-offices { margin: 2.4rem 0; gap: 2rem; }
 .company-return { display: inline-block; margin-top: 2rem; }
 .company-footer { padding: 2rem 0; background: #08264c; }
@@ -531,7 +535,7 @@
   .investigation .company-slide h2 { font-size: clamp(1.7rem, 8vw, 3rem); }
   .company-slide p { margin: .85rem 0 1.25rem; }
   .company-controls { padding-bottom: .65rem; }
-  .company-news-columns, .company-features, .company-offices { grid-template-columns: 1fr; }
+  .company-features, .company-offices { grid-template-columns: 1fr; }
   .company-footer nav { gap: .8rem 1rem; }
   .company-copyright { flex-basis: 100%; }
 }

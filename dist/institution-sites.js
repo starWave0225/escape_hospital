@@ -2,7 +2,7 @@
 
 const institutionSites = {
   university: {
-    brand: "海岬大学", mark: "海", detail: "HAIJIAO UNIVERSITY",
+    brand: "北海大学", mark: "北", detail: "BEIHAI UNIVERSITY",
     navigation: [["研究生院", "university"], ["研究生项目", "university/project"], ["合作伙伴与奖助", "university/sponsorship"]],
   },
   company: {
@@ -56,10 +56,8 @@ const institutionHomePhotos = {
 function officePhoto(asset, caption) {
   const photo = node("div", "", "office-photo");
   photo.style.backgroundImage = "url(assets/homepages/" + asset + ".webp)";
-  const watching = openingProgress.companyFailures >= 3;
-  photo.classList.toggle("watching", watching);
   photo.setAttribute("role", "img");
-  photo.setAttribute("aria-label", watching ? "照片里的人面无表情地望向镜头" : caption);
+  photo.setAttribute("aria-label", caption);
   return photo;
 }
 
@@ -76,16 +74,27 @@ function buildInstitutionBanner(section, heading) {
   return banner;
 }
 
-function buildInstitutionHeader(section, id, theme) {
-  const bar = node("header", "", "institution-bar");
-  const inner = node("div", "", "institution-inner institution-bar-inner");
-  const brand = link("", section, "institution-brand");
-  const mark = node("span", theme.mark, "institution-mark");
+function companyMark() {
+  const mark = node("span", "", "company-mark");
   mark.setAttribute("aria-hidden", "true");
+  return mark;
+}
+
+function buildInstitutionBrand(section, theme) {
+  const brand = link("", section, "institution-brand");
+  const isCompany = section === "company";
+  if (isCompany) brand.classList.add("company-brand");
+  const mark = isCompany ? companyMark() : node("span", theme.mark, "institution-mark");
+  if (!isCompany) mark.setAttribute("aria-hidden", "true");
   const wordmark = node("span", "", "institution-wordmark");
   wordmark.append(node("strong", theme.brand), node("small", theme.detail));
   brand.append(mark, wordmark);
+  return brand;
+}
 
+function buildInstitutionHeader(section, id, theme) {
+  const bar = node("header", "", "institution-bar");
+  const inner = node("div", "", "institution-inner institution-bar-inner");
   const navigation = node("nav", "", "institution-nav");
   navigation.setAttribute("aria-label", theme.brand + "站内导航");
   const activeRoute = section + (id ? "/" + id : "");
@@ -94,7 +103,7 @@ function buildInstitutionHeader(section, id, theme) {
     if (route === activeRoute) anchor.setAttribute("aria-current", "page");
     navigation.append(anchor);
   }
-  inner.append(brand, navigation);
+  inner.append(buildInstitutionBrand(section, theme), navigation);
   bar.append(inner);
   return bar;
 }
@@ -191,17 +200,11 @@ function companyList(articles) {
   const list = node("div", "", "company-list");
   for (const [label, id] of articles) {
     const row = link("", "company/" + id, "company-row");
-    row.append(node("small", label), node("strong", webSites.company.pages[id].title));
+    if (label) row.append(node("small", label));
+    row.append(node("strong", webSites.company.pages[id].title));
     list.append(row);
   }
   return list;
-}
-
-function companyReport() {
-  const report = link("", "company/offices", "company-report");
-  report.append(officePhoto("office-reporter", "记者在京海港滨水步道出镜"),
-    node("small", "全球业务　/　驻站报道"), node("strong", webSites.company.pages.offices.title));
-  return report;
 }
 
 function renderCompanyHome(site, heading) {
@@ -232,13 +235,9 @@ function renderCompanyHome(site, heading) {
   hero.append(backdrop, inner);
 
   const news = node("section", "", "institution-inner company-news");
-  const columns = node("div", "", "company-news-columns");
-  const notices = node("div");
   const header = node("div", "", "company-news-header");
   header.append(node("h3", "集团公告"), link("全部公告　→", "company/announcements", "company-more"));
-  notices.append(header, companyList(companyChannels.announcements.articles));
-  columns.append(companyReport(), notices);
-  news.append(columns);
+  news.append(header, companyList(companyChannels.announcements.articles));
   const features = node("div", "", "company-features");
   for (const [id, story] of [["about", "brothers"], ["community", "family"]]) {
     const card = link("", "company/" + story, "company-feature");
@@ -271,8 +270,7 @@ function renderCompanySite(container, id, renderContent) {
   const site = node("div", "", "institution-site company-site");
   site.dataset.site = "company";
   site.dataset.page = id || "home";
-  const channel = Object.keys(companyChannels).find(key =>
-    companyChannels[key].articles.some(([, article]) => article === id));
+  const channel = companyArticleChannel(id);
   const bar = buildInstitutionHeader("company", id, institutionSites.company);
   if (channel) bar.querySelector('a[href="#company/' + channel + '"]').setAttribute("aria-current", "location");
   site.append(bar);

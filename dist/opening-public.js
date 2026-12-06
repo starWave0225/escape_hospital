@@ -429,11 +429,10 @@ function installOpeningPublic(sites) {
         ["office-photo", "office-overseas", "海外办公室的交接桌。当天到港的单据在这里复核。"],
         ["p", "林海回京后，Katty 接手海外业务。两地上班时间只重叠一小段。京海同事下班前会把当天没办完的事逐项写下，海外这边谁接手，谁就在旁边填上名字。"],
         ["p", "临走前，我把那块蓝布交给跟单员。他从抽屉里找出一个信封，对过批次，拿着两块布走到窗边。动作和我在京海见到的一模一样。"],
-        ["link", "集团公告 · 国内外业务分工", "company/representative"],
       ],
     },
     brothers: {
-      title: "林海与林博览访谈｜两本账，一通越洋电话", byline: "《京海创业口述史》· 早年双人访谈摘编",
+      title: "林家兄弟访谈 | 从小镇做题家聊起", byline: "《京海创业口述史》· 早年双人访谈摘编",
       aliases: ["林海", "林博览", "林海 林博览 旧访谈", "林海 年轻 视频", "林氏集团 兄弟 创业", "兄弟访谈 计算机 教育"],
       description: "林海、林博览在早年的一次同台采访中谈起第一笔货款、公司里的第一台电脑，以及想做的事。",
       blocks: [
@@ -446,12 +445,12 @@ function installOpeningPublic(sites) {
       ],
     },
     family: {
-      title: "社区公益日，王多丽和孩子们带来了什么", byline: "林氏集团 · 回国后家庭专访 · 2024 年",
+      title: "社区公益日，董事长也来帮忙", byline: "林氏集团 · 回国后家庭专访 · 2024 年",
       aliases: ["林氏集团 家庭专访", "林家 旧闻 家人 子女 家庭访谈", "王多丽 子女 林晨 林心雨 林画"],
       blocks: [
         ["image", "assets/press/family-community-day-v2.webp", "海外社区公益日旧照。自左向右为王多丽、林晨、林心雨、林画。"],
         ["quote", "王多丽：林晨负责搬，从头到尾就问过我一句，空箱子往哪儿放。心雨守着一桌树叶，讲得人家都舍不得走。画画跑前跑后，把人名一个个记下来，说照片总得有个像样的图注。"],
-        ["p", "采访时林海翻出另一张校友会的合照，说大儿子林一正准备去海岬大学念书。王多丽把两张照片一起交给了活动编辑。"],
+        ["p", "采访时林海翻出另一张校友会的合照，说大儿子林一正准备去北海大学读研。王多丽把两张照片一起交给了活动编辑。"],
         ["link", "晚报图集 · 两张照片的原图注", "press/lin-family"],
         ...communityDayChildren.map(id => ["link", people[id].name + " · 领英公开履历", people[id].route]),
       ],
@@ -475,7 +474,6 @@ function installOpeningPublic(sites) {
       blocks: [
         ["p", "近日有刊物以「家族遗传性精神疾病」解读创办人及其家属的就医安排。集团已发布的文件涉及公开活动调整和康复转介，均未作出这一诊断。"],
         ["p", "家属分别安排休养。任何个人的就诊记录，均须由本人或相应授权人向接诊机构查询。"],
-        ["link", "5 月 13 日 · 林海先生公开活动说明", "company/health"],
       ],
     },
   });
@@ -487,13 +485,6 @@ function installOpeningPublic(sites) {
       aliases: ["林氏集团 " + channel.title], blocks: [],
     };
   }
-  sites.company.pages.representative.title = "关于法定代表人变更及国内外业务分工的公告";
-  sites.company.pages.representative.blocks.splice(2, 0,
-    ["p", "海外业务沿用 2024 年交接时的安排，由 Katty 负责。国内办公室原由林博览主持，此次变更同时将对外经营签署职责交给他。"],
-    ["link", "管理团队", "company/team"],
-  );
-  sites.company.pages.team.blocks = sites.company.pages.team.blocks.filter(([type, line]) => type !== "p" || !line.includes("LB017"));
-  sites.company.pages.team.blocks.push(["link", "林博览 · 人物履历", "people/lin-bolan"]);
   sites.company.keywords.push("林家 林氏集团 林氏 集团 公司 公告 国内 海外 负责人 辟谣");
 
   sites.weekend = {
@@ -562,10 +553,10 @@ function installOpeningPublic(sites) {
   sites["health-watch"].pages["night-transfer"] = {
     indexed: false,
     title: "接机以后，箱子被送到了哪儿", byline: "京海健康观察 · 2026 年 6 月 22 日晚刊",
-    aliases: ["林一 接机 医院", "林一 回国 行李", "京海 海岬大学 夜班 签收", "司机老周"],
+    aliases: ["林一 接机 医院", "林一 回国 行李", "京海 北海大学 夜班 签收", "司机老周"],
     description: "编辑部复核六月接机单与住院夜班签收记录，隐去乘客姓名与门牌。",
     blocks: [
-      ["p", "6 月 20 日晚，接机司机从到达厅接到一个刚从海外读完硕士的年轻人。海岬大学的行李牌卡在推车把上，司机解了好一阵。"],
+      ["p", "6 月 20 日晚，接机司机从到达厅接到一个刚从海外读完硕士的年轻人。北海大学的行李牌卡在推车把上，司机解了好一阵。"],
       ["quote", "司机老周：19:10 出发。车开到松桥路，青山康宁疗养中心的人带乘客进去，箱子也一并交了。我拿回来的收条，盖的是京海住院夜班章。"],
       ["p", "编辑核对了行车簿的时间和收条抬头。为保护当事人，公开稿隐去姓名及门牌。家属资料上的群岛转介去向与此趟行车记录应分别核实。"],
       ["link", "京海晚报 · 向联络司机的值班记者核对原件", "press/duoli-inquiry"],
@@ -704,8 +695,8 @@ const openingSearch = [
 const companyChannels = {
   about: {
     title: "关于集团",
-    intro: "林氏集团从京海港的货物贸易起步。国内办公室负责采购和质量管理，海外团队贴近客户与交付现场。两地共同经营的模式，从集团创立之初延续至今。",
-    articles: [["管理团队", "team"], ["创办人寄语", "founder-letter"], ["创业访谈", "brothers"]],
+    intro: "林氏集团从京海海运货物贸易起步。\n国内办公室负责采购和质量管理；\n海外团队贴近客户与交付现场。\n两地共同经营的模式，从集团创立之初延续至今。",
+    articles: [["", "brothers"]],
   },
   business: {
     title: "全球业务",
@@ -726,6 +717,11 @@ const companyChannels = {
 
 const companySlides = [
   ["国际贸易", "立足京海，联通全球", "从产地采购到海外交付，林氏集团为跨境贸易提供全程服务。", "了解全球业务", "business", "lin-group"],
-  ["两地协作", "在两座港口之间", "跟随驻站记者，从京海的样品室走进海外港区，见证一份订单的跨海交接。", "阅读记者手记", "offices", "office-reporter"],
-  ["海外交付", "让服务抵达现场", "海外团队驻守目的港，为客户协调验收、交付与售后。", "认识管理团队", "team", "office-overseas"],
+  ["两地协作", "交通便利，海运直达", "跟随驻站记者，从京海样品间走进海外区港，见证“大单”的跨海征途。", "阅读现场报道", "offices", "office-reporter"],
+  ["海外交付", "专业团队，服务贴心", "专业海外团队，为客户协调验收、交付，提供售后服务。", "认识管理团队", "team", "office-overseas"],
 ];
+
+function companyArticleChannel(id) {
+  return webSites.company.pages[id]?.channel ?? Object.keys(companyChannels).find(key =>
+    companyChannels[key].articles.some(([, article]) => article === id));
+}

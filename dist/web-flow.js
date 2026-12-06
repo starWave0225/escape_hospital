@@ -48,7 +48,7 @@ function siteLink(label, destination, section) {
   // 外站引用集团公开文章时，读者从官网首页进入所属栏目。
   if (section !== "company" && destination.startsWith("company/")) {
     const id = destination.split("/")[1];
-    if (Object.values(companyChannels).some(channel => channel.articles.some(([, article]) => article === id))) {
+    if (companyArticleChannel(id)) {
       return tabLink("林氏集团官网", "company");
     }
   }
@@ -330,7 +330,7 @@ function renderPickupSlip(body) {
   slip.append(node("h3", "05 · 夜班签收底联"), node("p", "青山康宁疗养中心留存联　｜　6 月 20 日夜"));
   renderWebBlocks(slip, [["fields", [
     ["接收班组", "住院夜班"],
-    ["随身物品", "海岬大学行李牌，拉杆箱一只，暂放护士站。"],
+    ["随身物品", "北海大学行李牌，拉杆箱一只，暂放护士站。"],
     ["院区", "复写纸错开半格，只印下了框线。"],
   ]]], "transfer");
   body.append(slip);

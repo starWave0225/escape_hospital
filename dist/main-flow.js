@@ -6,7 +6,7 @@ const mainRoutes = {
   thread:"*",profile:"",career:["", ...Object.keys(careerProfiles)].join(" "),
   campus:Object.keys(webSites.campus.pages).join(" "),
   places:" buns white-tea",huimin:" east-entrance lost-found honours-2023",people:Object.keys(webSites.people.pages).join(" "),
-  company:" about business announcements community brothers family statement education offices team admin workspace",
+  company:" about business announcements community brothers family statement representative health education offices team admin workspace",
   press:" lin-hai feng-ru wang-duoli lin-family",weekend:" curse missing",radio:" credits",
   feng:" founder classroom questions",parenting:"",alumni:"spring-volunteers",school:" transfer-thread",
   blog:"fengping fengru ping-albums ping-public ping-music ping-board ping-family ping-diary ping-brother ping-hidden ping-letters",

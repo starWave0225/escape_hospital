@@ -1311,6 +1311,7 @@ function syncTabs(route, title) {
     const tabRow = node("div", "", "browser-tab" + (selected ? " active" : ""));
     const select = button(tab.title);
     select.className = "browser-tab-title";
+    if (/^#company(?:[/?]|$)/.test(tab.route)) select.prepend(companyMark());
     select.title = tab.title;
     select.setAttribute("aria-pressed", String(selected));
     select.addEventListener("click", () => {

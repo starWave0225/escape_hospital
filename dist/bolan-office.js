@@ -35,10 +35,7 @@ function renderBolanOffice(container, params) {
   const office = node("div", "", "bolan-office");
   const mast = node("header", "", "office-mast");
   const top = node("div", "", "office-top");
-  const brand = link("", "company", "office-brand");
-  const mark = node("span", "林", "office-mark");
-  mark.setAttribute("aria-hidden", "true");
-  brand.append(mark, node("strong", "林氏集团"));
+  const brand = buildInstitutionBrand("company", institutionSites.company);
   const account = node("div", "", "office-account");
   const exit = button("退出登录");
   exit.addEventListener("click", () => privateExit(() => {

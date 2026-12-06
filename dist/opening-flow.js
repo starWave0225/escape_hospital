@@ -53,7 +53,6 @@ function enterBolanAccount(username, password, destination = "archive") {
   const regular = openingArchivePassword();
   if (password === regular) {
     setArchiveSession(false);
-    openingProgress.companyFailures = 0;
     openingProgress.companySignedIn = true;
     save();
     const route = getRoute();
@@ -61,7 +60,6 @@ function enterBolanAccount(username, password, destination = "archive") {
     return true;
   }
   if (password !== Array.from(regular).reverse().join("")) return false;
-  openingProgress.companyFailures = 0;
   setArchiveSession(true);
   archiveAccessed = true;
   save();
@@ -83,11 +81,8 @@ function renderCompanyAccount(body) {
     event.preventDefault();
     if (enterBolanAccount(credentialValue(name.input), credentialValue(password.input))) return;
     reply.textContent = "账号或密码错误，请重新输入。";
-    openingProgress.companyFailures = (openingProgress.companyFailures || 0) + 1;
-    save();
-    if (openingProgress.companyFailures === 3) {
-      photo.replaceWith(officePhoto("office-login", "港口办公室里的三个人"));
-    }
+    photo.classList.add("watching");
+    photo.setAttribute("aria-label", "照片里的人面无表情地望向镜头");
   });
   body.append(panel);
 }
