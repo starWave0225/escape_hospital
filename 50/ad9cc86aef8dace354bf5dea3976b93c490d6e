@@ -1,0 +1,38 @@
+林画电话-Katty通话文案.md
+  s_98aa5ba7265f49::t_55c1a4303c69d9 1-37
+林氏集团官网-全部公开页面文案.md
+  s_98aa5ba7265f49::t_df3b35d7e2d9d4 119
+  s_98aa5ba7265f49::t_a600382e2fe5aa 85,87,89,91,95,97,99,101,103,105,107,109,111,113,115,117
+dist/web-flow.js
+  s_98aa5ba7265f49::t_df3b35d7e2d9d4 153-161
+preview/index.html
+  s_98aa5ba7265f49::t_df3b35d7e2d9d4 18,20
+dist/index.html
+  s_98aa5ba7265f49::t_df3b35d7e2d9d4 36,39
+dist/opening-public.js
+  s_98aa5ba7265f49::t_df3b35d7e2d9d4 83-99,449,451-452
+dist/assets/evidence/founders-interview.vtt
+  s_98aa5ba7265f49::t_df3b35d7e2d9d4 1-160
+preview/page.html
+  s_98aa5ba7265f49::t_df3b35d7e2d9d4 38,41
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "50ad9cc86aef8dace354bf5dea3976b93c490d6e",
+  "prompts": {},
+  "sessions": {
+    "s_98aa5ba7265f49": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22a5c-3c85-77b1-8438-ed7866a72f9c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "starWave0225 <165939231+starWave0225@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_55c1a4303c69d9": 156,
+    "t_df3b35d7e2d9d4": 158
+  }
+}
