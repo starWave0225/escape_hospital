@@ -150,6 +150,15 @@ function renderWebBlocks(body, blocks, section) {
       clip.playsInline = true;
       clip.preload = "metadata";
       clip.src = text;
+      if (variant) {
+        const captions = document.createElement("track");
+        captions.kind = "captions";
+        captions.label = "中文";
+        captions.srclang = "zh";
+        captions.src = variant;
+        captions.default = true;
+        clip.append(captions);
+      }
       clip.setAttribute("aria-label", detail);
       clip.style.maxWidth = "100%";
       figure.append(clip, node("figcaption", detail));
