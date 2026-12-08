@@ -254,11 +254,12 @@ function renderCompanyChannel(body, id) {
   if (id === "business") {
     const offices = node("div", "", "company-offices");
     for (const [asset, name, service] of [
-      ["office-jinghai", "京海办公室", "供应商遴选、样品确认、批次品控与出运协调"],
-      ["office-overseas", "海外办公室", "订单受理、到港验收、本地交付与售后服务"],
+      ["office-jinghai", "京海办公室", "供应商遴选、样品确认、批次品控与运输协调"],
+      ["office-overseas", "海外办公室", "订单受理、到港验收、面对面交付与售后服务"],
     ]) {
       const office = node("article");
       office.append(officePhoto(asset, name), node("h3", name), node("p", service));
+      if (asset === "office-overseas") renderWebBlocks(office, [youngLinHaiStatue], "company");
       offices.append(office);
     }
     body.append(offices);

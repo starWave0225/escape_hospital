@@ -16,6 +16,14 @@ const bolanOfficeFiles = {
     paragraphs: ["接收联还没寄回来。等海外办公室回电再定日子。"],
     signed: "经办　林博览",
   },
+  staffLetter: {
+    title: "致全员信 · 发布副本", date: "2026.05.26", type: "发文留存",
+    subject: companyStaffLetter.title, form: "发布副本", issuer: "国内业务办公室",
+    fields: [["拟稿人", "林博览"], ["发布位置", "集团官网 · 集团公告"]],
+    paragraphs: companyStaffLetter.paragraphs,
+    signed: companyStaffLetter.signed + "　" + companyStaffLetter.date,
+    note: "5 月 25 日，博览手记：原稿里“这些年，国内业务一直由我主持”一句，发稿时改为“国内业务一直由博览主持”。落款用哥的名字，清样直接回我。",
+  },
   reading:{title:"关联项目",date:"2024.03",type:"归档",subject:"如初教育 · 项目凭证",form:"凭证调阅",issuer:"国内办公室",paragraphs:["林海要求复核国内业务。已结清的项目也须留存原始回单。"],signed:"林博览"},
 };
 

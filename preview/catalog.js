@@ -179,7 +179,7 @@ for (const [index, image] of [...images.values()].entries()) {
     if (!withImages.has(route)) withImages.set(route, image.id);
   }
 }
-for(const [key,title] of [["referrals","家属送院安排"],["hua","林画 · 转介登记"],["reading","关联项目"]]) {
+for(const [key,title] of [["referrals","家属送院安排"],["hua","林画 · 转介登记"],["reading","关联项目"],["staffLetter","致全员信 · 发布副本"]]) {
   catalogue.push(previewPage("company/workspace?doc="+key,title,webSites.company));
 }
 for (let i=catalogue.length-1;i>=0;i--) {

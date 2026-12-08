@@ -1,6 +1,21 @@
 const overseasHospitals = PostcodeMap.destinations.map(({ name }) => PostcodeMap.region + name);
 const ruchuProjectCode = "RC-23-017";
 
+const companyStaffLetter = {
+  title: "致全员信 ｜ 立足现在，展望未来，接棒！",
+  paragraphs: [
+    "集团全体同仁：",
+    "这段时间，我因身体原因休养，收到不少同事从京海和海外发来的问候。在此向大家道一声感谢。三十多年前，我从京海港出发做生意。今天，港口的老客户仍肯把货交给我们，靠的是一代代林氏人把答应客户的事办好。这份信誉来之不易，值得我们共同珍惜。",
+    "经集团董事会审议，林氏集团已于今日完成法定代表人变更登记，由执行总裁林博览接任。借此机会，我也向全体同仁说明下一阶段的工作安排。",
+    "国内业务继续由博览主持。自即日起，采购、资金使用及出运安排按现行程序报批，原由我签署的日常经营文件，统一由博览签署。请各部门逐项核对在办合同和待批款项，做好交接，尤其要把已经向客户承诺的交期落实到人。",
+    "海外业务继续由 Katty 负责。各驻外团队沿用现有客户窗口，做好到港验收、当地交付和售后服务。涉及国内排产与海外交付的事项，由博览和 Katty 共同协调，及时给客户一个明确的答复。",
+    "这些年，我常年在外，国内业务一直由博览主持。今天把这份责任交给他，是我对他多年工作的肯定。希望各位像支持我一样支持博览，也希望各部门负责人肯把担子交给年轻同事，带着他们独立跟完一笔订单、处理好一次交付。林氏的下一程，要靠更多人接好这一棒。",
+    "感谢各位一路同行。",
+  ],
+  signed: "林海",
+  date: "2026 年 5 月 26 日",
+};
+
 const WebPublicSites = {
   university: {
     domain: "beihai-university.local",
@@ -155,7 +170,7 @@ const WebPublicSites = {
           ["h", "公司公告"],
           ["link", "管理团队", "company/team"],
           ["link", "关于林海先生近期公开活动安排的说明", "company/health"],
-          ["link", "关于集团法定代表人变更及业务分工的公告", "company/representative"],
+          ["link", companyStaffLetter.title, "company/representative"],
           ["h", "项目及联系"],
           ["link", "往年合作｜院外康复转运", "company/transport"],
           ["link", "集团官网反馈电话与邮箱", "contacts/group"],
@@ -170,13 +185,9 @@ const WebPublicSites = {
         ],
       },
       representative: {
-        title: "关于集团法定代表人变更及业务分工的公告",
-        blocks: [
-          ["p", "经集团董事会审议，林氏集团已于 5 月 26 日完成法定代表人变更登记，法定代表人由林海变更为林博览。"],
-          ["p", "林博览现任集团执行总裁，继续主持国内业务，并自即日起负责集团日常经营文件的对外签署。海外业务继续由 Katty 负责，海外客户仍可与原业务团队联系。"],
-          ["p", "林氏集团董事会办公室"],
-          ["p", "2026 年 5 月 26 日"],
-        ],
+        title: companyStaffLetter.title,
+        blocks: [...companyStaffLetter.paragraphs, companyStaffLetter.signed, companyStaffLetter.date]
+          .map(line => ["p", line]),
       },
       transport: {
         title: "项目归档｜院外康复转运",
