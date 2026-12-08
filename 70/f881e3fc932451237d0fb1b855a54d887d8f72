@@ -1,0 +1,63 @@
+preview/index.html
+  s_98aa5ba7265f49::t_c599415e35099a 23
+  s_98aa5ba7265f49::t_e08b33ad5731a0 18
+  s_98aa5ba7265f49::t_fbec91853cac6c 12
+dist/web-public.js
+  s_98aa5ba7265f49::t_fbec91853cac6c 5,7-13
+  s_98aa5ba7265f49::t_c599415e35099a 4,6,14-18,173,188-190
+dist/opening-public.js
+  s_98aa5ba7265f49::t_004cd2295c47f5 444
+  s_98aa5ba7265f49::t_e08b33ad5731a0 3
+  s_98aa5ba7265f49::t_c94db27340dfc1 427,429,433,435-439,441-443,445,713,718
+dist/institution-sites.js
+  s_98aa5ba7265f49::t_004cd2295c47f5 262
+  s_98aa5ba7265f49::t_c94db27340dfc1 257-258
+dist/index.html
+  s_98aa5ba7265f49::t_004cd2295c47f5 46
+  s_98aa5ba7265f49::t_e08b33ad5731a0 36
+  s_98aa5ba7265f49::t_fbec91853cac6c 30,47
+林氏集团官网-全部公开页面文案.md
+  s_98aa5ba7265f49::t_c599415e35099a 210,216
+  s_98aa5ba7265f49::t_87d43a54d0fac7 223
+  s_98aa5ba7265f49::t_e08b33ad5731a0 141,174
+  s_98aa5ba7265f49::t_004cd2295c47f5 139-140,172,175
+  s_98aa5ba7265f49::t_fbec91853cac6c 47,187,194-195,197,201,215,217-220
+  s_98aa5ba7265f49::t_2e27fa3a87800f 137-138
+  s_98aa5ba7265f49::t_e598d94bfc76b5 176
+  s_98aa5ba7265f49::t_2c2998ed2954ce 207-209
+  s_98aa5ba7265f49::t_3387afec3a9092 211-214
+  s_98aa5ba7265f49::t_afc1eb11af7351 221
+preview/catalog.js
+  s_98aa5ba7265f49::t_c599415e35099a 182
+dist/bolan-office.js
+  s_98aa5ba7265f49::t_c599415e35099a 19-24,26
+  s_98aa5ba7265f49::t_fbec91853cac6c 25
+preview/page.html
+  s_98aa5ba7265f49::t_004cd2295c47f5 48
+  s_98aa5ba7265f49::t_fbec91853cac6c 32,49
+  s_98aa5ba7265f49::t_e08b33ad5731a0 38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "70f881e3fc932451237d0fb1b855a54d887d8f72",
+  "prompts": {},
+  "sessions": {
+    "s_98aa5ba7265f49": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22a5c-3c85-77b1-8438-ed7866a72f9c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "starWave0225 <165939231+starWave0225@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_004cd2295c47f5": 174,
+    "t_87d43a54d0fac7": 176,
+    "t_c599415e35099a": 176,
+    "t_c94db27340dfc1": 173,
+    "t_e08b33ad5731a0": 175,
+    "t_fbec91853cac6c": 178
+  }
+}
