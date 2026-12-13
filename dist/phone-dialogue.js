@@ -2,10 +2,47 @@
 
 const phoneSpeakers = {
   police: {name: "接警员", portrait: "dispatcher"},
-  linhua: {name: "Katty", portrait: "katty"},
+  linhua: {name: "？？？", portrait: "katty"},
   group: {name: "林博览", portrait: "lin-bolan"},
   qufamily: {name: "曲连杰的姐姐", portrait: "qu-sister"},
 };
+
+// The call and the clue folder show the same cropped SMS screen.
+function linHuaSmsScreenshot() {
+  const number = formatContactNumber(WebContacts.linhua.phone);
+  const key = openingFacts.medicalPass;
+  const image = node("img", "", "sms-screenshot");
+  image.alt = `${number} 发来的短信：医疗门户的密钥是 ${key}`;
+  const screen = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 202" width="360" height="202"
+    font-family="Arial, Microsoft YaHei, sans-serif" fill="#111">
+    <defs>
+      <linearGradient id="avatar" x2="0" y2="1">
+        <stop stop-color="#b7bbc6"/><stop offset="1" stop-color="#848a9a"/>
+      </linearGradient>
+    </defs>
+    <rect width="360" height="202" fill="white"/>
+    <path fill="#f5f5f7" d="M0 0h360v80H0z"/>
+    <path stroke="#d2d2d6" d="M0 80h360"/>
+    <g fill="none" stroke="#087aff" stroke-linecap="round" stroke-linejoin="round">
+      <path stroke-width="3" d="M26 28l-10 10 10 10"/>
+      <rect stroke-width="1.7" x="315" y="31" width="18" height="14" rx="4"/>
+      <path stroke-width="1.7" d="M333 36l7-4v12l-7-4"/>
+    </g>
+    <circle cx="180" cy="30" r="21" fill="url(#avatar)"/>
+    <circle cx="180" cy="25" r="6.7" fill="white"/>
+    <path fill="white" d="M167 42a13 9 0 0 1 26 0q-13 13-26 0"/>
+    <text x="177" y="68" font-size="13" text-anchor="middle">${number}</text>
+    <path stroke="#96969c" stroke-width="1.4" fill="none" d="M216 61l3 3-3 3"/>
+    <text x="180" y="105" font-size="12" fill="#717178" text-anchor="middle">短信 · SMS</text>
+    <g fill="#e9e9eb">
+      <rect x="15" y="118" width="174" height="64" rx="19"/>
+      <path d="M15 158q2 19-7 24 13 0 20-8z"/>
+    </g>
+    <text x="30" y="144" font-size="18">医疗门户的密钥是<tspan x="30" dy="24">${key}</tspan></text>
+  </svg>`;
+  image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(screen);
+  return image;
+}
 
 function policeCall(scene) {
   const speaker = phoneSpeakers.police.name;
@@ -160,7 +197,14 @@ function createPhoneScene(id, hangUp) {
     box.append(paper);
     paper.focus();
   }
-  const scene = {say, choice, controls, hangUp, playerSays, documentView};
+  function showMessage(image) {
+    const message = node("figure", "", "call-message");
+    message.setAttribute("role", "status");
+    message.append(image, node("figcaption", "短信已存入档案袋 · 调查线索"));
+    box.before(message);
+    hang.focus({preventScroll: true});
+  }
+  const scene = {say, choice, controls, hangUp, playerSays, documentView, showMessage};
   function answer() {
     stopRingback();
     if (contact.unanswered || !speaker) {
@@ -173,7 +217,10 @@ function createPhoneScene(id, hangUp) {
     stage.append(portrait, box);
     portrait.src = "assets/phone-silhouettes/" + speaker.portrait + ".webp";
     portrait.hidden = false;
-    if (id === "linhua") return kattyCall(scene);
+    if (id === "linhua") {
+      title.textContent = speaker.name;
+      return kattyCall(scene);
+    }
     if (id === "qufamily") return quFamilyCall(scene);
     if (id === "group") {
       say(speaker.name, [contact.initial], () => {

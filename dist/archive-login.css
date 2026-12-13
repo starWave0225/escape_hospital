@@ -21,34 +21,8 @@
 }
 .investigation .archive-login h1[tabindex="-1"]:focus { outline: none; }
 .archive-login-status { margin: 0 0 .6rem; color: #a9adb9; }
-.archive-login-credentials { display: grid; gap: .55rem; margin-bottom: .7rem; }
-.archive-login-credentials label { display: grid; gap: .2rem; }
-.archive-login-credentials input {
-  min-width: 0; min-height: 1.85rem; padding: .2rem .45rem;
-  border: 1px solid #656976; border-radius: 2px;
-  color: #ebeef5; background: #232631; font: inherit;
-}
-.archive-login-feedback { margin: .35rem 0 .65rem; color: #ff9c9c; }
-.archive-login-feedback:empty { display: none; }
-.archive-login-consent { display: flex; align-items: center; flex-wrap: wrap; gap: .12rem .34rem; }
-.archive-login-consent input { width: .9rem; height: .9rem; margin: 0 .2rem 0 0; }
-.archive-login-help {
-  border: 0;
-  padding: 0;
-  color: #8ca6ff;
-  background: none;
-  text-decoration: underline;
-  text-underline-offset: .15em;
-}
-.archive-login-help:hover { color: #b0c0fc; }
-.archive-login-notice {
-  margin: .5rem 0 0;
-  border-left: 1px solid #52576a;
-  padding-left: .55rem;
-  color: #bac0cc;
-}
 .investigation .archive-login-enter {
-  display: block;
+  display: inline-block;
   min-height: 0;
   margin: .55rem 0 1.05rem;
   padding: .08rem .5rem;

@@ -83,10 +83,6 @@
 }
 
 .record-sheet { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.85; padding:1.1rem; background:#f4f1e9; color:#333831; border-inline-start:3px solid #917353; }
-.private-exit { background:#171b20; color:#d5c6b0; border:1px solid #82725b; text-align:center; padding:2rem; min-width:min(19rem,88vw); }
-.private-exit p { letter-spacing:.35em; }
-.private-exit button { margin:.4rem; padding:.5rem 1rem; }
-.private-exit::backdrop { background:#0e1219aa; }
 .police-desk article { margin:1rem 0; padding:1rem; border:1px solid #adbcc9; }
 .police-desk label { display:block; margin:.55rem 0; overflow-wrap:anywhere; }
 .police-desk input[type=checkbox] { width:auto; margin-right:.6rem; }

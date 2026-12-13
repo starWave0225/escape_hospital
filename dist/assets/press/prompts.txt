@@ -1,5 +1,17 @@
 Image generation: built-in ImageGen
 
+community-day-volunteers.webp
+Identity and location reference: family-community-day-v2.webp
+一张横幅 3:2 的写实新闻纪实照片，供虚构的林氏集团官网刊发《社区公益日，董事长也来帮忙》。参考图仅作四个人的脸、年龄、发型、衣服和活动场地的连续性参考。要拍出同一天同一个社区小院，活动进行中完全不同的一瞬。四人都在忙自己的事，互相有前后距离，绝对没有人看镜头、排成一排或摆拍，爸爸不在场。
+摄影师站在旧书义卖摊的斜前方三四米远，用普通35毫米镜头自然地抓拍，中远景。前景偏左是炭红色开衫、米色衬衫、短卷发的中年王多丽，侧过身从桌上小零钱盒里取零钱找给画面左缘的一位顾客，顾客只带到背影和胳膊；右前景长直黑发、浅紫色卫衣的林画稍稍弯腰，低头拿笔在夹着纸的硬夹板上记录志愿者的名字。两人之间留出景深，后面蓝灰色连帽衫的林晨正抱着一箱旧书走过来，双手托住纸箱底部，目光落在要放箱子的桌上。更靠右后方另一张桌边，米白麻花毛衣、细框眼镜、微卷发的林心雨俯身拿起一片绿叶给两个小朋友看，小朋友只见背影。四个人分散在前景和中景，都能看清各自的动作和侧脸。旧书叠得高低不齐，浅色折叠桌，树荫，普通社区楼柱和纸箱，与参考照一致的自然白天光线。细节有生活感，皮肤真实，非商业摆拍，构图有自然的遮挡和视线交流，一张连贯的现场照片。无拼贴，无标题字幕，纸上文字不清晰，无水印，无显眼标识，无戏剧调色。
+
+wang-duoli-community-interview.webp
+Identity and location references: community-day-volunteers.webp, ../portraits/wang-duoli-v2.webp, ../portraits/lin-hai.webp, family-community-day-v2.webp
+为虚构的林氏集团官网《社区公益日，董事长也来帮忙》拍一张自然真实的横幅 3:2 新闻纪实摄影作品，单张照片，平视视角。是图1同一场社区旧书义卖在开摊之后的另一个瞬间，改换拍摄角度。场地、日光、服装发型接续图1，图2只用作王多丽本人的脸部参考，图3只用作林海本人的脸部和年龄参考，图4用来精确对齐王多丽和三个子女的长相和衣着，不沿用合影构图。
+画面有两个同时发生的情景。主体在左前景，占约四成画宽，王多丽一个人，半身近景，三分之二侧脸，眼睛对焦清晰。她是图1和图4左侧那位四十多岁的中国女性，及肩微卷深色短发、小金色水滴耳坠，米色衬衣翻领外面穿同一件酒红色针织开衫。她在树荫下站着，面对镜头左边画外的记者，正在接受现场采访。左下画外伸来一只记者的手，拿着一根无字无台标的朴素黑色海绵头采访话筒，斜向她下巴下方，保持适当距离，不挡住脸，记者本人在画外。她刚说起这些来买书的小朋友让她想起自己的孩子小时候，眼角带着温和的笑纹，嘴唇自然微张说话中，姿态从容松弛，目光看记者，不看镜头。
+最关键的右侧中景清楚讲述一场热闹的小对话。距离她身后约两三米，树下摆着堆满二手儿童读物的浅色长折叠桌，一家四人在书摊边陪两三个来买书的小学生聊天。父亲林海是图3里额头高、灰黑短发向后梳、两鬓花白、脸庞宽厚的年长中国男人，穿朴素的藏蓝薄夹克和白色翻领衫，在右半幅的中间俯下身子，含笑认真听一个仰头说话的小男孩讲他手里打开的彩色图画书，两人有清楚的视线交流。林海旁边是他三个孩子，一男两女，面容和图4完全对应。蓝灰色连帽卫衣的黑发少年林晨侧过身在父亲身旁笑着听，米白麻花毛衣、微鬈发、细框眼镜的林心雨弯下腰指给扎马尾的小女孩看一本翻开的绘本，浅紫卫衣、黑色长直发的林画手里拿着另一本书加入小女孩的谈话。孩子们在桌子靠近镜头一侧，侧背向镜头，仰头回应。父亲与三个子女在右边错落有致，四人的侧脸和表情可辨，姿势不同，人物没有重复，不要多出其他家人。谁都没有在看镜头，不站成一排，不是集体合影。
+自然的社区小院白天光线，树木、米白色廊柱、纸箱和旧书堆，色调和图1匹配。普通新闻摄影师用 35mm 镜头 f/8 中等偏大景深现场抓拍，人在同一真实环境里，前景面孔最清晰，背景人物仅轻微柔化，务必看得清谁在跟谁说话和书本，避免背景融成散景。真实皮肤质感和年龄，柔和阴影，曝光自然，无影棚感。不要拼图，不要人像抠贴，不要大字、字幕、新闻条、台标、水印、可读品牌和文字。
+
 campus-host-2019.webp
 Identity reference: ../portraits/lin-yi-id.webp
 2019 年 9 月，中国一所普通大学的迎新节目，论坛楼主坐在礼堂后半部靠过道的座位，隔着许多排同学用当年的普通手机举起来随手拍一张，横幅 3:2 单张写实照片。严格远景：最前方是几排层叠的后脑勺、椅背和一条走道，二十多米外看见完整木舞台，深红幕布打开，暖色顶灯，朴素的校内活动氛围。舞台前缘稍偏左，唯一拿话筒的男主持林一正在朝台下报幕，一手拿黑色话筒送到唇边，另一手拿小张节目单。白长袖衬衫、深色长裤、平底鞋，瘦高、利落黑短发，十八岁中国大学新生，参考图只用于该人物眉眼与黑发轮廓。主持人从头到脚完整，约占画面高度的五分之一，在小图里也能读出拿麦的动作。后排拍摄带来的轻微遮挡、数码噪点和一点点手抖，像新生群转存下来的照片。避免夸张舞台特效、演唱会效果、大字横幅、可读姓名、logo、水印、手机界面、日期、拼贴和前景人像特写。
@@ -67,3 +79,74 @@ Use case: compositing, photorealistic historical-scene. Image 1 gives faces for 
 family-community-day-v2.webp
 Identity / edit references: family-community-day.webp, ../portraits/wang-duoli-v2.webp
 Use case: precise-object-edit and identity-preserve. Image 1 is the exact photograph to edit. Image 2 is the updated casting for Wang Duoli, the adult woman only at the FAR LEFT of image 1. Replace ONLY that far-left woman's facial features and hair with the more youthful elegant side-parted woman in image 2. Adjust her cardigan to a tasteful slightly sleeker burgundy knit, maintaining her original shoulders, pose, hand position, height, light and same role/warm small smile in the candid group photograph. The young man and two young women must remain as they are in image 1 with their exact identities, eyes, glasses, clothing, position and expressions; keep their faces and relative order. Preserve the existing background, donation boxes, framing, print look, and lighting; exactly four people same positions, in a landscape 3:2 photo, preserve the event. No added lettering, marks, posing, or effects.
+
+weekend-empty-seat.webp · 内置 ImageGen 独立提示词
+Realistic unretouched Chinese entertainment tabloid news photograph, horizontal 3:2 composition, medium close-up candid, taken in the front row at a Jinghai business conference in May at a large Chinese hotel, caught mid-motion with a press photographer's long lens and direct on-camera flash. One empty deep burgundy padded conference chair faces the viewer in the middle of an otherwise occupied front row behind a long table dressed with dark red velvet. The newsworthy split second: from the right edge a cropped conference organizer in a black business suit reaches in with ONE hand and is lifting a small red folded tent nameplate off the table, so we see its plain red BACK at a steep angle in front of the empty spot, its printed side turned away from us. NO visible letters on the card. On the table in front of the empty chair are one neat white lidded porcelain teacup, an unopened mineral water bottle and a slim black gooseneck conference microphone; in the adjoining seats on both far edges only parts of two older East Asian businessmen in dark suits are visible, turned toward the stage, faces cropped. Unidentifiable attendees in rows in deep soft focus behind the chair, warm gold and amber ballroom lights. Strong physical details, real cloth folds, messy candid newswire framing, genuine sudden flash reflections, slightly grainy and a little underexposed, no posed faces. Horizontal, full-bleed, shot at seated eye level from the press pit, keep the empty chair and hand holding the plaque prominent. No legible text anywhere, no date stamp, no graphics, no watermark, no collage, no border.
+
+weekend-stakeout.webp · 内置 ImageGen 独立提示词
+Make a single wide 2:1 landscape Chinese tabloid photojournalism photograph, spontaneous and tactile with real camera artifacts. An evening press stakeout in the rain OUTSIDE a Chinese billionaire's corporate headquarters, a contemporary medium-height glass office building with bronze vertical mullions on a harbor waterfront in fictional Jinghai. Twilight, deep cobalt blue sky, inviting amber lobby behind the reflective glass, real cool humid air, rain illuminated by flash. Candid over-the-shoulder shot from WITHIN a small crowd of five or six Chinese entertainment news photographers and reporters, seen mostly FROM BEHIND at the bottom of the frame, aiming telephoto lenses up at the entrance. A wet black umbrella on the far left, one close professional camera with rain cover and top light in the right foreground, microphones and heads varied and natural. The subject is the glaring empty glass entrance and warmly lit revolving doors framed in the gap between the people, with wet stone pavement and taillight reflections leading to it; a dark unmarked sedan pulling away out of frame on one side. No celebrity, no one has come out. A hint of the harbor cranes and harbor city lights across the water on the left. Street level, slight unposed tilt, rough high ISO newspaper texture and highlights, droplets, one off-camera flash reflecting in the windows. Credible documentary newswire photo, no Hollywood stylization, no illustration or collage. NOT a TV studio. No text, signage, readable plates or logos, no date stamp, no watermark or borders.
+
+duoli-envelope-v2.webp
+原图 duoli-envelope.webp
+图一为编辑原图，用作虚构推理游戏的报纸配图。仅修改白色标签第三行的病案号，替换成「病案号 HM-738621」，六位数字依次为 7、3、8、6、2、1。标签上最终只有三行黑色印刷字，依次是
+京海惠民医院
+王多丽
+病案号 HM-738621
+文字要准确清晰，第三行略收紧以完整容纳号码，与原图相同的黑色字体、居中对齐、纸纹与透视。保留原照片的横向 3:2 构图、完整的手、牛皮纸袋、封绳、标签位置和大小、背景、光影与颜色。不要增加任何其他文字或标记。
+
+duoli-records-window.webp
+为虚构悬疑游戏里的《京海晚报》拍一张可信的医院现场偷拍新闻照片，横向 3:2，单张完整的黑白纪实照片，保留灰阶和医院冷白日光灯下的真实细节。画面必须像记者隔着几排等候的病患，从走廊一侧的门缝里无意抓到的一个瞬间。用中长焦，视点在站立人眼略偏高的位置，从领取人身后略偏右拍向医院病案复印窗口。画面稍微歪了一点，左边缘有一小块极虚的深色门框遮挡，右下角有路过的人很虚的肩膀挡住一角。略有高感光颗粒，低调的曝光，有距离、有遮挡，生动的真实现场摄影，没有人意识到相机存在。
+画面左半边的主要人物为一名普通的中年家属，深色薄夹克，短黑发。只拍他后脑勺、后颈和整个背影，肩膀微微下垂，低着头向玻璃窗口靠近，完全看不到正脸、侧脸或玻璃反射里的脸。镜头和他有几米距离，取到腰际。玻璃隔断下方递件口，里面的工作人员只露出一截白色袖子和手，正把一叠复印资料推到他面前，他伸手去接。窗口外侧有磨损的浅色台面、带弹簧线的签字笔、几张普通表格、塑料托盘，背景是虚化的办公隔断和文件夹。真实自然，不摆拍，不要拍到任何人的五官。
+关键细节：复制病历的普通牛皮纸档案袋斜躺在台面那叠资料上，从右上向左下传递，纸袋正常大小，占整幅照片宽度约四分之一到三分之一，在画面中间略靠右偏下方，被手遮住一小角。它平放在柜台上，与桌面保持合理透视，字朝向领取人，顺着拍摄方向正着可读。不要举起来展示，不要档案袋特写。焦点落在手递资料的平面，保留纸袋表面小字的清晰度。袋面有一张普通医院的白色条形码不干胶标签，小号黑体机打字，横的，只有以下内容，从上往下依次为「京海惠民医院」「王多丽」、一排细密条形码和条形码正下方的「HM-738621」。特别注意英文编号大写 H M 连字符 7 3 8 6 2 1，准确印成 HM-738621。标签只是抓拍里偶然拍到的细节，在原图放大时能清楚看见，不在画面中央。除此以外的文字只是一片琐碎的灰色模糊印刷纹理。画面无醒目的标牌、无任何图解、无标题和时间水印，无红圈箭头，无取景器边框，无暗角特效。
+
+京海晚报 · 王多丽在手术中去世 · 现场图集（内置图片生成）
+
+duoli-outpatient.webp （参考 homepages/huimin-outpatient.webp）
+成片为一张独立的横向 3:2 黑白新闻照片，约 1536×1024，虚构的中国京海市，2026 年四月。《京海晚报》随新闻刊登的现场抓拍。现实主义新闻摄影，普通阴天，自然灰阶，轻微高感光黑白颗粒，细节清楚但没有修图感，真正国内城市老公立医院里寻常的一天。远处无意间拍到的瞬间，记者与人物保持距离，没有人面朝镜头，人物以背影或被挡住的侧后方为主。避免摆拍、商业宣传片、煽情、刻意的恐怖元素、取景器边框、照片拼贴、画外字、水印、时间戳和醒目品牌。不要有其他照片里那张带病案号的白色标签。
+图一为医院建筑设定参考。用完全不同的侧向取景，从马路对面的公交站后面，隔着车辆举起长焦，略仰拍向这栋门诊楼，建筑立面的灰色小瓷砖、横向窗组、方形石材雨棚和左侧无障碍坡道忠实于参考图。远景全貌，视线沿车道斜望入口，入口在右边三分之一处，门头上保留原来的三个大字「门诊楼」，不要加医院名字。近处下沿被一辆驶过的小轿车虚焦的车顶遮去一点。树枝和行道树构成自然边缘，台阶上有少数穿薄外套的成年病人、陪诊的老人和护工正进出，有人推轮椅。散布在不同位置，人物很小。没有临时横幅和警戒线。
+
+duoli-staff-arrival.webp
+成片为一张独立的横向 3:2 黑白新闻照片，约 1536×1024，虚构的中国京海市，2026 年四月。《京海晚报》随新闻刊登的现场抓拍。现实主义新闻摄影，普通阴天，自然灰阶，轻微高感光黑白颗粒，细节清楚但没有修图感，真正国内城市老公立医院里寻常的一天。远处无意间拍到的瞬间，记者与人物保持距离，没有人面朝镜头，人物以背影或被挡住的侧后方为主。避免摆拍、商业宣传片、煽情、刻意的恐怖元素、取景器边框、照片拼贴、画外字、水印、时间戳和醒目品牌。不要有其他照片里那张带病案号的白色标签。
+图一仅作为医院建筑背景的参考，建筑退到虚焦的右上角。本张是树边斜后方偷拍的到院瞬间，长焦镜头越过路边矮灌木，远处一辆普通深色公务商务车停在门诊楼外，右后侧滑门敞开，车尾和车牌出画。车旁三位中国成年人正在下来或刚走出几步。林氏集团来帮忙的女职员，三十岁左右黑发扎低马尾、浅灰色短风衣、深色长裤、黑色挂绳工牌，手臂抱着深色文件夹快步朝台阶走；另一位男职员短发、深色西服白衬衣不打领带，手提公文包，正在帮后面的深色夹克中年家属扶着车门。只见他们的背影、侧后影，彼此错开站位，无正脸，抓拍到真实的动作。车门上有很小的朴素白字「林氏集团」和下排 LIN GROUP，字形正确并和车身透视吻合，严禁其他车身字。不要影视保镖的排场，平常工作日的办事人员。
+
+duoli-lobby.webp
+成片为一张独立的横向 3:2 黑白新闻照片，约 1536×1024，虚构的中国京海市，2026 年四月。《京海晚报》随新闻刊登的现场抓拍。现实主义新闻摄影，普通阴天，自然灰阶，轻微高感光黑白颗粒，细节清楚但没有修图感，真正国内城市老公立医院里寻常的一天。远处无意间拍到的瞬间，记者与人物保持距离，没有人面朝镜头，人物以背影或被挡住的侧后方为主。避免摆拍、商业宣传片、煽情、刻意的恐怖元素、取景器边框、照片拼贴、画外字、水印、时间戳和醒目品牌。不要有其他照片里那张带病案号的白色标签。
+医院门诊大厅全景，从二层楼梯平台斜向下拍，左下角虚焦栏杆掠过画面。楼下有零散的二十几位患者和家属，穿春季夹克、针织开衫，一位老人推着轮椅经过，有些人在不锈钢联排座椅上等候，有些分散在自助机前，靠墙是一排普通的挂号窗口，形成一组有生活气的动线。大理石地面上有从侧窗透进来的日光。真实的公共空间，有杂物、旧墙角，松散抓拍，不刻意突出任何人。不要任何醒目文字，无特写。
+
+duoli-records-window.webp （以上一版取件照为基础，校正标签）
+图一为修改目标，一张虚构新闻摄影配图。保持原来这张黑白照片的机位、人物背影、手、资料袋、背景、空间和图像颗粒。只精确校正牛皮纸袋右侧贴纸区域。希望贴纸大约比现在的宽高各增加四成，依旧处在纸袋右边，贴合纸袋透视。提高此处打印的清晰度，用清楚、规整、略有留白的黑色无衬线印刷体。上两行是「京海惠民医院」、「王多丽」，其下为一排细窄的条形码，条形码下印一行清晰端正的数字和字母，逐字是：
+HM-738621
+这是本次修改重点。英文大写 H M，短横线，数字七、三、八、六、二、一（7 3 8 6 2 1），尤其是第二位数字 3 的两道弧线要向左敞开，六个数字可清晰无歧义地辨认。只在纸袋标签上保留这些文字，不能加任何画外文字。切勿改变原照片取景和整张3:2横构图，原样保留只拍到领取人背影的偷拍感。
+
+duoli-paperwork.webp （参考 duoli-staff-arrival.webp）
+成片为一张独立的横向 3:2 黑白新闻照片，约 1536×1024，虚构的中国京海市，2026 年四月。《京海晚报》随新闻刊登的现场抓拍。现实主义新闻摄影，普通阴天，自然灰阶，轻微高感光黑白颗粒，细节清楚但没有修图感，真正国内城市老公立医院里寻常的一天。远处无意间拍到的瞬间，记者与人物保持距离，没有人面朝镜头，人物以背影或被挡住的侧后方为主。避免摆拍、商业宣传片、煽情、刻意的恐怖元素、取景器边框、照片拼贴、画外字、水印、时间戳和醒目品牌。不要有其他照片里那张带病案号的白色标签。
+参照照片是同日稍早在院外拍到的一行人。现在换到门诊楼内另外一处，换构图、换动作。只延续参照图中穿浅灰短风衣、低马尾、细框眼镜、深裤、黑色文件夹的中国女员工，与穿深色夹克的中年男家属。室内侧后方中远景，穿浅风衣的女员工工作牌自然垂在胸前，正弯腰在靠窗的矮写字台上给家属指一指表格要填的地方，黑色文件夹敞开放在旁边。中年男人背对镜头在旁看表，手里拿着笔，严格只拍到他的背影。站得自然，视线只看台面。纸面很小，看不清内容。记者隔着候诊通道抓拍，右侧边缘有一小块虚焦的柱子，还有路人虚影。没有汽车、没有取件窗口，无信封。
+
+duoli-corridor.webp
+成片为一张独立的横向 3:2 黑白新闻照片，约 1536×1024，虚构的中国京海市，2026 年四月。《京海晚报》随新闻刊登的现场抓拍。现实主义新闻摄影，普通阴天，自然灰阶，轻微高感光黑白颗粒，细节清楚但没有修图感，真正国内城市老公立医院里寻常的一天。远处无意间拍到的瞬间，记者与人物保持距离，没有人面朝镜头，人物以背影或被挡住的侧后方为主。避免摆拍、商业宣传片、煽情、刻意的恐怖元素、取景器边框、照片拼贴、画外字、水印、时间戳和醒目品牌。不要有其他照片里那张带病案号的白色标签。
+光线明暗分明的中国公立医院住院楼连廊横幅全景。摄影师站在一侧的电梯厅外，画面一侧是几排空的不锈钢候诊椅，另一侧是旧铝合金窗，窗格的光落在水磨石地面上。中远处一个穿护士服、头发盘起的护士推着双层不锈钢小推车背对镜头走向拐角，身影不大，车轮一丝动态模糊。有一两位陪护坐在尽头的座椅上。医院平常的一刻，地面可见长年使用的划痕，真实克制。不要医院名称、海报大字和招牌。
+
+duoli-departure.webp （参考 duoli-staff-arrival.webp）
+成片为一张独立的横向 3:2 黑白新闻照片，约 1536×1024，虚构的中国京海市，2026 年四月。《京海晚报》随新闻刊登的现场抓拍。现实主义新闻摄影，普通阴天，自然灰阶，轻微高感光黑白颗粒，细节清楚但没有修图感，真正国内城市老公立医院里寻常的一天。远处无意间拍到的瞬间，记者与人物保持距离，没有人面朝镜头，人物以背影或被挡住的侧后方为主。避免摆拍、商业宣传片、煽情、刻意的恐怖元素、取景器边框、照片拼贴、画外字、水印、时间戳和醒目品牌。不要有其他照片里那张带病案号的白色标签。
+参考图是同一天这批人抵达院门时拍的照片。现在是稍晚，在医院另一侧的后勤出口，摄影师从路对面斜后方拍他们离开。大幅改变构图、动作与景别。画面右边同一辆黑色商务车尾部朝镜头、后备厢盖向上掀开，侧滑门关着，车尾偏侧拍、车牌被身影自然挡住。穿黑西服的中国男员工背对镜头正把一只敞口的普通纸箱搬进后备箱，箱里有折好的浅色毛毯和暖水壶。旁边参照图的低马尾、浅灰短风衣黑裤子的女员工拎一只装了生活用品的深色旅行袋，侧后身等他腾出地方，员工工作牌在胸前。左边是有旧雨篷的医院侧门和几辆停放的电动车。远景，日常搬物品的自然瞬间，人物占画面不大，避免给人摆拍的感觉。不要新标记，避免任何可读个人资料、文件和信封。
+
+duoli-staff-arrival.webp （局部校正）
+这是一张虚构故事中的纯黑白新闻摄影。极小范围精细修图，保持 1536×1024 原画幅横向 3:2，真实灰度、原摄影机位置、构图、画面细节、光影、人物动作、随身物品、建筑与文字、车和背景、现场新闻偷拍感完全不变。仅修改浅灰色短风衣低马尾女工作人员背部。抹去她背后垂下的小工牌以及通往后背的细黑挂绳，背上没有任何挂件或带子，只留下自然的风衣背部面料、翻领、衣缝与原来腰部横向的布腰带。请不要画新的工牌。车门上的「林氏集团」和「LIN GROUP」原样保留，门诊楼招牌原样保留。不要对其他任何部分进行重绘，不要添加任何颜色。
+
+duoli-paperwork.webp （局部校正）
+这是一张虚构故事中的纯黑白新闻摄影。极小范围精细修图，保持 1536×1024 原画幅横向 3:2，真实灰度、原摄影机位置、构图、画面细节、光影、人物动作、随身物品、建筑与文字、车和背景、现场新闻偷拍感完全不变。仅修改浅灰色短风衣低马尾女工作人员背部。抹去她背后垂下的小工牌以及通往后背的细黑挂绳，背上没有任何挂件或带子，只留下自然的风衣背部面料、翻领、衣缝与原来腰部横向的布腰带。她弯腰在指导家属填表，保留她胸前下垂的那一个正常工牌，务必抹去多余的后腰处工牌。不要对其他任何部分进行重绘，不要添加任何颜色。
+
+duoli-departure.webp （局部校正）
+这是一张虚构故事中的纯黑白新闻摄影。极小范围精细修图，保持 1536×1024 原画幅横向 3:2，真实灰度、原摄影机位置、构图、画面细节、光影、人物动作、随身物品、建筑与文字、车和背景、现场新闻偷拍感完全不变。仅修改浅灰色短风衣低马尾女工作人员背部。抹去她背后垂下的小工牌以及通往后背的细黑挂绳，背上没有任何挂件或带子，只留下自然的风衣背部面料、翻领、衣缝与原来腰部横向的布腰带。请不要画新的工牌。不要对其他任何部分进行重绘，不要添加任何颜色。
+
+《育儿经》｜在幸福主义里谈教育（内置图片生成）
+
+parenting-interview.webp （参考图1：feng-ru-interview.webp，参考图2：../portraits/feng-ru.webp）
+Use case: photorealistic-editorial. 为写实剧情游戏中的虚构本地电视台京海生活台《育儿经》访谈网页，生成一张本期节目现场的正式双人采访剧照，16:9 横幅，一张独立照片。以参考图1为原镜头，剪到同一次采访同时拍摄的中央全景双人机位，延展此前被裁掉的女主持人，不能拼接。图1是地点、造型、光线和桌面道具的连续性依据，图2仅作虚构嘉宾冯如面貌、年龄和发型参考，不能穿图2的蓝衣服。
+画面左侧是图1那位约50岁的中国女性冯如，原有的黑色齐颈内扣短发、银色圆耳饰、灰豆绿色亚麻翻领七分袖衬衫，保持相同一张脸和年龄感。右侧是此前图1右端露出的主持人，约35岁中国女性，深色头发低马尾、侧分刘海别至耳后，藏青色合体西装外套、米白色圆领内搭，耳垂小珍珠耳钉。她们是两张明显不同的面孔。两人坐在同一张浅色木桌相对的两端，身体略向镜头打开，两人侧前方三分之二面孔都清晰可辨，注视彼此，主持人带着探询的微笑正在提问，冯如微笑倾听，双手自然放在摊开的笔记本前。她们之间有一台图1的小型黑色手持录音机用小支架放在桌上，冯如面前是同样的米白釉带淡绿叶花纹的水杯、打开的白纸螺旋笔记本和一支金黑色钢笔，主持人手边桌上有两叠白色家长信纸和一只淡牛皮色信封。背景依旧是图1真实课外教育机构的教室，浅色木质书架、窗边绿植、灰色教学椅，后方黑框大窗外五月绿树和明亮自然光。普通地方台母亲节教育访谈，2023年中国城市，平视腰部以上中景，纪录性新闻摄影，真实柔和自然的质感、色彩、皮肤细纹和织物纹理。禁止新增任何人和媒体标志，绝不直视镜头，画面中不要字幕、台标、可辨认的文字、水印、边框或图形。没有演播厅舞台和话筒。
+
+parenting-daughter.webp （参考图1：parenting-interview.webp，参考图2：feng-ru-interview.webp）
+Use case: photorealistic-editorial. 该图片是虚构游戏中的地方电视教育访谈《育儿经》2023年母亲节特辑。参考图1是这一场采访的中央机位，严格维持与图1的两位虚构人物是同两个人，服装、耳饰、年龄、发型、教室、桌椅、窗户、光色、座位关系与人物体型不变，拍摄同一场之后几分钟的另一台摄像机的独立节目剧照。图2是同场冯如近景照，仅用于进一步锁定面貌和造型。左边的嘉宾冯如是50岁中国女性、戴圆形耳饰、黑色齐颈内扣短发，灰豆绿翻领衬衫。右边是35岁中国女主持人，低马尾、珍珠耳钉、藏青西装配米白上衣。左边桌上放着叶纹杯、黑金钢笔和笔记本，黑色录音机放在桌子中间，主持人面前是纸张牛皮纸信封。镜头B：转到主持人这一侧的摄影机，大幅度改变相机角度与景别。85mm中近景，像节目截帧的轻微过肩镜头，主角是冯如。由右前方对准她的脸，她占画面左边近三分之二，胸口以上，图2那张脸。主持人侧后方的头发、脸颊边缘、肩膀和低马尾在右前景适度虚焦，她转头向嘉宾，看出在同冯如笑。正聊到小女儿冯萍吵着要把午睡的时间要回来，冯如说到一半真情流露地笑出了声，身体略微前倾，眼尾笑纹明显，张嘴自然露齿，一只手俏皮地在自己胸前轻轻比划。抓住母亲模仿孩子语气时的那一瞬间，私下亲切，温暖，有生活气息。留出自然头顶空间，尽量不拍桌面。背景重点是角落的书架和绿植，真实柔和虚化。单幅横构图16:9，纪实新闻摄影，保有真实肤质、皱纹和自然光。不能看镜头，不能添加别的人、字幕、台标、水印、标题、边框、画中画，不能拼图。
+
+parenting-letters.webp （参考图1：parenting-interview.webp，参考图2：feng-ru-interview.webp）
+Use case: photorealistic-editorial. 该图片是虚构游戏中的地方电视教育访谈《育儿经》2023年母亲节特辑。参考图1是这一场采访的中央机位，严格维持与图1的两位虚构人物是同两个人，服装、耳饰、年龄、发型、教室、桌椅、窗户、光色、座位关系与人物体型不变，拍摄同一场之后几分钟的另一台摄像机的独立节目剧照。图2是同场冯如近景照，仅用于进一步锁定面貌和造型。左边的嘉宾冯如是50岁中国女性、戴圆形耳饰、黑色齐颈内扣短发，灰豆绿翻领衬衫。右边是35岁中国女主持人，低马尾、珍珠耳钉、藏青西装配米白上衣。左边桌上放着叶纹杯、黑金钢笔和笔记本，黑色录音机放在桌子中间，主持人面前是纸张牛皮纸信封。镜头C：换成冯如这边的右向反打摄像机，镜头从冯如身旁朝女主持人拍过去。采用稍偏侧面的双人中景，画面中心偏右对焦在图1女主持人的正面偏左三分之二脸上和她手拿的白色信纸。她低头看向手中的一张横向带有折痕的普通白色A4家长来信，微张嘴认真念出内容，双手自然托在纸的下端，纸略斜朝向她，背面朝向镜头，没有可读内容。右边的她不再笑，表情温和而认真。左侧的冯如露出完整的侧脸轮廓，微微虚焦，面对主持人在认真听，眉心略蹙，收起笑容。拍到部分桌面和录音笔，远景可见窗后绿树、灰色教学椅。像电视台摘录的一瞬间，不能和参考图同构图。单幅横构图16:9，纪实新闻摄影，保有真实肤质、皱纹和自然光。不能看镜头，不能添加别的人、字幕、台标、水印、标题、边框、画中画，不能拼图。

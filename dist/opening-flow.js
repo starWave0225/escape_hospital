@@ -3,10 +3,10 @@
 // Shared by the public records, family albums and the two verification calls.
 const openingFacts = Object.freeze({
   yiBirthday: "20010316",
-  slogan: "让每个孩子都有勇气发问",
-  adminUser: "adminlbl",
+  slogan: "让每个孩子，享受平等教育",
+  adminUser: "rsrzrcj", // 人生若只如初见
   accidentDate: "20231019",
-  medicalPass: "JH-CARE-0512",
+  medicalPass: "pleasehelp",
 });
 const openingPhones = {
   qufamily:{title:"曲连杰家属",phone:"63041719",summary:"寻人启事 · 家属留电"},
@@ -14,7 +14,7 @@ const openingPhones = {
   liyi: {title: "林一", phone: "62910316", summary: "校友活动登记的联络号码。", unanswered: true},
   linchen: {title: "林晨", phone: "62650471", summary: "社区活动联络号码。", unanswered: true},
   xinyu: {title: "林心雨", phone: "62650829", summary: "社区活动联络号码。", unanswered: true},
-  linhua: {title: "林画", phone: "62651037", summary: "社区公益日登记的联络号码。", initial: "你好，我是 Katty。林画现在不在国内，她把这部手机留给我了。请问你是哪位？"},
+  linhua: {title: "林画", phone: "62651037", initial: "你好"},
 };
 
 function installOpeningEntrances(sites) {
@@ -25,7 +25,7 @@ function installOpeningEntrances(sites) {
   sites.clinical.pages.operation = {
     title: "王多丽 · 四月手术调查摘要", indexed: false,
     blocks: [
-      ["fields", [["事故调查编号", "HM-0418"], ["登记单位", "京海惠民医院"], ["手术日期", "2026 年 4 月 18 日"], ["关联术前复核件", "QD-0418"]]],
+      ["fields", [["病案号", wangDuoliRecordNumber], ["登记单位", "京海惠民医院"], ["手术日期", "2026 年 4 月 18 日"], ["关联术前复核件", "QD-0418"]]],
       ["p", "原定麻醉医师为李鹤铭。术前变更单记载，应家属林海要求，麻醉医师改为曲连杰。"],
       ["p", "王多丽女士在手术中死亡。曲医生因履职失当被停职。"],
       ["link", "返回事故公示查询", "clinical/inquiry"],
@@ -45,25 +45,16 @@ function installOpeningEntrances(sites) {
 }
 
 function openingArchivePassword() {
-  return "jcszsrr";
+  return "hsqfbhs"; // 何事秋风悲画扇
 }
 
-function enterBolanAccount(username, password, destination = "archive") {
-  if (username !== openingFacts.adminUser.toLowerCase()) return false;
-  const regular = openingArchivePassword();
-  if (password === regular) {
-    setArchiveSession(false);
-    openingProgress.companySignedIn = true;
-    save();
-    const route = getRoute();
-    goBrowser(route.section === "company" && route.id === "workspace" ? location.hash : "#company/workspace");
-    return true;
-  }
-  if (password !== Array.from(regular).reverse().join("")) return false;
-  setArchiveSession(true);
-  archiveAccessed = true;
+function enterBolanAccount(username, password) {
+  if (username !== openingFacts.adminUser || password !== openingArchivePassword()) return false;
+  setArchiveSession(false);
+  openingProgress.companySignedIn = true;
   save();
-  goBrowser("#" + destination);
+  const route = getRoute();
+  goBrowser(route.section === "company" && route.id === "workspace" ? location.hash : "#company/workspace");
   return true;
 }
 
@@ -73,23 +64,27 @@ function renderCompanyAccount(body) {
   const form = node("form", "", "lookup-form");
   const reply = node("p", "", "web-reply");
   reply.setAttribute("role", "status");
-  const photo = officePhoto("office-login", "港口办公室里正在交谈的三个人");
+  const photo = officePhoto("office-login", "港口办公室里员工正在交谈");
   const panel = node("div", "", "office-login-panel");
   panel.append(photo, form);
-  form.append(name.field, password.field, button("进入办公室", "submit"), reply);
+  form.append(name.field, password.field, button("进入内部办公系统", "submit"), reply);
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (enterBolanAccount(credentialValue(name.input), credentialValue(password.input))) return;
     reply.textContent = "账号或密码错误，请重新输入。";
     photo.classList.add("watching");
-    photo.setAttribute("aria-label", "照片里的人面无表情地望向镜头");
+    photo.setAttribute("aria-label", "？？？");
   });
   body.append(panel);
 }
 
+function matchesWangDuoliRecord(value) {
+  return value.normalize("NFKC").trim().toUpperCase().replace(/^HM[\s-]*/, "HM-") === wangDuoliRecordNumber;
+}
+
 function renderClinicalInquiry(body, params) {
   const form = node("form", "", "lookup-form");
-  const field = loginCredential("clinical-inquiry-number", "事故调查编号");
+  const field = loginCredential("clinical-inquiry-number", "病案号");
   const code = params.get("code") || "";
   field.input.value = code;
   form.append(field.field, button("查询公示", "submit"));
@@ -99,12 +94,12 @@ function renderClinicalInquiry(body, params) {
   });
   body.append(form);
   if (!code) return;
-  if (/^HM[\s-]*0418$/iu.test(code.normalize("NFKC"))) {
+  if (matchesWangDuoliRecord(code)) {
     openingProgress.operationMatched = true;
     save();
-    body.append(link("HM-0418 · 王多丽手术调查摘要", "clinical/operation"));
+    body.append(link(wangDuoliRecordNumber + " · 王多丽手术调查摘要", "clinical/operation"));
   } else {
-    const feedback = node("p", "未找到这份公示。请核对来函或报道配图上以 HM 开头的调查编号。", "web-reply");
+    const feedback = node("p", "未找到这份公示。请核对来函或报道配图上以 HM 开头的病案号。", "web-reply");
     feedback.setAttribute("role", "status");
     body.append(feedback);
   }
@@ -123,7 +118,7 @@ function renderClinicalLogin(body) {
     if (authorized) {
       feedback.replaceChildren();
       if (key.input.value.trim() === "王多丽") feedback.textContent = "京海惠民医院 · 住院档案一份。请输入病案号查阅。";
-      else if (/^HM[-－]?0418$/i.test(key.input.value.trim())) {
+      else if (matchesWangDuoliRecord(key.input.value)) {
         openingProgress.operationMatched = true;
         save();
         if (getRoute().id === "operation") render(true);
@@ -140,54 +135,48 @@ function renderClinicalLogin(body) {
 }
 
 function kattyCall(scene) {
-  const speaker = "Katty";
+  const speaker = phoneSpeakers.linhua.name;
   function verified() {
     scene.say(speaker, [
-      "地址对得上。画画没去那里。她是我和林海的女儿。",
-      "出国前她也有过那些症状。这里面有些事我还说不清，你多小心。",
-      "她托我复核家属档案，给我开了只读权限。你帮我查查林一有没有登记。",
-      "医疗门户的查阅口令是 " + openingFacts.medicalPass + "。",
+      "我并不知道你是谁",
+      "至少，林画现在是安全的",
+      "我并不关心，那些事，我只希望林画能够免于灾难",
+      "如果你有意去营救其他人，我也会给你一些帮助",
     ], () => {
-      scene.choice("打开京海医疗门户", () => { endContactCall(); openTab("clinical/login"); });
+      if (!openingProgress.journal?.katty) {
+        CaseDesk.collect("katty", "林画号码发来的短信", "医疗门户的密钥是 " + openingFacts.medicalPass, "contacts/linhua");
+        playDesktopNoticeChime();
+      }
+      scene.showMessage(linHuaSmsScreenshot());
     });
   }
-  function askAddress() {
-    scene.say(speaker, [
-      "那份转介单，国内办公室和我各留了一份。",
-      "我只问你一件事。原定接收林画的那家医院，地址写的是哪里？",
-    ], () => {
-      if (openingProgress.huaReferralRead) {
-        const form = node("form", "", "call-answer");
-        const planned = loginCredential("hua-hospital", "原定接收地址");
-        const feedback = node("p");
-        feedback.setAttribute("role", "status");
-        form.append(planned.field, button("告诉 Katty", "submit"), feedback);
-        form.onsubmit = event => {
-          event.preventDefault();
-          const address = credentialValue(planned.input).replace(/\s/gu, "");
-          const full = PostcodeMap.transferSites[3].address.replace(/\s/gu, "");
-          if (![full, full.replace(PostcodeMap.region, ""), full.split("区").at(-1)].includes(address)) {
-            feedback.textContent = "Katty：“和我手里这份对不上。你再看一下街道和门牌。”";
-            planned.input.focus();
-            return;
-          }
+  function checkReferral() {
+    if (!openingProgress.huaReferralRead) {
+      scene.say(speaker, ["你知道林画身上发生了什么吗？"], () => {
+        scene.choice("我去查查，稍后再打给你", scene.hangUp);
+      });
+      return;
+    }
+    scene.playerSays("我已经知道林家的事", () => {
+      scene.say(speaker, ["我需要你告诉我，原定接收林画的那家医院，地址写的是哪里？"], () => {
+        const hospital = PostcodeMap.transferSites[3];
+        const address = hospital.name + "，" + hospital.address;
+        scene.choice(address, () => {
           openingProgress.kattyVerified = true;
           save();
-          verified();
-        };
-        scene.controls.append(form);
-      }
-      scene.choice("我去查查，稍后再打给你。", scene.hangUp);
+          scene.playerSays(address, verified);
+        });
+      });
     });
   }
   if (openingProgress.kattyVerified) return verified();
-  if (openingProgress.kattyAsked) return askAddress();
-  const question = "林一在网上求救。你能帮我联系林画吗？";
-  scene.say(speaker, ["你好，我是 Katty。", "林画现在不在国内，她把这部手机留给我了。请问你是哪位？"], () => {
+  if (openingProgress.kattyAsked) return checkReferral();
+  const question = "林画，你的哥哥林一正在网上求救，你能帮忙吗？";
+  scene.say(speaker, [WebContacts.linhua.initial, "请问你是哪位？"], () => {
     scene.choice(question, () => {
       openingProgress.kattyAsked = true;
       save();
-      scene.playerSays(question, askAddress);
+      scene.playerSays(question, checkReferral);
     });
   });
 }

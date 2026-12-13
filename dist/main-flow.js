@@ -7,8 +7,8 @@ const mainRoutes = {
   campus:Object.keys(webSites.campus.pages).join(" "),
   places:" buns white-tea",huimin:" east-entrance lost-found honours-2023",people:Object.keys(webSites.people.pages).join(" "),
   company:" about business announcements community brothers family statement representative health education offices team admin workspace",
-  press:" lin-hai feng-ru wang-duoli lin-family",weekend:" curse missing",radio:" credits",
-  feng:" founder classroom questions",parenting:"",alumni:"spring-volunteers",school:" transfer-thread",
+  press:"wang-duoli",weekend:" curse missing",radio:" credits",
+  feng:"",parenting:"",alumni:"spring-volunteers",school:" transfer-thread",
   blog:"fengping fengru ping-albums ping-public ping-music ping-board ping-family ping-diary ping-brother ping-hidden ping-letters",
   archive:" login hospital-slip transfer calls diagnosis",
   clinical:["", "directory", ...Object.keys(hospitalProfiles), "login", "operation", "hai", "chen", "xinyu", "hua", "ru"].join(" "),
@@ -32,7 +32,7 @@ const patientFiles = {
   xinyu:["林心雨","HB-0512","短时记忆异常","05.12　沿用家属照护安排。复评报告单送林博览。","06.30"],
   hua:["林画","BJ-0512","间歇性眩晕","原定接收。海外办公室撤回转介，独立诊疗。签收栏空白。","—"],
   ru:["冯如","FR-0312","间歇性记忆缺失","03.12　复诊一次。处方覆盖当期及此后三个疗程。本人签领当期，余三期代领。"],
-  operation:["王多丽","HM-0418"],
+  operation:["王多丽",wangDuoliRecordNumber],
 };
 const familyRecords = Object.entries(patientFiles).slice(0,4);
 const callLog = "曲医生　63170418\n04.17　21:06　去电\n04.19　00:12　来电";
@@ -66,24 +66,19 @@ const graduationPosts = [
   ["06.12", "冯萍", "踢飞那张也有，单独发你哈哈哈。"],
   ["06.12", "周遥（楼主）", "先把这几个人填的表放下面了，后面的接着填。大家毕业了也要常联系"],
 ];
+// 通讯录只展示网址。除冯萍的博客外，同学的网址均为占位。
 const graduationDirectory = [
-  ["周遥", "school/zhouyao", "周五的球我带。谁把上回借走的打气筒也捎上？"],
+  ["周遥", "school/zhouyao"],
   ["许栩"],
   ["秦朗"],
-  ["叶嘉宁", "school/jianing", "上周在车棚捡的那只小橘，今天终于肯从洗衣机底下出来吃饭了。"],
+  ["叶嘉宁", "school/jianing"],
   ["冯萍", "blog/fengping"],
   ["周宜"],
   ["梁子昂"],
   ["田恬"],
-  ["陆鸣", "school/luming", "《晴天》前奏练了一个星期。明明一个人弹挺顺，一按录音就错。"],
+  ["陆鸣", "school/luming"],
   ["章悦"],
 ];
-for (const [name, route, note] of graduationDirectory) {
-  if (!note) continue;
-  const [, id] = route.split("/");
-  webSites.school.pages[id] = mainPage(name + "的个人主页", [["p", note]]);
-  mainRoutes.school += " " + id;
-}
 webSites.school.pages["transfer-thread"] = mainPage("毕业纪念册｜同学交流", [
   ["messages", graduationPosts.map(([date, author, message], index) => [date, (index + 1) + " 楼 · " + author, message])],
 ]);
@@ -141,34 +136,17 @@ function officeSupplement(sheet,file) {
     });
   }
 }
-function privateExit(leave) {
-  const d=node("dialog","","private-exit");
-  const yes=button("认确"), no=button("消取");
-  d.append(node("p","shbfqsh"),yes,no);
-  yes.onclick=()=>{d.close();leave()};
-  no.onclick=()=>{
-    d.replaceChildren();
-    const input=entryForm(d,"密码","进入",(value,result)=>{
-      if(value!==[...openingArchivePassword()].reverse().join("")){result.textContent="口令不符";return}
-      d.close();enterBolanAccount(openingFacts.adminUser,value);
-    });
-    input.type="password";input.focus();
-    const back=button("返回");back.onclick=()=>d.close();d.append(back);
-  };
-  d.onclose=()=>d.remove();
-  document.body.append(d);d.showModal();
-}
 function medicalQuery(body) {
   const p=openingProgress;
   const field=entryForm(body,p.clinicalOpen?"姓名或病案号":"档案查阅口令",p.clinicalOpen?"查询":"验证口令",(value,result)=>{
     if(!p.clinicalOpen){
-      if(value.toUpperCase()===openingFacts.medicalPass){p.clinicalOpen=true;save();render(true)}
+      if(value.toLowerCase()===openingFacts.medicalPass){p.clinicalOpen=true;save();render(true)}
       else result.textContent="缺少查阅权限。请输入门户口令。";
       return;
     }
     for(const [id,[name,code]] of Object.entries(patientFiles)){
       if(value===name){result.textContent=name+" · 登记一份，请输入对应病案号。";return}
-      if(value.toUpperCase()===code){
+      if(id==="operation" ? matchesWangDuoliRecord(value) : value.toUpperCase()===code){
         (p.records??={})[id]=true;
         if(id==="operation")p.operationMatched=true;
         save();result.append(link(name+" · 调阅原件","clinical/"+id));return;

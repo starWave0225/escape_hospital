@@ -25,9 +25,8 @@ const GameSaves = (() => {
   }
 
   function clearSession() {
-    const archiveKeys = new Set(["escape-hospital-archive-session-v2"]);
     for (const name of Object.keys(sessionStorage)) {
-      if (name.startsWith("escape-browser:") || slotKeyIn(name, archiveKeys)) sessionStorage.removeItem(name);
+      if (name.startsWith("escape-browser:")) sessionStorage.removeItem(name);
     }
   }
 
@@ -50,11 +49,11 @@ const GameSaves = (() => {
     const journal = progress.journal || {};
     if (journal.visits || Object.keys(patientFiles).some(id => journal["clinical/" + id])) return chapters[5];
     if (progress.clinicalOpen || progress.package || pages["weekend/missing"]) return chapters[4];
-    if (progress.companySignedIn || data.archiveCredentialsVerified || pages["company/workspace"] || progress.kattyVerified) return chapters[3];
-    if (pages["people/feng-ru"] || pages["press/feng-ru"] ||
+    if (progress.companySignedIn || data.archiveAccessed || pages["company/workspace"] || progress.kattyVerified) return chapters[3];
+    if (pages["people/feng-ru"] ||
         ["feng", "parenting", "school", "blog", "alumni", "radio"].some(site => sites.has(site))) return chapters[2];
     if (data.forumStep || progress.kattyAsked || Object.keys(careerProfiles).some(id => pages["career/" + id]) ||
-        pages["weekend/curse"] || pages["press/wang-duoli"] || pages["press/lin-hai"] || pages["press/lin-family"] ||
+        pages["weekend/curse"] || pages["press/wang-duoli"] ||
         ["places", "huimin", "people", "clinical", "company", "directory", "campus"].some(site => sites.has(site))) return chapters[1];
     return chapters[0];
   }

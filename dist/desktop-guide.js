@@ -10,8 +10,8 @@ function createDesktopGuide() {
       "输入地点或邮编，查看对应的位置。点「标记地点」，下次可以从「我的标记」找回。"],
     [document.getElementById("desktop-evidence-bag"), "档案袋",
       "发现的证据/解锁的剧情cg会自动放入此处。打开「调查线索」可以看到你收集的线索，「CG 与结局」里可以回看已解锁的CG内容。"],
-    [document.querySelector(".taskbar-apps"), "任务栏",
-      "调查进度会自动保存。点底部的图标，在不同应用间切换。"],
+    [document.querySelector(".desktop-taskbar"), "任务栏",
+      "调查进度会自动保存。点底部的图标，在不同应用间切换。点右下角的「Aa」可以调整全局字号。"],
   ];
   const dialog = node("dialog", "", "desktop-guide");
   dialog.setAttribute("aria-labelledby", "guide-title");

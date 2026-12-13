@@ -4,13 +4,13 @@ const sourceNotes = {
   identity: {
     title: "删帖备忘 · 我在替谁找人？",
     prompt: "给这段求救原文留一句来源说明。",
-    sources: [["林一的公开履历", "career/lin-yi"], ["校友活动旧图集", "press/lin-family"]],
+    sources: [["林一的公开履历", "career/lin-yi"], ["《京海周末》林家合影", "weekend/curse"]],
     options: [
       ["林一是这名夜班护士的本名。", "原帖里的人在向外求救。再看发帖账号从前写的值班琐事，两个人说的是同一种生活吗？"],
       ["北海大学的林一是林海的长子，有人借夜班账号以他的名字求救。", ""],
       ["集团出资办过校友活动，所以表叔一定值得信任。", "图注可以认人。接到求助后表叔会做什么，还要向别处核实。"],
     ],
-    saved: "旧图集里的长子和履历里的毕业生对上了。想找他熟悉的人，可以查母亲的旧节目。想知道集团会怎样处理求助，可以查家里上一次有人提出疑问时发生了什么。",
+    saved: "合影里的长子和履历里的毕业生对上了。想找他熟悉的人，可以查母亲的旧节目。想知道集团会怎样处理求助，可以查家里上一次有人提出疑问时发生了什么。",
   },
   "press-reply": {
     title: "京海晚报 · 跟进这条线索",
@@ -107,8 +107,8 @@ function renderSourceNote(body, key) {
   body.append(panel);
   if (pingClues.has(key)) {
     panel.append(node("p", note.saved, "web-reply"));
-    if (key === "identity") panel.append(tabLink("沿冯如的访谈找家人", "press/feng-ru"),
-      tabLink("查王多丽上一次问过什么", "press/duoli-inquiry"));
+    if (key === "identity") panel.append(tabLink("《育儿经》 · 冯如访谈", "parenting"),
+      tabLink("王多丽在手术中去世", "press/wang-duoli"));
     if (key === "press-reply") {
       panel.append(node("p", "随车簿按发车顺序装订，客人都隐去了姓名。司机在每一趟旁边记了随车物品。"),
         tabLink("查看林一的公开履历", "career/lin-yi"));

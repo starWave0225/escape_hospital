@@ -18,7 +18,7 @@
 }
 
 .investigation .case-page:has(.records-site) > .source-header h2 {
-  font: 750 clamp(1.4rem, 3.5vw, 2rem)/1.22 var(--sans);
+  font: 750 clamp(1.4rem, 3.5vw * var(--game-text-scale), 2rem)/1.22 var(--sans);
 }
 
 .investigation .case-page:has(.records-site) > .source-body {
@@ -220,7 +220,7 @@
 .investigation .diary-book .diary-facing-title {
   margin: .2rem 0 .7rem;
   color: #614836;
-  font-size: clamp(1.3rem, 2.5vw, 1.65rem);
+  font-size: clamp(1.3rem, 2.5vw * var(--game-text-scale), 1.65rem);
   font-weight: 500;
   line-height: 1.4;
 }
@@ -229,7 +229,7 @@
   margin: 0;
   max-width: 18em;
   color: #735744;
-  font-size: clamp(.95rem, 1.7vw, 1.15rem);
+  font-size: clamp(.95rem, 1.7vw * var(--game-text-scale), 1.15rem);
   line-height: var(--diary-rule-height);
 }
 
@@ -291,7 +291,7 @@
 .diary-page-title {
   margin: 0;
   color: #4d3526;
-  font: 500 clamp(1.55rem, 4vw, 2.23rem)/1.2 var(--diary-hand);
+  font: 500 clamp(1.55rem, 4vw * var(--game-text-scale), 2.23rem)/1.2 var(--diary-hand);
   text-wrap: balance;
 }
 .diary-page-title:focus-visible { outline: 2px solid #886548; outline-offset: .25rem; }
@@ -300,7 +300,7 @@
 .investigation .diary-book .diary-writing {
   padding: 0;
   color: var(--paper-ink);
-  font: 400 clamp(1.04rem, 2.2vw, 1.28rem)/var(--diary-rule-height) var(--diary-hand);
+  font: 400 clamp(1.04rem, 2.2vw * var(--game-text-scale), 1.28rem)/var(--diary-rule-height) var(--diary-hand);
   overflow-wrap: anywhere;
 }
 
@@ -460,7 +460,7 @@
   align-content: center;
   gap: .35rem;
   color: #4b241b;
-  font: 400 clamp(1.1rem, 3.6vw, 1.68rem)/1.12 var(--diary-hand);
+  font: 400 clamp(1.1rem, 3.6vw * var(--game-text-scale), 1.68rem)/1.12 var(--diary-hand);
   text-shadow: 0 1px #3d1b182e;
   pointer-events: none;
 }

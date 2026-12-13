@@ -37,6 +37,8 @@ const desktopNoticeClose = desktopNotice.querySelector(".desktop-alert-close");
 const browser = document.querySelector("#browser-view");
 const startMenu = document.querySelector("#desktop-start");
 const startMenuButton = document.querySelector("#start-menu-button");
+const fontSizePanel = document.getElementById("font-size-panel");
+initFontSize();
 const desktopGuide = createDesktopGuide();
 const taskbarEdge = document.querySelector("#taskbar-edge");
 const backButton = document.querySelector("#browser-back");
@@ -101,7 +103,7 @@ const virtualSites = {
   ...Object.fromEntries(Object.entries(webSites).map(([route, site]) => [site.domain, [route]])),
 };
 const legacyRoutes = {
-  family: "press/lin-family", news: "press", relay: "contacts/katty", report: "contacts/report",
+  relay: "contacts/katty", report: "contacts/report",
   airport: "evidence/pickup", hospital: "directory", messages: "evidence", group: "company",
 };
 const forumPages = new Set(["forum", "thread", "profile", "inbox"]);
@@ -129,7 +131,7 @@ let recentSearches = [];
 let ending;
 let endingContact;
 let reportComplete = false;
-let archiveAccessed = archiveSessionOpen;
+let archiveAccessed = false;
 let activeCall;
 let phoneNoticeTimer;
 let desktopNoticeTimer;
@@ -170,8 +172,8 @@ try {
   }
   if (saved) {
     if (typeof saved.saveName === "string" && saved.saveName) saveName = saved.saveName;
-    if (typeof saved.privateArchiveOpen === "boolean") setArchiveSession(saved.privateArchiveOpen);
     if (saved.openingProgress && typeof saved.openingProgress === "object" && !Array.isArray(saved.openingProgress)) openingProgress = saved.openingProgress;
+    setArchiveSession(saved.privateArchiveOpen === true);
     if (openingProgress.pages?.["thread/help"]?.title === helpThread.title) openingProgress.helpPostRead = true;
     if (saved.resumeRoute) resumeRoute = isBrowserPage(saved.resumeRoute) ? saved.resumeRoute : "#start";
     for (const route of saved.readSources ?? []) if (readingSources.has(route)) readSources.add(route);
@@ -217,7 +219,7 @@ try {
     if (Object.hasOwn(WebContacts.endings, saved.ending)) ending = saved.ending;
     if (contactIds.includes(saved.endingContact)) endingContact = saved.endingContact;
     reportComplete = saved.reportComplete === true;
-    archiveAccessed ||= saved.archiveCredentialsVerified === true;
+    archiveAccessed = archiveSessionOpen || (allFamilyPhotosMarked() && saved.archiveAccessed === true);
   }
 } catch {}
 
@@ -227,7 +229,7 @@ function save() {
   try {
     localStorage.setItem(stateKey, JSON.stringify({
       saveName, savedAt: Date.now(), privateArchiveOpen: archiveSessionOpen,
-      resumeRoute, openingProgress, readSources: [...readSources], forumStep, forumFollowed, pingClues: [...pingClues], archiveCredentialsVerified: archiveAccessed,
+      resumeRoute, openingProgress, readSources: [...readSources], forumStep, forumFollowed, pingClues: [...pingClues], archiveAccessed,
       albumAccountOpen, albumArchiveOpened, albumMessageForwarded, contactMessages, contactDrafts, ending, endingContact, reportComplete,
       correspondenceAuthorized, memorialOpened, recentSearches, knownContacts: [...knownContacts],
       savedPhoneContacts: [...savedPhoneContacts],
@@ -312,6 +314,7 @@ function addressRoute(value) {
   const query = match[3] ?? "";
   if (!id) {
     const entryPage = webSites[section]?.entryPage;
+    if (!entryPage && !mainRoute(section)) return undefined;
     return section + (entryPage ? "/" + entryPage : "") + query;
   }
   if (section === "thread" && threadById.has(id)) return section + "/" + id + query;
@@ -356,6 +359,7 @@ function searchResults(query) {
   const titles = {
     forum: HospitalForum.name, profile: HospitalForum.author + " · 公开动态",
     career: "LinkedIn 领英",
+    "company/announcements": "林氏集团｜集团公告",
     directory: "青山康宁疗养中心", map: needle + " · 地图",
   };
   return match[1].filter(mainRoute).map(route => {
@@ -1355,10 +1359,7 @@ function openTab(destination) {
   goBrowser(route);
 }
 
-function closeTab(tab, confirmed=false) {
-  if (!confirmed && /^#company\/workspace(?:\?|$)/.test(tab.route) && openingProgress.companySignedIn) {
-    privateExit(()=>closeTab(tab,true));return;
-  }
+function closeTab(tab) {
   const index = browserTabs.indexOf(tab);
   browserTabs.splice(index, 1);
   if (tab !== activeTab) {
@@ -1446,6 +1447,7 @@ function renderDesktopNotice() {
 }
 
 function render(focusHeading = false) {
+  document.querySelector(".family-viewer[open]")?.close();
   clearTimeout(desktopNoticeTimer);
   if (typeof GameHome !== "undefined" && GameHome.update()) {
     desktopGuide.close();
@@ -1511,7 +1513,7 @@ function render(focusHeading = false) {
   const inV3Site = webSites[section]?.skin && webPage;
   const inArchiveLogin = section === "archive" && Boolean(webPage) && (id === "login" || !archiveSessionOpen);
   const inAlbumLogin = section === "album" && (id === "login" || (!albumAccountOpen && ["sealed", "private", "overtime"].includes(id)));
-  const title = inArchiveLogin ? "个人档案登录"
+  const title = inArchiveLogin ? webSites.archive.pages.login.title
     : inAlbumLogin ? webSites.album.pages.login.title
     : section === "endings" && !canViewEnding(id) ? "消息回执" : webPage?.title ?? {
     start: "新标签页",
@@ -1555,14 +1557,9 @@ function render(focusHeading = false) {
   browser.classList.toggle("single-site-window", !publicBoard && !edgeHome);
   let focusTarget = heading;
   if (inArchiveLogin) {
-    const filename = id && id !== "login" ? "/" + id : "";
-    const search = params.size ? "?" + params.toString() : "";
-    focusTarget = renderArchiveLogin(page, "archive" + filename + search);
+    focusTarget = renderArchiveLogin(page);
   } else if (inPress) {
-    const newsroom = node("div");
-    page.replaceChildren(newsroom);
-    renderPressSite(newsroom, id ?? "", params);
-    focusTarget = newsroom.querySelector(".press-page-title");
+    focusTarget = renderPressArticle(page, webPage);
   } else if (inInstitution) {
     page.replaceChildren();
     focusTarget = renderInstitutionSite(page, section, id, params, content => {
@@ -1632,6 +1629,46 @@ function renderStandardPage(body, section, id, query, params, webPage) {
     renderRecordsSite(body, section, id, params, content => renderWebPage(content, section, id, params));
   }
   else body.append(node("p", "找不到这个地址。"));
+}
+
+function initFontSize() {
+  // 字号跟随本机，不随调查存档切换或清除。
+  const key = "escape-hospital-font-size";
+  const toggle = document.getElementById("font-size-toggle");
+  const choices = [...fontSizePanel.querySelectorAll('input[type="radio"]')];
+  const toolbar = browser.querySelector(".browser-chrome");
+  function apply(value) {
+    const choice = choices.find(input => input.value === value) ?? choices.find(input => input.defaultChecked);
+    choice.checked = true;
+    toggle.title = "调整字号（当前为" + choice.labels[0].textContent + "）";
+    toggle.setAttribute("aria-label", toggle.title);
+    const root = document.documentElement;
+    if (root.dataset.fontSize === choice.value) return;
+
+    // 保持正在读的段落与浏览器顶栏的距离，避免上方内容重排后丢失位置。
+    let anchor;
+    if (!browser.hidden && window.scrollY > 0) {
+      const top = toolbar.getBoundingClientRect().bottom + parseFloat(getComputedStyle(root).fontSize);
+      anchor = [...page.querySelectorAll("h1,h2,h3,p,blockquote,figure,li,tr")].find(element => {
+        const rect = element.getBoundingClientRect();
+        return rect.bottom > top && rect.top < window.innerHeight;
+      });
+    }
+    const offset = () => anchor.getBoundingClientRect().top - toolbar.getBoundingClientRect().bottom;
+    const before = anchor && offset();
+    root.dataset.fontSize = choice.value;
+    if (anchor) window.scrollBy(0, offset() - before);
+  }
+  let stored;
+  try { stored = localStorage.getItem(key); } catch {}
+  apply(stored);
+  fontSizePanel.addEventListener("change", event => {
+    apply(event.target.value);
+    try { localStorage.setItem(key, event.target.value); } catch {}
+  });
+  window.addEventListener("storage", event => {
+    if (event.key === key || event.key === null) apply(event.newValue);
+  });
 }
 
 function setStartMenu(open) {
@@ -1711,6 +1748,7 @@ for (const [panel, toggles] of panels) {
 }
 document.addEventListener("click", event => {
   if (!event.target.closest("#desktop-start, #start-menu-button")) setStartMenu(false);
+  if (event.target.closest(".taskbar-font")) return;
   const path = event.composedPath();
   for (const [panel, toggles] of panels) {
     if (panel === contactsPanel && path.includes(phoneOpener)) continue;
@@ -1720,7 +1758,7 @@ document.addEventListener("click", event => {
   }
 });
 document.addEventListener("keydown", event => {
-  if (event.key !== "Escape" || document.querySelector("dialog[open]")) return;
+  if (event.key !== "Escape" || document.querySelector("dialog[open]") || fontSizePanel.matches(":popover-open")) return;
   if (!startMenu.hidden) {
     setStartMenu(false);
     startMenuButton.focus();

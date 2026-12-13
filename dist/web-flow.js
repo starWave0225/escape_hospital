@@ -86,7 +86,7 @@ function createDiaryTalisman() {
 }
 
 function renderWebBlocks(body, blocks, section) {
-  for (const [type, text, detail, variant] of blocks) {
+  for (const [type, text, detail, variant, imageAlt] of blocks) {
     if (type === "link") body.append(siteLink(text, detail, section));
     else if (type === "phone") body.append(contactNumberField(text, detail));
     else if (type === "call") body.append(phoneCallButton(detail, text));
@@ -172,26 +172,13 @@ function renderWebBlocks(body, blocks, section) {
       if (variant) figure.dataset.variant = variant;
       const photo = node("img");
       photo.src = text;
-      photo.alt = detail;
+      photo.alt = imageAlt ?? detail;
       photo.decoding = "async";
       if (variant === "case-envelope") {
-        const zoom = button("");
-        zoom.setAttribute("aria-label", "放大照片");
-        zoom.append(photo);
-        zoom.addEventListener("click", () => {
-          const viewer = node("dialog", "", "press-zoom");
-          const close = button("关闭");
-          close.addEventListener("click", () => viewer.close());
-          const full = photo.cloneNode();
-          full.alt = "京海惠民医院 · 王多丽 · 病案号 HM-0418";
-          viewer.append(close, full);
-          figure.append(viewer);
-          viewer.addEventListener("close", () => viewer.remove());
-          viewer.showModal();
-        });
-        figure.append(zoom);
-      } else figure.append(photo);
-      if (variant !== "uncaptioned") figure.append(node("figcaption", detail));
+        photo.dataset.fullAlt = photo.alt + "资料袋标签上印有京海惠民医院、王多丽、病案号 " + wangDuoliRecordNumber;
+      }
+      figure.append(photo);
+      if (variant !== "uncaptioned") figure.append(marked("figcaption", detail));
       body.append(figure);
     } else if (type === "transfer-stub") {
       const fold = node("details", "", "archive-transfer-stub");

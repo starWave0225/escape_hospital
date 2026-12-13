@@ -29,7 +29,7 @@ function renderV3AccessNotice(body, access) {
     memorial: ["请先核验家属分享卡。", "返回纪念档案查询", "memorial"],
     rescued: ["救援交接记录尚未归档。", "拨打 110 求助"],
     truth: ["此件随调查结案材料发放。", "查看调查资料", "evidence"],
-    ending: ["目前暂无可发布的案件通报。", "返回京海晚报首页", "press"],
+    ending: ["目前暂无可发布的案件通报。", "返回京海搜索", "start"],
   }[access];
   body.append(node("p", message, "v3-access-notice"), route ? tabLink(label, route) : phoneCallButton("police", label));
 }
@@ -56,11 +56,56 @@ function renderCampusThread(body, posts) {
   body.append(floors);
 }
 
+// 《京海周末》街谈封面。合影和小图仍可点开查看无标注的原图。
+function renderWeekendFeature(container, page, params) {
+  const frame = node("div", "", "v3-site weekend-feature");
+  const article = node("article", "", "source-body weekend-paper");
+  const mast = node("header", "", "weekend-mast");
+  const [name, column, date] = page.byline.split(" · ");
+  const brand = link("", "weekend", "weekend-brand");
+  brand.setAttribute("aria-label", name + " · 周末版");
+  brand.append(node("strong", name), node("span", "JINGHAI WEEKEND"));
+  mast.append(brand, node("b", column), node("span", date));
+
+  const body = node("div", "", "weekend-story");
+  renderWebPage(body, "weekend", "curse", params);
+  for (const image of body.querySelectorAll("figure img")) image.decoding = "sync";
+  const cover = node("div", "", "weekend-cover");
+  const intro = node("div", "", "weekend-intro");
+  const heading = node("h1");
+  heading.tabIndex = -1;
+  const split = page.title.indexOf("？") + 1;
+  heading.append(node("span", page.title.slice(0, split)), page.title.slice(split));
+  intro.append(node("b", "封面直击"), heading, node("p", page.deck));
+  const collage = node("div", "", "weekend-collage");
+  const group = body.querySelector('[data-variant="weekend-cover"]');
+  const inset = body.querySelector('[data-variant="weekend-inset"]');
+  group.append(node("span", page.callout, "weekend-callout"));
+  collage.append(group, inset);
+  cover.append(intro, collage);
+
+  // 连续的现场照按原稿顺序排成一组。
+  for (const photo of body.querySelectorAll("figure")) {
+    let spread = photo.previousElementSibling;
+    if (!spread?.classList.contains("weekend-spread")) {
+      spread = node("div", "", "weekend-spread");
+      photo.before(spread);
+    }
+    spread.append(photo);
+  }
+  article.append(mast, cover, body);
+  enablePostPhotos(article);
+  frame.append(article);
+  container.replaceChildren(frame);
+  return heading;
+}
+
 function renderV3Site(container, section, id, params, title) {
   if (section === "clinical") return renderClinicalSite(container, id ?? "", params, title);
   if (section === "blog") return renderBlogSpace(container, id, params, title);
   const site = webSites[section];
   const page = site.pages[id ?? ""];
+  if (section === "weekend" && id === "curse") return renderWeekendFeature(container, page, params);
   const active = section + (id ? "/" + id : "");
   const frame = node("div", "", "v3-site");
   frame.dataset.skin = site.skin;

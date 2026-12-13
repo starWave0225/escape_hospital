@@ -1,10 +1,8 @@
 "use strict";
 
-const archiveSessionKey = GameSaves.key("escape-hospital-archive-session-v2");
 let archiveSessionOpen = false;
 let archiveAltarDialog;
 let archiveAltarSeen = false;
-try { archiveSessionOpen = sessionStorage.getItem(archiveSessionKey) === "open"; } catch {}
 
 const archiveSymbolRows = [
   "◈ ⊘ ◴ ☍ ⊚ ⊕ ⧉ ⌗ ⌕ ✉",
@@ -36,12 +34,8 @@ const archiveSymbolRows = [
 ];
 
 function setArchiveSession(open) {
-  archiveSessionOpen = open;
-  if (!open) archiveAltarSeen = false;
-  try {
-    if (open) sessionStorage.setItem(archiveSessionKey, "open");
-    else sessionStorage.removeItem(archiveSessionKey);
-  } catch {}
+  archiveSessionOpen = open && openingProgress.companySignedIn === true && allFamilyPhotosMarked();
+  if (!archiveSessionOpen) archiveAltarSeen = false;
 }
 
 function createArchiveAltarHall() {
@@ -148,52 +142,15 @@ function openArchiveAltar(fromClick = false) {
   if (fromClick) requestFullscreen();
 }
 
-function renderArchiveLogin(container, destination) {
+function renderArchiveLogin(container) {
   const page = node("div", "", "archive-login");
-  const form = node("form", "", "archive-login-form");
-  form.autocomplete = "off";
-  const heading = node("h1", "个人档案登录");
+  const form = node("div", "", "archive-login-form");
+  const heading = node("h1", "个人档案");
   heading.tabIndex = -1;
-  const username = loginCredential("archive-login-user", "用户名");
-  const password = loginCredential("archive-login-password", "密码", "password");
-  const credentials = node("div", "", "archive-login-credentials");
-  credentials.append(username.field, password.field);
-  form.append(heading, node("p", "旧档案系统 · 只读副本", "archive-login-status"), credentials);
-
-  const consent = node("div", "", "archive-login-consent");
-  const readOnly = node("input");
-  readOnly.type = "checkbox";
-  readOnly.id = "archive-accept-readonly";
-  readOnly.required = true;
-  const label = node("label", "我已阅读");
-  label.htmlFor = readOnly.id;
-  const explain = button("只读访问说明");
-  explain.className = "archive-login-help";
-  explain.setAttribute("aria-controls", "archive-login-notice");
-  explain.setAttribute("aria-expanded", "false");
-  const notice = node("div", "", "archive-login-notice");
-  notice.append(node("p", "用户名仍使用集团旧通讯录的归档短号。密码规则请查随副本留下的抄录。"),
-    tabLink("回看日记末页", "diary/bolan", "archive-login-help"));
-  notice.id = "archive-login-notice";
-  notice.hidden = true;
-  explain.addEventListener("click", () => {
-    notice.hidden = !notice.hidden;
-    explain.setAttribute("aria-expanded", String(!notice.hidden));
-  });
-  consent.append(readOnly, label, explain);
-
-  const enter = button("登录档案", "submit");
-  enter.className = "archive-login-enter";
-  const feedback = node("p", "", "archive-login-feedback");
-  feedback.setAttribute("role", "status");
-  form.append(consent, notice, enter, feedback);
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    if (enterBolanAccount(credentialValue(username.input), credentialValue(password.input), destination)) return;
-    feedback.textContent = "用户名或密码不正确。请核对旧档案的登录凭据。";
-    password.input.focus();
-    password.input.select();
-  });
+  const entry = archiveSessionOpen ? link("查看私人留存", "archive", "archive-login-enter")
+    : openingProgress.companySignedIn ? link("返回国内业务办公室", "company/workspace", "archive-login-enter")
+    : link("管理员登录", "company/admin", "archive-login-enter");
+  form.append(heading, node("p", archiveSessionOpen ? "只读副本" : "暂无访问权限", "archive-login-status"), entry);
 
   const symbols = node("div", "", "archive-login-symbols");
   symbols.setAttribute("aria-hidden", "true");

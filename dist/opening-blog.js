@@ -8,22 +8,22 @@ const pingAlbums = {
     accepts: value => blogAnswer(value) === "笨笨熊", show: blogBrotherAlbum,
   },
   "ping-hidden": {
-    title: "隐藏相册一", question: "我的理想", format: "职业", clue: "妈妈比我记得还清楚。",
+    title: "隐藏相册一", question: "我的理想", format: "职业",
     accepts: value => /^(?:成为|当|做)?(?:一名|一个)?摄影师$/u.test(blogAnswer(value)), show: blogHiddenAlbum,
   },
   "ping-letters": {
-    title: "隐藏相册二", question: "那个日子", format: "八位年月日", clue: "折角上写着「要照着医院那张登记联填」。",
+    title: "隐藏相册二", question: "那个日子", format: "八位年月日",
     accepts: value => readSources.has("archive/hospital-slip") && blogDateMatches(value, openingFacts.accidentDate),
     show: blogLettersAlbum,
   },
 };
 const pingPrivatePages = {
   "ping-family": {
-    title: "我的说说", action: "查看说说", question: "我的生日", format: "八位年月日", clue: "留言板上的同学和哥哥都给我过过生日。",
+    title: "我的说说", action: "查看说说", question: "我的生日", format: "八位年月日",
     accepts: value => blogDateMatches(value, "20070518"), show: blogFamilyPosts,
   },
   "ping-diary": {
-    title: "我的日志", action: "阅读日记", question: "我最爱的歌", format: "歌名", clue: "练习纸在我们一起看《潜伏》的那条说说里。",
+    title: "我的日志", action: "阅读日记", question: "我最爱的歌", format: "歌名",
     accepts: value => blogAnswer(value) === "深海", show: blogDiaryEntries,
   },
   ...pingAlbums,
@@ -244,7 +244,7 @@ function blogHiddenAlbum(body) {
   crop.append(node("summary", "放大原片，查看桌角"));
   blogPhoto(crop, albumPhotoDirectory + "lin-bolan-briefcase.jpg", "公文包下面露出一角带红章的文件",
     "红章印着「如初教育」，章上方的项目编号是 RC-23-017。");
-  body.append(crop, link("翻开隐藏相册二", blogRoute("ping-letters")));
+  body.append(crop, familyPhotoGallery("album"), link("翻开隐藏相册二", blogRoute("ping-letters")));
 }
 
 function blogLettersAlbum(body) {
@@ -277,7 +277,7 @@ function renderPingPrivatePage(body, id) {
     body.append(node("p", "先打开隐藏相册一，再来翻这一本。"), link("查看隐藏相册一", blogRoute("ping-hidden")));
   } else if (!openingProgress[id]) {
     blogQuestion(body, page.question, page.format, page.action || "打开相册", value => {
-      if (!page.accepts(value)) return page.clue ?? "";
+      if (!page.accepts(value)) return "错误";
       openingProgress[id] = true;
       save();
       render(true);
@@ -309,7 +309,7 @@ function blogReplies(body) {
       blogQuestion(verify, classmate ? "他过生日是哪一天？" : "我们如初常说的那句话，你写给我看看？",
         classmate ? "出生年月日" : "如初教育的口号", "回复", value => {
           const correct = classmate ? blogDateMatches(value, openingFacts.yiBirthday) : blogAnswer(value) === blogAnswer(openingFacts.slogan);
-          if (!correct) return classmate ? "这个日子不对。再想想学校留的生日记录吧。" : "你漏了几个字吧？办学的时候和后来那篇答家长书里都提过。";
+          if (!correct) return "错误";
           openingProgress[classmate ? "blogClassmate" : "blogEmployee"] = true;
           save();
           render(true);

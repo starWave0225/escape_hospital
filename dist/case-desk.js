@@ -47,7 +47,6 @@ const CaseDesk = (() => {
       add("diary", "锁起来的几页", "冯如的博客", "blog/fengru");
       unlocked.add("birthday");
     }
-    if (p.kattyVerified) add("katty", "Katty 的回话", "林画的电话 · 医疗门户查阅口令　" + openingFacts.medicalPass, "contacts/linhua");
     if (ending) unlocked.add("ending/" + ending);
     if (ending==="truth" && p.rescued) unlocked.add("sea");
     if (ending==="ru" && p.rescued) unlocked.add("knife");
@@ -84,7 +83,7 @@ const CaseDesk = (() => {
     };
     if (Object.hasOwn(publicNotes, source)) collect(source, publicNotes[source], domainFor(section), route);
     if (source === "clinical/operation" && openingProgress.clinicalOpen && openingProgress.records?.operation)
-      collect(source, "王多丽 · 术前变更单", "HM-0418　原定李鹤铭，改为曲连杰。家属栏登记为林海。", route);
+      collect(source, "王多丽 · 术前变更单", wangDuoliRecordNumber + "　原定李鹤铭，改为曲连杰。家属栏登记为林海。", route);
     if (!gated && !proofNumbers[source] && (readSources.has(source) || (webPage && id && canReadV3Page(webPage.access)
       && (section === "archive" && archiveSessionOpen || section === "evidence")))) {
       collect(source, title, domainFor(section), route);
@@ -228,10 +227,12 @@ const CaseDesk = (() => {
       list.replaceChildren();
       for (const item of entries) {
         if (!(item.title + item.detail).includes(input.value.trim())) continue;
-        list.append(fileRow(item.title, "线索文档", () => {
+        const sms = item === journal().katty;
+        const type = sms ? "短信截图" : "线索文档";
+        list.append(fileRow(item.title, type, () => {
           const parent = [clueFolder[0], () => notes(input.value)];
-          const view = frame(item.title, [bag, parent], "线索文档");
-          view.append(node("p", item.detail));
+          const view = frame(item.title, [bag, parent], type);
+          view.append(sms ? linHuaSmsScreenshot() : node("p", item.detail));
           if (item === journal().post) markHelpPostRead();
           if (item.route?.startsWith("contacts/")) {
             const id = item.route.slice("contacts/".length);

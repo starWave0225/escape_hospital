@@ -127,7 +127,7 @@ const WebEvidenceSites = {
     keywords: [],
     searchable: false,
     pages: {
-      login: { title: "个人档案登录" },
+      login: { title: "个人档案 · 访问权限", indexed: false },
       "": {
         title: "林博览个人档案",
         blocks: [
@@ -160,7 +160,7 @@ const WebEvidenceSites = {
           ["p", "录音副本｜**2026 年 4 月 17 日**｜提到手术安排 **QD-0418**"],
           ["quote", "值班员：王女士问过曲医生是不是精神科的，护士告诉她了。\n记录员：林博览听完给医生拨了电话。通联时间和手术件号都在附页。"],
           ["h", "夹页 · 当晚的回电"],
-          ["fields", [["回电时间", "4 月 17 日　21:10"], ["收话人", "林博览"], ["术前复核件", "QD-0418"], ["事后归档编号", "HM-0418"]]],
+          ["fields", [["回电时间", "4 月 17 日　21:10"], ["收话人", "林博览"], ["术前复核件", "QD-0418"], ["病案号", wangDuoliRecordNumber]]],
           ["quote", "林主任，医生已经按您电话里说的换了。林海先生的签字，明早再补。"],
           ["link", "查阅院方的公开处理记录", "clinical/inquiry"],
           ["link", "核对术前记录和王多丽的改期消息", "evidence/operation"],

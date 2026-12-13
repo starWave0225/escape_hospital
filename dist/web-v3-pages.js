@@ -52,7 +52,7 @@ const V3Sites = {
         title: "林氏家族健康危机时间线", byline: "资料整理 · 2026 年 6 月",
         blocks: [
           ["fields", [["2026 年 4 月", "王多丽在手术中去世。家属披露为医疗事故。"], ["2026 年 5 月", "林海暂停公开活动。林晨、林心雨、林画的近况随后由家属陆续转达。"], ["2026 年 6 月", "媒体收到多份目的地说明，实际接收情况有待核实。"]]],
-          ["link", "查阅京海晚报的家属公开资料", "press/lin-family"],
+          ["link", "《京海周末》林家合影", "weekend/curse"],
           ["link", "家族疾病真的会连续出现吗？", "health-watch/family"],
         ],
       },
@@ -287,7 +287,7 @@ const V3PageAdditions = {
       blocks: [
         ["p", "京海晚报 · 2024 年 8 月 30 日 · 人物"],
         ["p", "林氏集团创办人林海的长子林一将赴北海大学攻读国际企业管理硕士。林一本科毕业于北桥大学。校友工作办公室证实，他已办妥 2024 年秋季入学手续。"],
-        ["link", "北桥大学毕业生档案", "alumni/lin-yi"], ["link", "京海校友交流会旧照", "press/lin-family"],
+        ["link", "北桥大学毕业生档案", "alumni/lin-yi"], ["link", "《京海周末》林家合影", "weekend/curse"],
       ],
     },
     "lin-health": {
@@ -296,7 +296,7 @@ const V3PageAdditions = {
         ["p", "京海晚报 · 2026 年 6 月 16 日 · 本地"],
         ["p", "林海自五月起暂停公开活动。林晨、林心雨与林画的近况由家属先后通过集团联络处转达。有报道把这几则消息合称为「林家集体患病」，本报尚未取得各人的检查记录。"],
         ["p", "王多丽于四月去世。家属称她的手术与其余几人的休养安排没有直接关系。相关说明仍未公布医院名称。"],
-        ["link", "集团最早回应", "press/lin-hai"], ["link", "查阅公开消息时间线", "health-watch/timeline"],
+        ["link", "林氏集团公告", "company/announcements"], ["link", "查阅公开消息时间线", "health-watch/timeline"],
       ],
     },
     "case-report": {
@@ -308,7 +308,7 @@ const V3PageAdditions = {
     team: {
       title: "管理团队", channel: "about",
       blocks: [
-        ["fields", [["创办人", "林海"], ["国内业务负责人", "林博览"], ["海外业务负责人", "Katty"]]],
+        ["fields", [["创办人", "林海"], ["国内业务负责人", "林博览"], ["海外业务负责人", "Katty"]], ["职务", "姓名"]],
       ],
     },
     "founder-letter": {
@@ -323,16 +323,6 @@ const V3PageAdditions = {
   album: {
     bear: { title: "笨笨熊" },
     overtime: { title: "林叔叔又在加班" },
-  },
-  feng: {
-    founder: {
-      title: "冯如：从一间教室到如初教育",
-      blocks: [
-        ["p", "如初文化 · 创办人旧稿"],
-        ["p", "冯如最初只租了一间教室。放学后家长还没来接，孩子们就坐在原来的座位上等，她把书架上能借出去的书都做了登记。后来，周末课和家庭活动也从这里开始。"],
-        ["link", "查询如初教育旧项目", "feng/projects"], ["link", "节目访谈《育儿经》", "parenting"],
-      ],
-    },
   },
   registry: {
     hengyuan: {

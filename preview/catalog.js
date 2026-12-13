@@ -9,7 +9,7 @@ const images = new Map();
 const mediaRoutes = new Map([
   ["company/brothers", "founders-interview"],
   ["album", "sound-album"], ["album/sealed", "sound-album"],
-  ["archive", "sound-altar"], ["archive/login", "sound-altar"],
+  ["archive", "sound-altar"],
   ["endings/truth", "sound-return"], ["evidence/ward-camera", "sound-camera"],
 ]);
 const openingRoutes = new Set([
@@ -19,7 +19,7 @@ const openingRoutes = new Set([
   "company", "company/offices", "company/health", "company/representative", "company/team", "company/brothers", "company/family",
   "company/statement", "company/community-contacts", "company/admin", "company/workspace", "archive/hospital-slip",
   "press/wang-duoli", "health-watch/night-transfer", "alumni/lin-yi", "alumni/overseas-update", "alumni/spring-volunteers",
-  "feng", "feng/classroom", "feng/questions", "parenting", "school/transfer-thread",
+  "feng", "parenting", "school/transfer-thread",
   ...["fengping", "fengru", "ping-board", "ping-albums", "ping-public", "ping-music", ...Object.keys(pingPrivatePages)].map(blogRoute),
   ...["campus", "places", "huimin", "clinical", "people", "radio", "weekend"].flatMap(section =>
     Object.keys(webSites[section].pages).map(id => section + (id ? "/" + id : ""))),
@@ -27,7 +27,7 @@ const openingRoutes = new Set([
 const latestRoutes = new Set([
   ...openingRoutes,
   "start", "thread/help", "inbox", "profile", "career", "career/lin-yi", "directory",
-  "university", "university/project", "university/sponsorship", "press", "press/wang-duoli", "press/case-report",
+  "university", "university/project", "university/sponsorship",
   "school", "school/exhibition", "school/memorial", "blog", "blog/uncle", "blog/gift", "blog/update",
   "album", "album/login", "album/private", "album/sealed", "album/overtime",
   "correspondence", "diary", "diary/bolan", "feng/projects", "company/founder-letter",
@@ -109,7 +109,7 @@ const media = [
   {id: "sound-album", title: "《旧照片》", kind: "audio", source: "assets/evidence/album-score.mp3",
     note: "原创拨弦音色主题，用于冯萍的相册。", route: "album", page: "公开相册"},
   {id: "sound-altar", title: "灵堂丧乐", kind: "audio", source: "assets/evidence/funeral-music-v2.mp3",
-    note: "香港葬礼现场录音的降调与回声版本。", route: "archive/login", stage: "fresh", page: "测试登录后自动播放"},
+    note: "香港葬礼现场录音的降调与回声版本。", route: "archive", stage: "open", page: "预览私人留存"},
   {id: "sound-return", title: "《归途》", kind: "audio", source: "assets/evidence/return-score.mp3",
     note: "相册主题的慢速变奏，配海边尾声。", route: "endings/truth", stage: "truth", page: "查看《恶意》尾声"},
   {id: "sound-camera", title: "303 观察室监控", kind: "video", source: "assets/evidence/ward-303-visits.mp4",
@@ -136,6 +136,10 @@ for (const [file, title, route] of [
   ["private/blue-jacket-selfie-v2", "私密自拍 · 浅蓝外套", "album/private"],
 ]) addImage("assets/feng-ping-photos-v2/" + file + ".jpg", title, route);
 addImage(familyTvPhoto, "小萍拍的妈妈和哥哥 · 看《潜伏》", "blog/fengping");
+for (const photo of familyPhotos) {
+  addImage(familyPhotoPath("album", photo), photo.title + " · 小萍的相册", blogRoute("ping-hidden"));
+  addImage(familyPhotoPath("office", photo), photo.title + " · 冯如发来的照片", "company/workspace");
+}
 for (const [id, profile] of Object.entries(careerProfiles)) {
   addImage("assets/portraits/" + profile.portrait, profile.name + " · 领英证件照", "career/" + id);
 }
@@ -147,19 +151,18 @@ for (const [section, site] of Object.entries(webSites)) {
   for (const [id, page] of Object.entries(site.pages)) {
     if (section === "blog" && id === "ping-family") continue;
     const route = section === "blog" ? blogRoute(id) : section + (id ? "/" + id : "");
-    const entry = previewPage(route, page.title, site, {access: page.access, note: page.byline, terms: page.aliases ?? (!id ? site.keywords : [])});
+    const entry = previewPage(route, page.title, site, {access: page.access, note: page.byline ?? page.interview?.title, terms: page.aliases ?? (!id ? site.keywords : [])});
     catalogue.push(entry);
+    if (page.interview) addImage(page.interview.photo, page.interview.caption, route, entry.stage);
+    for (const photo of page.classroomPhotos ?? []) addImage(photo.src, photo.alt, route, entry.stage);
     for (const [, , , attachment] of page.posts ?? []) {
       if (attachment?.[0] === "image") addImage(attachment[1], attachment[2], route, entry.stage);
     }
     for (const [type, path, caption] of (page.blocks ?? [])) {
-      if (type === "image") addImage(path, caption, route, entry.stage);
+      if (type === "image") addImage(path, caption.replaceAll("**", ""), route, entry.stage);
       if (type === "diary-photo") addImage("assets/diary/" + path + ".webp", caption, route);
     }
   }
-}
-for (const [id, photos] of Object.entries(pressPhotos)) {
-  for (const [file, caption] of photos) addImage("assets/press/" + file + ".webp", caption, "press/" + id);
 }
 
 catalogue.push(
@@ -168,8 +171,6 @@ catalogue.push(
   previewPage("transfer/05", "行李箱在哪个护士站？", webSites.transfer, {stage:"receipt", latest:true}),
   previewPage("transfer?code=" + transferCode, "转运校验 · 已核对接应地点", webSites.transfer, {latest:true}),
   previewPage("evidence?q=E-0620", "案件资料查询 · E-0620", webSites.evidence, {latest:true}),
-  ...["group", "mother", "rescued"].map(ending => previewPage("press/case-report",
-    "京海案件特别报道 · " + WebContacts.endings[ending].title, webSites.press, {stage:ending, latest:true})),
 );
 
 const withImages = new Map();

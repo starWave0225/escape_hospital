@@ -1,3 +1,10 @@
+:root {
+  --game-text-scale: 1;
+  font-size: calc(100% * var(--game-text-scale));
+}
+:root[data-font-size="small"] { --game-text-scale: .875; }
+:root[data-font-size="large"] { --game-text-scale: 1.2; }
+
 .desktop-view {
   --desktop-ink: #f5f8ff;
   --desktop-chrome: #121924;
@@ -218,8 +225,49 @@
     linear-gradient(transparent calc(50% - .75px), #141d2c 0 calc(50% + .75px), transparent 0),
     linear-gradient(130deg, #86daff, #38a5ee);
 }
-.taskbar-clock { grid-column: 3; align-self: center; justify-self: end; padding: 0.15rem 0.45rem; font-size: 0.75rem; line-height: 1.25; text-align: right; white-space: pre-line; }
-.taskbar-clock time, .taskbar-clock span { display: block; }
+.taskbar-font { grid-column: 3; align-self: center; justify-self: end; }
+#font-size-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  padding: .2rem .45rem;
+  white-space: nowrap;
+  line-height: 1;
+}
+#font-size-toggle > span:first-child { font: 500 1.1rem/1 "Segoe UI", sans-serif; }
+.taskbar-font:has(:popover-open) #font-size-toggle { background: #ffffff1c; color: #a6daff; }
+#font-size-panel {
+  position: fixed;
+  inset: auto 12px calc(3.1rem + 8px) auto;
+  margin: 0;
+  width: min(248px, 100% - 24px);
+  padding: 16px;
+  border: 1px solid #ffffff2b;
+  border-radius: 11px;
+  background: #1c2738f7;
+  color: #f3f7ff;
+  box-shadow: 0 8px 30px #0005;
+  backdrop-filter: blur(22px);
+}
+#font-size-heading { display: block; font-size: 15px; font-weight: 600; }
+.font-size-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 11px; }
+.font-size-options label { position: relative; cursor: pointer; }
+.font-size-options input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: pointer; }
+.font-size-options span {
+  display: grid;
+  place-items: center;
+  height: 42px;
+  background: #ffffff0d;
+  border: 1px solid #ffffff24;
+  border-radius: 5px;
+  font-size: 16px;
+}
+.font-size-options [value="small"] + span { font-size: 14px; }
+.font-size-options [value="large"] + span { font-size: 19px; }
+.font-size-options label:hover span { background: #ffffff20; }
+.font-size-options input:checked + span { color: #071f30; background: #9ad6ff; font-weight: 600; }
+.font-size-options input:focus-visible + span { outline: 2px solid #fff; outline-offset: 2px; }
 
 .desktop-start {
   position: fixed;
@@ -252,31 +300,40 @@
   font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
 }
 .browser-tabs { display: flex; align-items: end; gap: 0.5rem; min-height: 2.35rem; padding: 0.35rem 0.45rem 0 0.65rem; }
-.browser-tab-strip { display: flex; gap: .24rem; max-width: min(100%, 64rem); min-width: 0; overflow: auto; scrollbar-width: none; }
+.browser-tab-strip { display: flex; flex: 1; gap: .125rem; min-width: 0; overflow: auto; scrollbar-width: none; }
 .browser-tab {
+  container: browser-tab / inline-size;
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  width: clamp(6.3rem, 18vw, 14rem);
+  flex: 1 1 0;
   min-height: 2rem;
-  min-width: 0;
-  padding: 0.3rem 0.6rem;
+  min-width: min(100%, 1.875rem);
+  padding: .3rem 0;
   color: var(--browser-ink);
   border-radius: 0.45rem 0.45rem 0 0;
   font-size: 0.78rem;
-  flex: none;
   background: #151e29;
 }
 .browser-tab.active { background: var(--browser-active); }
 .browser-tab > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .browser-tab .desktop-icon { flex: none; width: 0.88rem; height: 0.88rem; }
 .browser-tab-title {
-  flex: 1; min-width: 0; padding: .1rem 0; overflow: hidden; text-overflow: ellipsis;
+  flex: 1; min-width: 0; padding: .1rem .45rem .1rem .6rem; overflow: hidden; text-overflow: ellipsis;
   border: 0; background: transparent; color: inherit; font: inherit; white-space: nowrap; text-align: left;
 }
 .browser-tab-close, .browser-new-tab {
   flex: none; min-width: 1.35rem; padding: .1rem .24rem; border: 0; border-radius: .24rem;
   color: inherit; background: transparent; font: 1rem "Segoe UI", system-ui, sans-serif;
+}
+.browser-tab-close { margin-inline-end: .6rem; }
+@container browser-tab (max-width: 6.3rem) {
+  .browser-tab-title { padding-inline: .3rem .1rem; }
+  .browser-tab-close { margin-inline-end: .125rem; }
+}
+@container browser-tab (max-width: 3.75rem) {
+  .browser-tab-title { padding-inline: .0625rem 0; text-overflow: clip; }
+  .browser-tab-close { min-width: 1rem; margin: 0; padding-inline: 0; }
+  .browser-tab:not(.active) .browser-tab-close { display: none; }
 }
 .browser-new-tab { min-width: 1.9rem; min-height: 1.85rem; margin-bottom: .1rem; }
 .browser-tab-close:hover, .browser-new-tab:hover { background: #ffffff20; }
@@ -535,11 +592,16 @@
 }
 .phone-save-notice:empty { padding: 0; border: 0; }
 
+@media (max-width: 500px) {
+  .desktop-taskbar { grid-template-columns: 1fr auto 1fr; padding-inline: 4px; }
+  .taskbar-apps { flex-wrap: nowrap; gap: 0; }
+  .taskbar-button { min-width: min(2.5rem, 13vw); padding-inline: .15rem; }
+  #font-size-toggle { min-width: 2rem; padding-inline: .15rem; }
+  #font-size-toggle > span:last-child { display: none; }
+}
 @media (max-width: 440px) {
   .desktop-view::before, .desktop-view::after { inset: 18% -25% 15% -10%; }
   .desktop-shortcuts { grid-template-columns: 5rem; padding-inline: 0.45rem; }
-  .desktop-taskbar { grid-template-columns: minmax(2.25rem, 1fr) minmax(0, auto) minmax(2.25rem, 1fr); }
-  .taskbar-clock { padding-inline: 0.15rem; font-size: 0.66rem; }
   .browser-tabs { padding-inline: 0.4rem 0.3rem; }
   .browser-tools { padding-inline: 0.35rem; }
 }

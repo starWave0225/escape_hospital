@@ -441,7 +441,6 @@ function installCasePublication(sites) {
     sites[section].pages[id].blocks.push(...blocks);
   };
   add("university", ["link", "研究生项目一览", "university/courses"]);
-  add("press/wang-duoli", ["link", "后续｜王多丽问询过照护安排", "press/duoli-inquiry"]);
   add("school", ["link", "摄影栏投稿说明", "school/photo-notice"]);
   add("school/memorial", ["link", "翻看家属随信寄来的旧纪念卡", "school/memorial-card"]);
   add("blog", ["link", "放学那棵树", "blog/tree"], ["link", "它坐在我想坐的地方", "blog/cat"],

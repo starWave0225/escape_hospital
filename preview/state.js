@@ -4,8 +4,10 @@
   const stage = new URLSearchParams(location.search).get("stage");
   const ending = ["group", "silent","ru", "rescued", "truth"].includes(stage) ? stage : undefined;
   const opened = stage !== "fresh" && stage !== "inbox";
+  const previewArchive = opened && location.hash.startsWith("#archive");
   const phoneContacts = opened ? ["group", "qufamily", "police", "liyi", "linchen", "xinyu", "linhua"] : [];
   const state = {
+    privateArchiveOpen: previewArchive,
     openingProgress: opened ? {companySignedIn:true, clinicalOpen:true, operationMatched:true,records:{operation:true,hai:true,chen:true,xinyu:true,hua:true,ru:true}, "ping-diary":true,"ping-hidden":true,package:true} : {},
     forumStep: stage === "fresh" ? 0 : 1,
     albumAccountOpen: opened,
@@ -20,6 +22,7 @@
     endingContact: {group: "group", mother: "mother", rescued: "police", truth: "report"}[ending],
     reportComplete: ending === "truth",
   };
+  if (previewArchive) state.openingProgress.photoMarks = Object.fromEntries(familyPhotos.map(photo => [photo.id, true]));
   if (ending === "rescued") {
     state.openingProgress.fengRuCandleGrid = Array(16).fill(false);
     state.openingProgress.rescued = true;
@@ -31,7 +34,7 @@
     ["thread/early-buns", "松桥路的包子店真的顶级"],
     ["huimin/honours-2023", "惠民医院 · 2023 年实习公示"],
   ]));
-  const session = new Map(opened ? [["escape-hospital-archive-session-v2", "open"]] : []);
+  const session = new Map();
   for (const [property, values] of [["localStorage", local], ["sessionStorage", session]]) {
     Object.defineProperty(window, property, {
       configurable: true,

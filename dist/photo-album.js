@@ -85,7 +85,7 @@ function renderPhotoAlbum(body, id) {
   body.append(tabLink("查看冯萍的联系电话", "contacts/ping"));
 }
 
-function createPhotoViewer(body, { closeOnImageClick = false } = {}) {
+function createPhotoViewer(body, { closeOnImageClick = false, allowZoom = !closeOnImageClick } = {}) {
   const viewer = node("dialog", "", "album-viewer");
   const header = node("header", "", "album-viewer-header");
   const caption = node("p", "", "album-viewer-caption");
@@ -94,12 +94,12 @@ function createPhotoViewer(body, { closeOnImageClick = false } = {}) {
   const zoom = button("放大");
   const close = button("关闭");
   close.setAttribute("autofocus", "");
-  if (!closeOnImageClick) controls.append(zoom);
+  if (allowZoom) controls.append(zoom);
   controls.append(close);
   header.append(caption, controls);
 
   const frame = node("div", "", "album-viewer-frame");
-  if (!closeOnImageClick) frame.tabIndex = 0;
+  if (allowZoom) frame.tabIndex = 0;
   frame.setAttribute("role", "region");
   frame.setAttribute("aria-label", "照片浏览区");
   const imageButton = button("");
@@ -122,7 +122,7 @@ function createPhotoViewer(body, { closeOnImageClick = false } = {}) {
     frame.toggleAttribute("data-zoomed", zoomed);
     zoomHint.hidden = !zoomed;
     zoom.textContent = zoomed ? "缩小" : "放大";
-    imageButton.setAttribute("aria-label", zoom.textContent + "照片");
+    if (!closeOnImageClick) imageButton.setAttribute("aria-label", zoom.textContent + "照片");
     if (!zoomed) {
       frame.scrollTo(0, 0);
       return;
@@ -143,7 +143,29 @@ function createPhotoViewer(body, { closeOnImageClick = false } = {}) {
     event.preventDefault();
     frame.scrollBy(...offset);
   });
+  // 新闻配图放大后可以用鼠标拖动，触屏沿用浏览器的滑动操作。
+  let dragged = false;
+  if (closeOnImageClick && allowZoom) {
+    imageButton.addEventListener("pointerdown", event => {
+      dragged = false;
+      if (event.pointerType !== "mouse" || event.button !== 0 || !frame.hasAttribute("data-zoomed")) return;
+      const {clientX, clientY, pointerId} = event;
+      const {scrollLeft, scrollTop} = frame;
+      imageButton.setPointerCapture(pointerId);
+      function pan(move) {
+        if (move.pointerId !== pointerId) return;
+        const dx = clientX - move.clientX;
+        const dy = clientY - move.clientY;
+        if (!dragged && Math.hypot(dx, dy) < 5) return;
+        dragged = true;
+        frame.scrollTo(scrollLeft + dx, scrollTop + dy);
+      }
+      imageButton.addEventListener("pointermove", pan);
+      imageButton.addEventListener("lostpointercapture", () => imageButton.removeEventListener("pointermove", pan), {once: true});
+    });
+  }
   imageButton.addEventListener("click", event => {
+    if (dragged && event.detail) return;
     if (closeOnImageClick) {
       viewer.close();
       return;
@@ -170,15 +192,15 @@ function createPhotoViewer(body, { closeOnImageClick = false } = {}) {
     if (size) [image.width, image.height] = size;
     image.src = src;
     viewer.showModal();
-    if (!closeOnImageClick) setZoom(false);
+    if (allowZoom) setZoom(false);
   };
 }
 
-function enablePostPhotos(body) {
+function enablePostPhotos(body, {allowZoom = false} = {}) {
   if (!body) return;
   const photos = [...body.querySelectorAll("img")].filter(photo => !photo.closest(".forum-avatar, a, button, dialog"));
   if (!photos.length) return;
-  const open = createPhotoViewer(body, { closeOnImageClick: true });
+  const open = createPhotoViewer(body, {closeOnImageClick: true, allowZoom});
   for (const photo of photos) {
     const trigger = button("");
     trigger.className = "post-photo-open";
@@ -186,7 +208,7 @@ function enablePostPhotos(body) {
     trigger.setAttribute("aria-label", "查看原图" + (photo.alt ? "，" + photo.alt : ""));
     photo.replaceWith(trigger);
     trigger.append(photo);
-    trigger.addEventListener("click", () => open(photo.currentSrc || photo.src, photo.alt, ""));
+    trigger.addEventListener("click", () => open(photo.currentSrc || photo.src, photo.dataset.fullAlt || photo.alt, ""));
   }
 }
 

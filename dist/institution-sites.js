@@ -20,12 +20,12 @@ const institutionSites = {
     navigation: [["院区导航", "directory"]],
   },
   feng: {
-    brand: "如初文化", mark: "如", detail: "京海如初文化传播有限公司",
-    navigation: [["关于我们", "feng"], ["旧项目查询", "feng/projects"], ["节目作品", "parenting"], ["创办人联系", "contacts/mother"]],
+    brand: "如初教育", mark: "", detail: "RUCHU EDUCATION",
+    navigation: [],
   },
   parenting: {
     brand: "京海生活台", mark: "生", detail: "家庭与生活栏目",
-    navigation: [["育儿经", "parenting"], ["嘉宾机构", "feng"]],
+    navigation: [],
   },
 };
 
@@ -36,8 +36,8 @@ const institutionHomeTitles = {
   company: "林氏集团",
   registry: "查企业",
   directory: "院区导航",
-  feng: "关于如初文化",
-  parenting: "《育儿经》｜冯如谈家里两个孩子",
+  feng: "关于我们",
+  parenting: webSites.parenting.pages[""].title,
 };
 
 const institutionHomePhotos = {
@@ -49,7 +49,6 @@ const institutionHomePhotos = {
   "care-guide": "care-guide",
   "health-watch": "health-watch",
   company: "lin-group",
-  feng: "ruchu",
   foundation: "foundation",
 };
 
@@ -95,15 +94,18 @@ function buildInstitutionBrand(section, theme) {
 function buildInstitutionHeader(section, id, theme) {
   const bar = node("header", "", "institution-bar");
   const inner = node("div", "", "institution-inner institution-bar-inner");
-  const navigation = node("nav", "", "institution-nav");
-  navigation.setAttribute("aria-label", theme.brand + "站内导航");
-  const activeRoute = section + (id ? "/" + id : "");
-  for (const [label, route] of theme.navigation) {
-    const anchor = route.split("/")[0] === section ? link(label, route, "institution-nav-link") : tabLink(label, route, "institution-nav-link");
-    if (route === activeRoute) anchor.setAttribute("aria-current", "page");
-    navigation.append(anchor);
+  inner.append(buildInstitutionBrand(section, theme));
+  if (theme.navigation.length) {
+    const navigation = node("nav", "", "institution-nav");
+    navigation.setAttribute("aria-label", theme.brand + "站内导航");
+    const activeRoute = section + (id ? "/" + id : "");
+    for (const [label, route] of theme.navigation) {
+      const anchor = route.split("/")[0] === section ? link(label, route, "institution-nav-link") : tabLink(label, route, "institution-nav-link");
+      if (route === activeRoute) anchor.setAttribute("aria-current", "page");
+      navigation.append(anchor);
+    }
+    inner.append(navigation);
   }
-  inner.append(buildInstitutionBrand(section, theme), navigation);
   bar.append(inner);
   return bar;
 }
@@ -128,7 +130,10 @@ function buildInstitutionHeading(section, id, title, query) {
 
   copy.append(heading);
   inner.append(copy);
-  if (section === "parenting") inner.append(buildFounderPortrait(section));
+  if (section === "parenting") {
+    copy.append(node("p", webSites.parenting.pages[""].byline, "institution-description"));
+    inner.append(buildFounderPortrait(section));
+  }
   hero.append(inner);
   return { hero, heading, copy };
 }
@@ -147,6 +152,107 @@ function buildFounderPortrait(section) {
   frame.append(monogram, image);
   portrait.append(frame, node("figcaption", section === "feng" ? "冯如 · 创办人" : "冯如 · 嘉宾"));
   return portrait;
+}
+
+function ruchuSidebar() {
+  const home = webSites.feng.pages[""];
+  const sidebar = node("aside", "", "ruchu-side");
+  const founder = node("section");
+  founder.append(node("h3", "创办人"), buildFounderPortrait("feng"));
+  const program = node("section");
+  const photo = node("figure", "", "source-body ruchu-program-photo");
+  const still = node("img");
+  still.src = home.interview.photo;
+  still.alt = home.interview.caption;
+  photo.append(still, node("figcaption", home.interview.caption));
+  enablePostPhotos(photo);
+  program.append(node("h3", "节目访谈"), photo);
+  sidebar.append(founder, program);
+  return sidebar;
+}
+
+function ruchuInterview(interview) {
+  const feature = node("section", "", "ruchu-interview");
+  const text = node("div", "", "ruchu-copy");
+  renderWebBlocks(text, interview.blocks, "feng");
+  feature.append(node("h3", interview.title), node("p", interview.byline, "ruchu-credit"), text);
+  return feature;
+}
+
+function ruchuCarousel(photos) {
+  const box = node("section", "", "ruchu-carousel");
+  box.setAttribute("aria-label", "如初教育课堂照片");
+  const stage = node("div", "", "source-body ruchu-slides");
+  const controls = node("div", "", "ruchu-controls");
+  const words = openingFacts.slogan.split("，");
+  photos.forEach((photo, index) => {
+    const image = node("img");
+    image.src = photo.src;
+    image.alt = photo.alt + "墙上的标语写着“" + words[index] + "”。";
+    stage.append(image);
+    const choice = button(String(index + 1));
+    choice.setAttribute("aria-label", "第 " + (index + 1) + " 张");
+    choice.addEventListener("click", () => select(index));
+    controls.append(choice);
+  });
+  enablePostPhotos(stage, {allowZoom: true});
+  const slides = stage.querySelectorAll(".post-photo-open");
+  const viewer = stage.querySelector("dialog");
+  const pause = button("");
+  controls.append(pause);
+  box.append(stage, controls);
+
+  let current = 0;
+  let paused = false;
+  let timer;
+  function select(index) {
+    current = index;
+    slides.forEach((slide, i) => {
+      slide.inert = i !== current;
+      controls.children[i].setAttribute("aria-pressed", String(i === current));
+    });
+    clearTimeout(timer);
+    if (paused || viewer.open) return;
+    timer = setTimeout(() => {
+      if (!box.isConnected || viewer.open) return;
+      select(document.hidden ? current : (current + 1) % slides.length);
+    }, 4000);
+  }
+  function setPaused(value) {
+    paused = value;
+    pause.textContent = paused ? "▶" : "Ⅱ";
+    pause.title = paused ? "继续轮播" : "暂停轮播";
+    pause.setAttribute("aria-label", pause.title);
+    select(current);
+  }
+  pause.addEventListener("click", () => setPaused(!paused));
+  viewer.addEventListener("close", () => select(current));
+  setPaused(false);
+  return box;
+}
+
+function renderRuchuSite(container, site, title, renderContent) {
+  const home = webSites.feng.pages[""];
+  const paper = node("div", "", "ruchu-paper");
+  const header = buildInstitutionHeader("feng", "", institutionSites.feng);
+  const path = node("div", "", "ruchu-path");
+  path.append(node("span", "欢迎光临如初教育网站！"), "您现在的位置：", link("首页", "feng", "ruchu-home"));
+
+  const layout = node("div", "", "ruchu-layout");
+  const content = node("div", "", "ruchu-content");
+  const article = node("article");
+  const heading = node("h2", title);
+  heading.tabIndex = -1;
+  const copy = node("div", "", "ruchu-copy");
+  renderContent(copy);
+  article.append(heading, copy);
+  content.append(ruchuCarousel(home.classroomPhotos), article, ruchuInterview(home.interview));
+  layout.append(content, ruchuSidebar());
+  const footer = node("footer", "版权所有　" + webSites.feng.title);
+  paper.append(header, path, layout, footer);
+  site.append(paper);
+  container.replaceChildren(site);
+  return heading;
 }
 
 function formatInstitutionDirectory(body) {
@@ -177,6 +283,7 @@ function renderInstitutionSite(container, section, id, params, renderContent) {
   const site = node("div", "", "institution-site");
   site.dataset.site = section;
   site.dataset.page = id || (section === "registry" && query ? "results" : "home");
+  if (section === "feng") return renderRuchuSite(container, site, visibleTitle, renderContent);
   const bar = buildInstitutionHeader(section, id, theme);
   const { hero, heading, copy } = buildInstitutionHeading(section, id, visibleTitle, query);
   const body = node("div", "", "source-body institution-content institution-inner");
@@ -189,7 +296,7 @@ function renderInstitutionSite(container, section, id, params, renderContent) {
     }
     body.prepend(node("h3", "研究生项目"));
   }
-  if (section === "feng" && !id) body.prepend(buildFounderPortrait(section));
+  if (section === "parenting") enablePostPhotos(body, {allowZoom: true});
   if (section === "directory") formatInstitutionDirectory(body);
   site.append(bar, hero, body);
   container.replaceChildren(site);
@@ -215,12 +322,12 @@ function renderCompanyHome(site, heading) {
   copy.setAttribute("aria-live", "polite");
   const controls = node("div", "", "company-controls");
   const select = index => {
-    const [topic, title, summary, action, id, asset] = companySlides[index];
+    const [topic, title, summary, asset] = companySlides[index];
     backdrop.dataset.asset = asset;
     backdrop.replaceChildren();
     if (asset !== "lin-group") backdrop.append(officePhoto(asset, topic));
     heading.textContent = title;
-    copy.replaceChildren(heading, node("p", summary), link(action, "company/" + id, "company-action"));
+    copy.replaceChildren(heading, node("p", summary));
     for (const [i, control] of [...controls.children].entries()) {
       control.setAttribute("aria-pressed", String(i === index));
     }
@@ -234,37 +341,49 @@ function renderCompanyHome(site, heading) {
   inner.append(copy, controls);
   hero.append(backdrop, inner);
 
-  const news = node("section", "", "institution-inner company-news");
-  const header = node("div", "", "company-news-header");
-  header.append(node("h3", "集团公告"), link("全部公告　→", "company/announcements", "company-more"));
-  news.append(header, companyList(companyChannels.announcements.articles));
-  const features = node("div", "", "company-features");
-  for (const [id, story] of [["about", "brothers"], ["community", "family"]]) {
-    const card = link("", "company/" + story, "company-feature");
-    card.append(node("small", companyChannels[id].title), node("strong", webSites.company.pages[story].title));
-    features.append(card);
-  }
-  news.append(features);
-  site.append(hero, news);
+  site.append(hero);
 }
 
-function renderCompanyChannel(body, id) {
+function formatOfficeHeadline(heading) {
+  if (!heading) return;
+  const [title, subtitle] = heading.textContent.split("｜");
+  if (!subtitle) return;
+  const separator = node("span", "｜");
+  separator.hidden = true;
+  heading.replaceChildren(title, separator, node("span", subtitle, "office-subtitle"));
+}
+
+function renderCompanyChannel(body, id, header) {
   const channel = companyChannels[id];
-  body.append(node("p", channel.intro, "company-intro"));
-  if (id === "business") {
-    const offices = node("div", "", "company-offices");
-    for (const [asset, name, service] of [
-      ["office-jinghai", "京海办公室", "供应商遴选、样品确认、批次品控与运输协调"],
-      ["office-overseas", "海外办公室", "订单受理、到港验收、面对面交付与售后服务"],
-    ]) {
-      const office = node("article");
-      office.append(officePhoto(asset, name), node("h3", name), node("p", service));
-      if (asset === "office-overseas") renderWebBlocks(office, [youngLinHaiStatue], "company");
-      offices.append(office);
-    }
-    body.append(offices);
+  const intro = node("p", channel.intro, "company-intro");
+  const articles = companyList(channel.articles);
+  if (id !== "business") {
+    body.append(intro, articles);
+    return;
   }
-  body.append(companyList(channel.articles));
+  header.copy.append(intro);
+  const offices = node("div", "", "company-offices");
+  for (const [asset, name, service] of [
+    ["office-jinghai", "京海办公室", "供应商遴选、样品确认、批次品控与运输协调"],
+    ["office-overseas", "海外办公室", "订单受理、到港验收、面对面交付与售后服务"],
+  ]) {
+    const office = node("article");
+    office.append(node("h3", name), node("p", service), officePhoto(asset, name));
+    offices.append(office);
+  }
+  const feature = node("div", "", "company-report");
+  renderWebBlocks(feature, [youngLinHaiStatue], "company");
+  // 铜像和叠在照片上的图注一起绘制。
+  feature.querySelector("img").decoding = "sync";
+  formatOfficeHeadline(articles.querySelector('a[href="#company/offices"] strong'));
+  feature.append(articles);
+  body.append(offices, feature);
+}
+
+function layoutOfficeReport(header, body) {
+  formatOfficeHeadline(header.heading);
+  const byline = body.querySelector(":scope > p");
+  if (byline) header.copy.append(byline);
 }
 
 function renderCompanySite(container, id, renderContent) {
@@ -288,20 +407,26 @@ function renderCompanySite(container, id, renderContent) {
     crumbs.lastElementChild.remove();
     if (channel) crumbs.append(link(companyChannels[channel].title, "company/" + channel, "institution-crumb-home"));
     const body = node("div", "", "source-body institution-content institution-inner");
-    if (Object.hasOwn(companyChannels, id)) renderCompanyChannel(body, id);
+    if (Object.hasOwn(companyChannels, id)) renderCompanyChannel(body, id, header);
     else {
       body.classList.add("company-article");
       renderContent(body);
+      if (id === "offices") layoutOfficeReport(header, body);
+      const published = companyChannels.announcements.articles.find(([, article]) => article === id)?.[0];
+      if (published) {
+        const [year, month, day] = published.split(".");
+        const date = node("time", `${year} 年 ${Number(month)} 月 ${Number(day)} 日`, "record-origin");
+        date.dateTime = published.replaceAll(".", "-");
+        body.prepend(date);
+      }
       if (channel) body.append(link("←　返回" + companyChannels[channel].title, "company/" + channel, "company-return"));
     }
     site.append(header.hero, body);
   }
   const footer = node("footer", "", "company-footer");
-  const links = node("nav", "", "institution-inner");
-  links.setAttribute("aria-label", "林氏集团页脚导航");
-  links.append(link("© 林氏集团　LIN GROUP", "company", "company-copyright"));
-  for (const [label, route] of institutionSites.company.navigation.slice(1)) links.append(link(label, route, "company-footer-link"));
-  footer.append(links);
+  const footerInner = node("div", "", "institution-inner");
+  footerInner.append(link("© 林氏集团　LIN GROUP", "company", "company-copyright"));
+  footer.append(footerInner);
   site.append(footer);
   container.replaceChildren(site);
   return heading;

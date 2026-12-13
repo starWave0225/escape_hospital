@@ -1,0 +1,191 @@
+/* 如初教育沿用补习班时期的窄版网页。 */
+.institution-site[data-site="feng"] {
+  --site-accent: #0054a3;
+  --site-line: #a3c9e8;
+  padding: 10px 8px 24px;
+  background: repeating-linear-gradient(#e2f2ff 0 1px, #eff8ff 1px 3px);
+  color: #333;
+  font: 0.875rem/1.85 SimSun, "宋体", "Songti SC", serif;
+}
+.ruchu-paper {
+  max-width: 940px;
+  margin: auto;
+  border: 1px solid #96bfdf;
+  padding: 4px;
+  background: #fff;
+}
+.ruchu-paper .institution-bar-inner { display: block; width: 100%; padding: 0; }
+.ruchu-paper .institution-brand {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 3.9;
+  padding: 0 0 2% 6%;
+  gap: 1.5%;
+  background: #a5ddff url("assets/homepages/ruchu-school.webp") center 14% / cover;
+}
+.ruchu-paper .institution-mark {
+  background: url("assets/homepages/ruchu-mark.svg") center / contain no-repeat;
+  width: 10%;
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(1px 2px 1px #fff);
+}
+.ruchu-paper .institution-wordmark {
+  gap: 0;
+  text-align: center;
+  color: #06469b;
+  text-shadow: 1px 2px white, 2px 3px 3px #638fb5;
+}
+.ruchu-paper .institution-wordmark strong {
+  font: normal clamp(24px, 6.6vw, 64px)/1.1 "STXingkai", "华文行楷", KaiTi, "楷体", serif;
+  letter-spacing: .06em;
+  -webkit-text-stroke: .06em #fff;
+  paint-order: stroke fill;
+}
+.ruchu-paper .institution-wordmark small {
+  color: #104e94;
+  font: bold clamp(8px, 1.65vw, 16px)/1.4 "Times New Roman", serif;
+  letter-spacing: .24em;
+  text-shadow: 1px 1px white;
+}
+.ruchu-path {
+  padding: 3px 12px;
+  border-bottom: 1px solid #c9e2f4;
+  background: linear-gradient(white, #e7f5ff);
+  color: #46637a;
+  font-size: 0.75rem;
+}
+.ruchu-path span { float: right; color: #206294; }
+.ruchu-path::before {
+  content: "";
+  display: inline-block;
+  margin-right: 7px;
+  border: 4px solid transparent;
+  border-right: none;
+  border-left: 6px solid #ff8300;
+}
+.ruchu-layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 10px;
+  padding: 9px 4px;
+}
+.ruchu-side { grid-area: 1 / 1; text-align: center; }
+.ruchu-layout :is(article, section) { border: 1px solid var(--site-line); }
+.ruchu-layout section + section, .ruchu-interview { margin-top: 10px; }
+.ruchu-layout h3, .ruchu-layout article > h2:first-child {
+  margin: 0;
+  padding: 0 10px;
+  border: 1px solid white;
+  border-bottom-color: #b4d5ed;
+  background: linear-gradient(#f8fdff, #d4edff);
+  color: #005297;
+  font: bold 0.875rem/1.75rem SimSun, "宋体", serif;
+  text-align: left;
+  letter-spacing: 2px;
+}
+.ruchu-layout h3::before, .ruchu-layout article > h2:first-child::before {
+  content: "";
+  display: inline-block;
+  margin-right: 9px;
+  width: 9px;
+  height: 9px;
+  border: 1px solid #de7207;
+  background: linear-gradient(135deg, #fff29c, #ff7b00);
+  box-shadow: inset 0 0 0 1px #fff9;
+}
+.ruchu-side section { background: #f5fbff; }
+.ruchu-side section:first-child { border-color: #ffcd85; background: #fffdf2; }
+.ruchu-side section:first-child h3 {
+  background: linear-gradient(#fff9de, #ffe19a);
+  border-bottom-color: #ffc463;
+  color: #974300;
+}
+.ruchu-side :is(.institution-portrait-frame, .ruchu-program-photo > button img) {
+  display: block;
+  border: 3px solid white;
+  outline: 1px solid #b2c0c8;
+  border-radius: 0;
+  margin: 12px auto 0;
+  width: 78%;
+  object-fit: cover;
+}
+.ruchu-side .institution-portrait-frame { width: 52%; aspect-ratio: 4/5; }
+.ruchu-side .institution-portrait figcaption { font-size: 0.8125rem; color: #834415; padding-top: 4px; }
+.investigation .ruchu-program-photo { margin: 0; padding: 0; }
+.ruchu-program-photo figcaption { margin: 6px 10px; color: #46637a; font-size: .75rem; line-height: 1.6; text-wrap: balance; }
+.ruchu-interview .ruchu-credit { margin-top: 8px; padding-bottom: 5px; }
+.ruchu-path a:hover { color: #d33c00; text-decoration: underline; }
+.ruchu-copy { display: flow-root; margin: 12px 18px 14px; line-height: 2; }
+.ruchu-copy p { margin: 0 0 6px; text-indent: 2em; }
+.ruchu-carousel {
+  position: relative;
+  margin-bottom: 10px;
+  padding: 3px;
+  background: white;
+}
+.investigation .ruchu-slides {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  overflow: hidden;
+}
+.investigation .ruchu-slides.source-body button.post-photo-open,
+.investigation .ruchu-slides.source-body button.post-photo-open:hover:not(:disabled) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transition: opacity .5s;
+}
+.ruchu-slides > .post-photo-open[inert] { opacity: 0; }
+.ruchu-slides > .post-photo-open img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ruchu-controls {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 3px;
+}
+.ruchu-controls button {
+  width: 1.8rem;
+  height: 1.65rem;
+  border: 1px solid #fff;
+  padding: 0;
+  background: linear-gradient(#2589d0, #00549c);
+  box-shadow: 1px 1px 2px #0006;
+  color: white;
+  font: bold .875rem/1 Arial, sans-serif;
+  cursor: pointer;
+}
+.ruchu-controls button:is([aria-pressed="true"], :hover) {
+  background: linear-gradient(#ffdc61, #ff9200);
+  color: #662900;
+}
+.investigation .ruchu-layout .source-body .album-viewer { margin: auto; }
+.investigation .source-body.ruchu-slides [data-zoomed] .album-viewer-image { cursor: grab; user-select: none; }
+.investigation .source-body.ruchu-slides [data-zoomed] .album-viewer-image:active { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) {
+  .investigation .ruchu-slides.source-body button.post-photo-open { transition: none; }
+}
+.ruchu-credit { margin: 0 18px; padding-bottom: 8px; border-bottom: 1px dotted #94b9d4; font-size: 0.75rem; text-align: center; color: #626a72; }
+.ruchu-paper footer {
+  border-top: 3px double #81b7e1;
+  padding: 10px 4px;
+  background: #f3f9ff;
+  color: #476a89;
+  text-align: center;
+  font-size: 0.75rem;
+}
+@media (max-width: 680px) {
+  .institution-site[data-site="feng"] { padding: 0; }
+  .ruchu-paper { padding: 2px; }
+  .ruchu-paper .institution-brand { aspect-ratio: 3; padding-left: 4%; }
+  .ruchu-path span { display: none; }
+  .ruchu-layout { grid-template-columns: minmax(0, 1fr); }
+  .ruchu-side { grid-area: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .ruchu-side section + section { margin: 0; }
+  .ruchu-side :is(.institution-portrait-frame, .ruchu-program-photo > button img) { max-width: 135px; }
+  .ruchu-side .institution-portrait-frame { max-width: 85px; }
+  .ruchu-copy { margin: 10px 12px; line-height: 1.85; }
+}

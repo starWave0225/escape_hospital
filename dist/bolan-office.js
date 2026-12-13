@@ -22,7 +22,7 @@ const bolanOfficeFiles = {
     fields: [["拟稿人", "林博览"], ["发布位置", "集团官网 · 集团公告"]],
     paragraphs: companyStaffLetter.paragraphs,
     signed: companyStaffLetter.signed + "　" + companyStaffLetter.date,
-    note: "5 月 25 日，博览手记：原稿里“这些年，国内业务一直由我主持”一句，发稿时改为“国内业务一直由博览主持”。落款用哥的名字，清样直接回我。",
+    note: "5 月 25 日，博览手记：原稿里“今天接过这份责任”一句，发稿时改为“今天把这份责任交给博览”。落款用哥的名字，清样直接回我。",
   },
   reading:{title:"关联项目",date:"2024.03",type:"归档",subject:"如初教育 · 项目凭证",form:"凭证调阅",issuer:"国内办公室",paragraphs:["林海要求复核国内业务。已结清的项目也须留存原始回单。"],signed:"林博览"},
 };
@@ -46,12 +46,12 @@ function renderBolanOffice(container, params) {
   const brand = buildInstitutionBrand("company", institutionSites.company);
   const account = node("div", "", "office-account");
   const exit = button("退出登录");
-  exit.addEventListener("click", () => privateExit(() => {
+  exit.addEventListener("click", () => {
     openingProgress.companySignedIn = false;
     setArchiveSession(false);
     save();
     goBrowser("#company/admin");
-  }));
+  });
   account.append(node("span", "林博览"), exit);
   top.append(brand, account);
   const hero = node("div", "", "office-hero");
@@ -93,6 +93,7 @@ function renderBolanOffice(container, params) {
   sheet.append(sign);
   if (file.attachment) sheet.append(tabLink(...file.attachment, "office-attachment"));
   officeSupplement(sheet,file);
+  sheet.append(familyPhotoGallery("office"));
   layout.append(index, sheet);
   office.append(mast, layout);
   container.replaceChildren(office);

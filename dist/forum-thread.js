@@ -47,7 +47,7 @@ const nurseMessages = [
     reply: ["什么？你是不是发错人了"],
   },
   {
-    question: "窗外能看到什么嘛地标吗？我帮你查是哪家医院。",
+    question: "窗外能看到什么地标吗？我帮你查是哪家医院。",
     reply: ["？"],
   },
 ];
