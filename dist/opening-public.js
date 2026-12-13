@@ -7,9 +7,9 @@ const linChildren = ["lin-yi", ...communityDayChildren];
 const careerProfiles = {
   "bai-xiaohe": {
     age: 34,
-    name: "白小菏", title: "白小菏｜精神科护理 · 京海医疗系统", headline: "精神科护理 · 京海医疗系统",
+    name: "白小荷", title: "白小荷｜精神科护理 · 京海医疗系统", headline: "精神科护理 · 京海医疗系统",
     location: "中国 · 京海", affiliation: "京海医疗系统护理部", portrait: "bai-xiaohe-id.webp?v=2",
-    aliases: ["白小菏", "白小菏 领英", "白小菏 电话", "Bai Xiaohe", "京海医疗系统 精神科护理"],
+    aliases: ["白小荷", "白小荷 领英", "白小荷 电话", "Bai Xiaohe", "京海医疗系统 精神科护理"],
     sections: [
       {heading: "工作经历", entries: [{
         fields: [["任职机构", "京海医疗系统护理部"], ["岗位", "精神科护理 · 住院夜班机动支援"], ["轮班地点", "由护理部按月派驻成员单位"]],
@@ -25,7 +25,7 @@ const careerProfiles = {
     ],
   },
   "lin-yi": {
-    age: 25,
+    age: 25, birthday: openingFacts.yiBirthday,
     name: "林一", displayName: "林一 · Lin Yi", title: "林一（Lin Yi）", headline: "2026 届硕士毕业生 · 求职中",
     location: "中国 · 京海", affiliation: "北海大学", portrait: "lin-yi-id.webp",
     contact: ["电话", "liyi"],
@@ -267,7 +267,7 @@ function installOpeningPublic(sites) {
 
   const honorees = [
     ["急诊医学", ["周惟安", "林龙"]],
-    ["临床护理", ["白小菏"]],
+    ["临床护理", ["白小荷"]],
     ["内科学", ["徐知遥", "许巍"]],
     ["康复护理", ["陆明珠", "王璐"]],
   ];
@@ -566,19 +566,7 @@ function installOpeningPublic(sites) {
       ["link", "活动联系方式 · 志愿者存档", "company/community-contacts"],
     ],
   };
-  const yiBirthday = openingFacts.yiBirthday;
-  const birthdayGreetingYear = Number(yiBirthday.slice(0, 4)) + 21;
-  sites.alumni.pages["spring-volunteers"] = {
-    title: "春日志愿值班手记｜收摊时的蛋糕", byline: "北桥大学 · 志愿者值班簿摘录",
-    aliases: ["林一 生日", "林一 同学 生日", "林一 志愿者 北桥大学"],
-    blocks: [
-      ["p", birthdayGreetingYear + " 年 " + Number(yiBirthday.slice(4, 6)) + " 月 " + Number(yiBirthday.slice(6)) + " 日，周三。活动室钥匙已交回，林一签收。"],
-      ["quote", "收摊时我们让林一多留五分钟。他以为还要清点，一转身看见窗台上摆着蛋糕。小屿赶紧点上蜡烛：二十一岁生日快乐！他说还好今晚轮到他值班。"],
-      ["link", "毕业生档案 · 林一", "alumni/lin-yi"],
-    ],
-  };
   sites.alumni.pages["lin-yi"].blocks.push(
-    ["link", "校园旧事 · 春日志愿值班手记", "alumni/spring-volunteers"],
     ["link", "校友开放日 · 活动联络表", "company/community-contacts"],
   );
 
@@ -656,7 +644,7 @@ const openingSearch = [
   ...PostcodeMap.hospitals.filter(hospital => hospital.aliases && hospital.id !== "huimin")
     .map(hospital => [[hospital.name, ...hospital.aliases], [hospital.route]]),
   [["惠民医院2023", "惠民医院优秀实习生", "惠民医院优秀实习医护"], ["huimin"]],
-  [["白小菏", "白小菏领英", "bai xiaohe"], ["career/bai-xiaohe"]],
+  [["白小荷", "白小荷领英", "bai xiaohe"], ["career/bai-xiaohe"]],
   [["京海医疗", "京海医疗系统", "京海医疗系统官网", "京海医疗系统医院名录"], ["clinical", "clinical/directory"]],
   [["成员医院名录", "京海医疗系统成员医院名录"], ["clinical/directory"]],
   [["林一", "京海林一", "林一京海", "lin yi"], ["career/lin-yi", "campus/alumni-photo"]],
@@ -678,7 +666,6 @@ const openingSearch = [
   [["冯如"], ["people/feng-ru"]],
   [["如初", "如初教育", "如初教育官网", "如初文化", "京海如初文化传播有限公司", "京海如初教育文化传播有限公司", "冯如受邀参加《育儿经》"], ["feng"]],
   [["育儿经", "冯如育儿经", "冯如访谈", "冯如专访", "幸福主义", "在幸福主义里谈教育", "《育儿经》｜在幸福主义里谈教育"], ["parenting"]],
-  [["林一生日", "林一校友"], ["alumni/spring-volunteers"]],
   [["如初教育办学理念", "如初教育口号", "如初教育slogan", "如初口号", "如初的口号", "冯如公司口号"], ["feng"]],
   [PostcodeMap.destinations.map(place => place.name), ["clinical/directory", "map"]],
   [["冯萍", "毕业纪念册", "冯萍 毕业纪念册", "毕业旅行", "冯萍 毕业旅行"], ["school/transfer-thread"]],

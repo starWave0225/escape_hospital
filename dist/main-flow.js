@@ -8,7 +8,7 @@ const mainRoutes = {
   places:" buns white-tea",huimin:" east-entrance lost-found honours-2023",people:Object.keys(webSites.people.pages).join(" "),
   company:" about business announcements community brothers family statement representative health education offices team admin workspace",
   press:"wang-duoli",weekend:" curse missing",radio:" credits",
-  feng:"",parenting:"",alumni:"spring-volunteers",school:" transfer-thread",
+  feng:"",parenting:"",school:" transfer-thread",
   blog:"fengping fengru ping-albums ping-public ping-music ping-board ping-family ping-diary ping-brother ping-hidden ping-letters",
   archive:" login hospital-slip transfer calls diagnosis",
   clinical:["", "directory", ...Object.keys(hospitalProfiles), "login", "operation", "hai", "chen", "xinyu", "hua", "ru"].join(" "),

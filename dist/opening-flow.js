@@ -10,7 +10,7 @@ const openingFacts = Object.freeze({
 });
 const openingPhones = {
   qufamily:{title:"曲连杰家属",phone:"63041719",summary:"寻人启事 · 家属留电"},
-  nurse: {title: "白小菏", phone: "63271846", summary: "京海医疗系统 · 精神科护理。", initial: "喂？我这会儿刚下班，请问哪位？"},
+  nurse: {title: "白小荷", phone: "63271846", summary: "京海医疗系统 · 精神科护理。", initial: "喂？我这会儿刚下班，请问哪位？"},
   liyi: {title: "林一", phone: "62910316", summary: "校友活动登记的联络号码。", unanswered: true},
   linchen: {title: "林晨", phone: "62650471", summary: "社区活动联络号码。", unanswered: true},
   xinyu: {title: "林心雨", phone: "62650829", summary: "社区活动联络号码。", unanswered: true},

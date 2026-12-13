@@ -77,9 +77,9 @@ const CaseDesk = (() => {
     const source = section + "/" + id;
     const publicNotes = {
       "places/white-tea": "白茶bxh 的地图贡献", "huimin/honours-2023": "惠民医院 · 2023 年实习公示",
-      "career/bai-xiaohe": "白小菏 · 职业档案", "people/lin-hai": "林海 · 公开履历",
+      "career/bai-xiaohe": "白小荷 · 职业档案", "people/lin-hai": "林海 · 公开履历",
       "press/wang-duoli": "王多丽 · 事故报道", "school/transfer-thread": "冯萍的同学帖",
-      "clinical/directory": webSites.clinical.pages.directory.title, "alumni/spring-volunteers": "校友活动记录",
+      "clinical/directory": webSites.clinical.pages.directory.title,
     };
     if (Object.hasOwn(publicNotes, source)) collect(source, publicNotes[source], domainFor(section), route);
     if (source === "clinical/operation" && openingProgress.clinicalOpen && openingProgress.records?.operation)

@@ -1175,6 +1175,11 @@ function showCareer(body, profile) {
   if (profile.headline) identity.append(node("p", profile.headline));
   const metadata = node("p", "", "professional-location");
   metadata.append(node("span", profile.age + " 岁"));
+  if (profile.birthday) {
+    const month = Number(profile.birthday.slice(4, 6));
+    const day = Number(profile.birthday.slice(6));
+    metadata.append(node("span", `生日　${month} 月 ${day} 日`));
+  }
   if (profile.affiliation) metadata.append(node("span", profile.affiliation));
   if (profile.location) metadata.append(node("span", profile.location));
   identity.append(metadata);

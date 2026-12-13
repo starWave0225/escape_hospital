@@ -18,7 +18,7 @@ const openingRoutes = new Set([
   ...nurseThreads.map(thread => "thread/" + thread.id),
   "company", "company/offices", "company/health", "company/representative", "company/team", "company/brothers", "company/family",
   "company/statement", "company/community-contacts", "company/admin", "company/workspace", "archive/hospital-slip",
-  "press/wang-duoli", "health-watch/night-transfer", "alumni/lin-yi", "alumni/overseas-update", "alumni/spring-volunteers",
+  "press/wang-duoli", "health-watch/night-transfer", "alumni/lin-yi", "alumni/overseas-update",
   "feng", "parenting", "school/transfer-thread",
   ...["fengping", "fengru", "ping-board", "ping-albums", "ping-public", "ping-music", ...Object.keys(pingPrivatePages)].map(blogRoute),
   ...["campus", "places", "huimin", "clinical", "people", "radio", "weekend"].flatMap(section =>
