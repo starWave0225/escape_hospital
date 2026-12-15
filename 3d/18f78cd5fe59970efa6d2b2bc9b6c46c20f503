@@ -1,0 +1,50 @@
+dist/assets/portraits/prompts.txt
+  s_98aa5ba7265f49::t_181ca0304b006c 42
+dist/case-desk.js
+  s_98aa5ba7265f49::t_bc2667b1e2b06d 80,82
+dist/index.html
+  s_98aa5ba7265f49::t_f9d640b6747d62 38-39,44,58,64
+dist/investigation.js
+  s_98aa5ba7265f49::t_ebff74a79a0d5e 1178-1182
+dist/opening-flow.js
+  s_98aa5ba7265f49::t_13c830a674a48e 13
+dist/opening-public.js
+  s_98aa5ba7265f49::t_d727feac08ba70 10,12,28,270,647
+preview/index.html
+  s_98aa5ba7265f49::t_91112ac81ce99e 17-18,22-23
+preview/page.html
+  s_98aa5ba7265f49::t_4462287713a11b 41-42,46,60,64
+剧情文本与玩家流程.html
+  s_98aa5ba7265f49::t_2a42738943bb1e 947,958,1130,1198,1333
+文案改稿/地狱无门-冯萍日记前补核稿.md
+  s_98aa5ba7265f49::t_080bc71feee88a 1-166
+文案改稿/地狱无门-网页调查文案待审清单-2026-12-13.md
+  s_98aa5ba7265f49::t_c475d72b973526 1-65
+文案改稿/惠民医院-首页与2023年度优秀实习医护公示.md
+  s_98aa5ba7265f49::t_e151787ad9235b 1-29
+文案改稿/林一-领英主页完整文案.md
+  s_98aa5ba7265f49::t_9bffc8c3884ed7 1-35
+文案改稿/白小荷-领英主页完整文案.md
+  s_98aa5ba7265f49::t_c46a7e611b64e8 1-35
+文案改稿/白小荷-领英主页文案.md
+  s_98aa5ba7265f49::t_ed78deb21b7c6d 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.9",
+  "base_commit_sha": "3d18f78cd5fe59970efa6d2b2bc9b6c46c20f503",
+  "prompts": {},
+  "sessions": {
+    "s_98aa5ba7265f49": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22a5c-3c85-77b1-8438-ed7866a72f9c",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "starWave0225 <165939231+starWave0225@users.noreply.github.com>"
+    }
+  },
+  "trace_turns": {
+    "t_35d9cfab8e9f92": 182
+  }
+}
