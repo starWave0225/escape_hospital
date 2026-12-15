@@ -1,27 +1,28 @@
 "use strict";
 
+const familyOutingPhoto = "assets/feng-ping-photos-v2/family-outing.webp";
 const familyTvPhoto = "assets/feng-ping-photos-v2/family-watching-qianfu.jpg?v=2";
 
 const pingAlbums = {
+  "ping-family": {
+    title: "家", question: "我的生日", format: "八位年月日",
+    accepts: value => blogDateMatches(value, "20070518"), show: blogFamilyAlbum,
+  },
   "ping-brother": {
     title: "哥哥", question: "他是",
     accepts: value => blogAnswer(value) === "笨笨熊", show: blogBrotherAlbum,
   },
   "ping-hidden": {
-    title: "隐藏相册一", question: "我的理想", format: "职业",
+    title: "隐藏相册一", hidden: true, question: "我的理想",
     accepts: value => /^(?:成为|当|做)?(?:一名|一个)?摄影师$/u.test(blogAnswer(value)), show: blogHiddenAlbum,
   },
   "ping-letters": {
-    title: "隐藏相册二", question: "那个日子", format: "八位年月日",
+    title: "隐藏相册二", hidden: true, question: "那个日子", format: "八位年月日",
     accepts: value => readSources.has("archive/hospital-slip") && blogDateMatches(value, openingFacts.accidentDate),
     show: blogLettersAlbum,
   },
 };
 const pingPrivatePages = {
-  "ping-family": {
-    title: "我的说说", action: "查看说说", question: "我的生日", format: "八位年月日",
-    accepts: value => blogDateMatches(value, "20070518"), show: blogFamilyPosts,
-  },
   "ping-diary": {
     title: "我的日志", action: "阅读日记", question: "我最爱的歌", format: "歌名",
     accepts: value => blogAnswer(value) === "深海", show: blogDiaryEntries,
@@ -30,7 +31,6 @@ const pingPrivatePages = {
 };
 
 function blogRoute(id) {
-  if (id === "ping-family") return "blog/fengping";
   if (id?.startsWith("ping-")) return "blog/fengping?tab=" + id.slice(5);
   return id ? "blog/" + id : "blog";
 }
@@ -46,15 +46,15 @@ function installOpeningBlog(sites) {
   blog.searchable = false;
   blog.title = "京海博客";
   blog.navigation = [];
+  const pingTitle = "小萍-时光盒子";
   const pages = {
-    fengping: ["小萍的时光盒子", "冯萍的个人空间"],
-    "ping-albums": ["我的相册", "小萍的时光盒子"],
-    "ping-public": ["公开相册", "小萍的时光盒子"],
-    "ping-music": ["音乐盒", "小萍的时光盒子"],
-    "ping-board": ["留言板", "小萍的时光盒子"],
+    fengping: [pingTitle, ""],
+    "ping-public": ["公开相册", pingTitle],
+    "ping-music": ["音乐盒", pingTitle],
+    "ping-board": ["留言板", pingTitle],
     fengru: ["冯如的生活手记", "冯如的个人空间"],
     ...Object.fromEntries(Object.entries(pingPrivatePages).map(([id, page]) =>
-      [id, [page.title, Object.hasOwn(pingAlbums, id) ? "小萍的时光盒子 · 私人相册" : "小萍的时光盒子"]])),
+      [id, [page.title, Object.hasOwn(pingAlbums, id) ? pingTitle + " · 私人相册" : pingTitle]])),
   };
   for (const [id, [title, byline]] of Object.entries(pages)) {
     blog.pages[id] = {title, byline, indexed: false, blocks: []};
@@ -66,7 +66,7 @@ function blogProfile(isRu) {
   const name = isRu ? "冯如" : "小萍";
   profile.setAttribute("aria-label", "空间主人资料");
   const portrait = node("img", "", "space-avatar");
-  portrait.src = "assets/portraits/" + (isRu ? "feng-ru" : "feng-ping") + ".webp";
+  portrait.src = isRu ? "assets/portraits/feng-ru.webp" : "assets/feng-ping-photos-v2/avatar-cat.webp";
   portrait.alt = name + "的头像";
   const card = node("section", "", "space-panel space-profile-card");
   const identity = node("div", "", "space-identity");
@@ -90,22 +90,23 @@ function renderBlogSpace(container, id, params, title) {
   const shell = node("div", "", "space-shell");
   const cover = node("header", "", "space-cover");
   const spaceTitle = node(isHome ? "h1" : "p", site.pages[home].title, "space-name");
-  cover.append(spaceTitle, node("p", site.pages[home].byline, "space-byline"));
+  cover.append(spaceTitle);
+  if (site.pages[home].byline) cover.append(node("p", site.pages[home].byline, "space-byline"));
 
   const nav = node("nav", "", "space-tabs");
   nav.setAttribute("aria-label", "个人空间导航");
   const article = node("article", "", "space-panel space-article v3-article");
-  const sectionTitle = isHome ? (isRu ? "我的日志" : "我的说说") : title;
+  const sectionTitle = isHome ? (isRu ? "我的日志" : "我的相册") : title;
   const heading = node(isHome ? "h2" : "h1", sectionTitle, "space-panel-title");
   heading.tabIndex = -1;
   spaceTitle.tabIndex = -1;
   const tabs = isRu ? [["日志", home]] : [
-    ["说说", home], ["日志", "ping-diary"], ["相册", "ping-albums"], ["留言板", "ping-board"], ["音乐盒", "ping-music"],
+    ["相册", home], ["日志", "ping-diary"], ["留言板", "ping-board"], ["音乐盒", "ping-music"],
   ];
   for (const [label, target] of tabs) {
     const tab = link(label, blogRoute(target), "space-tab");
-    if (target === id || (target === "fengping" && id === "ping-family")) tab.setAttribute("aria-current", "page");
-    else if (target === "ping-albums" && (id === "ping-public" || Object.hasOwn(pingAlbums, id))) {
+    if (target === id) tab.setAttribute("aria-current", "page");
+    else if (target === "fengping" && (id === "ping-public" || Object.hasOwn(pingAlbums, id))) {
       tab.setAttribute("aria-current", "location");
     }
     nav.append(tab);
@@ -180,7 +181,7 @@ function blogAlbums(body) {
   const pictures = node("nav", "", "blog-shelf");
   pictures.setAttribute("aria-label", "冯萍的相册");
   for (const [id, album] of Object.entries(pingAlbums)) {
-    if (id !== "ping-brother" && !openingProgress["ping-diary"]) continue;
+    if (album.hidden && !openingProgress["ping-diary"]) continue;
     const anchor = link(album.title, blogRoute(id), "blog-shelf-item");
     anchor.dataset.album = id;
     const cover = node("span", "", "space-album-cover");
@@ -194,13 +195,15 @@ function blogAlbums(body) {
   cover.alt = "";
   cover.src = albumPhotoDirectory + publicAlbumPhotos[0].file + ".jpg";
   publicAlbum.prepend(cover);
-  pictures.append(publicAlbum);
+  pictures.prepend(publicAlbum);
   body.append(node("p", "我把拍下来的东西存在这里。"), pictures);
 }
 
 function blogDiaryEntries(body) {
   renderWebBlocks(body, [
-    ["h", "第一篇！"], ["p", "我妈总把日记写到博客上，今天我也弄了一个。她过来看，笑我连网址都抄她的，只把最后那个名字改成了我自己的拼音。好吧，等攒够十篇，我就比她勤快。"],
+    ["h", "你好，这是我的第一篇日志！"],
+    ["p", "我妈总把日记写到博客上，今天我也弄了一个，不过，是我的名字～这是专属于我的个人天地。"],
+    ["p", "想到以后有很多很多想说的都可以放在这里 我就非常开心。"],
     ["h", "多摆的一副碗筷"], ["p", "妈妈说只有我们三个吃饭，我还是拿了四双筷子。果然菜刚上桌，林叔叔就提着一袋梨进来了。哥哥随手往边上挪了挪，给他腾出那个经常坐的位置。"],
     ["h", "那件蓝外套"],["p","还是最喜欢这件浅蓝的。林叔叔记得我的尺码，哥哥的却买大了一号。我问他是不是更喜欢我一点，他装作没听见。"],
     ["h", "只有我觉得好笑"], ["p", "我给林叔叔看照片。他说他工作的时候不许拍。什么嘛，明明就是像教导主任才好笑。我舍不得从相机里删掉。"],
@@ -208,40 +211,52 @@ function blogDiaryEntries(body) {
   body.append(link("已隐藏",blogRoute("ping-hidden")));
 }
 
-function blogFamilyPosts(body) {
-  const feed = node("ol", "", "space-posts");
-  const trip = node("li");
-  const tv = node("li");
-  trip.append(node("strong", "小萍"));
-  tv.append(node("strong", "小萍"));
-  blogPhoto(trip, "assets/forum-ferry.webp", "一家人出游时冯萍拍下的渡口",
-    "回程的渡口。妈妈翻包找船票，林叔叔数我们四个人的票根，我只顾着拍船。");
-  blogPhoto(tv, familyTvPhoto, "小萍拍下沙发上睡着的哥哥和拿着遥控器的妈妈，电视里的余则成正和吴站长说话",
-    "《潜伏》还没放完，哥哥先睡着了。我拍下这张，又坐回妈妈身边。她知道我爱听片尾曲，每次都等我听完才关电视。");
-  const scrap = node("figure", "", "blog-score");
-  scrap.append(node("figcaption", "夹在相纸背后的练习纸 · 副歌"),
-    node("p", "6̣ 1 1 1 1 2 5̣ 3 3", "blog-music-notes"),
-    node("p", "键盘　x11112z33"),
-    node("p", "后半行被胶带粘走了。页边用圆珠笔写着「看最后一集，片尾字幕有曲名」。"));
-  tv.append(scrap, buildBlogPiano(), tabLink("找那天的电视节目单", "radio/credits"));
-  feed.append(trip, tv);
-  body.append(feed);
+function blogFamilyAlbum(body) {
+  blogPhoto(body, familyOutingPhoto, "出游记忆", "出发咯！");
+  const figure = node("figure", "", "blog-print");
+  const flip = button("");
+  flip.className = "blog-flip";
+  const photo = node("img");
+  photo.src = familyTvPhoto;
+  photo.alt = "沙发上哥哥睡着啦";
+  const score = node("span", "6̣ 1 1 1 1 2 5̣ 3 3", "blog-score");
+  function showSide(back) {
+    photo.setAttribute("aria-hidden", String(back));
+    score.hidden = !back;
+    flip.setAttribute("aria-label", back ? "相纸背后，" + score.textContent + "，翻回照片正面" : photo.alt + "，翻到照片背面");
+  }
+  flip.addEventListener("click", () => showSide(score.hidden));
+  showSide(false);
+  flip.append(photo, score);
+  figure.append(flip, node("figcaption", "《潜伏》是我们一家人最爱看的剧。"));
+  body.append(figure);
 }
 
 function blogBrotherAlbum(body) {
-  body.append(node("p", "哥哥还有一个远方的父亲，但我没有。我问他，想一个很远的人是什么感觉？他从相册里抽出我七岁那年的照片，敲敲背面，说他还欠我一个很远的地方。"));
-  renderBirthdayPhoto(body, "那年妈妈只顾切蛋糕，这是唯一一张哥哥和我都没闭眼的。");
+  body.append(
+    node("p", "想念一个不存在的人是什么感觉呢？我问过哥哥这个问题。"),
+    node("p", "我俩很小就没有了父亲，甚至，我没有见过他一面。"),
+    node("p", "哥哥有一个远方的爸爸，常常寄来一些礼物，我很羡慕哥哥。"),
+    node("p", "哪怕是片刻的温暖，也比虚无缥缈的想象更好吧，"),
+    node("p", "想到这里，我有点难过，却不知道该对谁说起。")
+  );
+  renderBirthdayPhoto(body, {
+    frontAlt: "生日蛋糕",
+    frontCaption: "还好有妈妈，陪我们过生日，记录我们的成长，我很爱妈妈，但偶尔也会觉得她太辛苦了，我有点怪爸爸，但好笑的是我从来没见过他。\n\n如果可以实现一个愿望，我希望我的妈妈永远幸福、快乐，能永远陪伴我和哥哥。",
+    backCaption: "背注｜七岁生日，哥哥答应带我去看海。",
+  });
 }
 
 function blogHiddenAlbum(body) {
-  body.append(node("h3", "2023 年 9 月 · 加班到一半"),
-    node("p", "林叔叔又在加班，严肃得像我们教导主任哈哈哈。发出去十分钟，他就过来让我删。我改成了只有自己可以看，谁也没骗。"));
+  body.append(node("h3", "2023 年 9 月 · 加班狂"),
+    node("p", "林叔叔又在加班了，如果认真读书以后每天都要像林叔叔这么忙，或许贪玩才是正经事。"),
+    node("p", "叔叔工作的时候严肃得像我们教导主任哈哈哈。"));
   blogPhoto(body, albumPhotoDirectory + "lin-bolan-briefcase-preview.jpg", "写字桌边的林叔叔和公文包", "客厅 · 相机原片");
   const crop = node("details", "", "blog-enlargement");
   crop.addEventListener("toggle", () => {
     if (crop.open) CaseDesk.collect("project", "客厅 · 原片桌角", "如初教育　RC-23-017", blogRoute("ping-hidden"));
   });
-  crop.append(node("summary", "放大原片，查看桌角"));
+  crop.append(node("summary", "放大原片"));
   blogPhoto(crop, albumPhotoDirectory + "lin-bolan-briefcase.jpg", "公文包下面露出一角带红章的文件",
     "红章印着「如初教育」，章上方的项目编号是 RC-23-017。");
   body.append(crop, familyPhotoGallery("album"), link("翻开隐藏相册二", blogRoute("ping-letters")));
@@ -268,13 +283,13 @@ function blogLettersAlbum(body) {
 }
 
 function renderPingPrivatePage(body, id) {
-  if (["ping-hidden","ping-letters"].includes(id) && !openingProgress["ping-diary"]) {
-    body.append(node("p","该页暂不可见。"));return;
-  }
   const page = pingPrivatePages[id];
-  if (id === "ping-diary") body.append(node("p", "最后一篇公开日志　2023 年 9 月", "record-origin"));
+  if (page.hidden && !openingProgress["ping-diary"]) {
+    body.append(node("p", "该页暂不可见。"));
+    return;
+  }
   if (id === "ping-letters" && !openingProgress["ping-hidden"]) {
-    body.append(node("p", "先打开隐藏相册一，再来翻这一本。"), link("查看隐藏相册一", blogRoute("ping-hidden")));
+    body.append(node("p", "该页暂不可见。"), link("查看隐藏相册一", blogRoute("ping-hidden")));
   } else if (!openingProgress[id]) {
     blogQuestion(body, page.question, page.format, page.action || "打开相册", value => {
       if (!page.accepts(value)) return "错误";
@@ -283,7 +298,7 @@ function renderPingPrivatePage(body, id) {
       render(true);
     });
   } else page.show(body);
-  if (Object.hasOwn(pingAlbums, id)) body.append(link("返回相册", blogRoute("ping-albums")));
+  if (Object.hasOwn(pingAlbums, id)) body.append(link("返回相册", blogRoute("fengping")));
 }
 
 function blogReplies(body) {
@@ -353,7 +368,7 @@ function blogBoard(body) {
       blogReplies(body);
     }
   }
-  body.append(link("去看小萍的说说", "blog/fengping"));
+  body.append(link("翻开「家」", blogRoute("ping-family")));
 }
 
 function fengRuPrivateDiary(body) {
@@ -560,11 +575,10 @@ function renderFengRuBirthday(body, replay = false) {
 }
 
 function renderOpeningBlog(body, id) {
-  if (id === "fengping") renderPingPrivatePage(body, "ping-family");
-  else if (id === "ping-albums") blogAlbums(body);
+  if (id === "fengping") blogAlbums(body);
   else if (id === "ping-public") {
     renderPhotoGallery(body, publicAlbumPhotos);
-    body.append(link("返回相册", blogRoute("ping-albums")));
+    body.append(link("返回相册", blogRoute("fengping")));
   }
   else if (id === "ping-music") body.append(buildBlogPiano());
   else if (id === "ping-board") blogBoard(body);

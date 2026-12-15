@@ -2,11 +2,11 @@
 
 // Both prints use the same framing. The marked regions are in original image pixels.
 const familyPhotos = [
-  {id: "moving", title: "搬了新家", width: 1672, height: 941, x: 1549, y: 604, radius: 52},
-  {id: "quilt", title: "周末晒被子", width: 1536, height: 1024, x: 177, y: 110, radius: 64},
-  {id: "relay", title: "接力赛", width: 1536, height: 1024, x: 1301, y: 95, radius: 43},
-  {id: "dumplings", title: "哥哥教我包饺子", width: 1536, height: 1024, x: 225, y: 350, radius: 80, detailRadius: 110},
-  {id: "carousel", title: "第一次坐旋转木马", width: 1536, height: 1024, x: 900, y: 403, radius: 49, detailRadius: 54},
+  {id: "moving", title: "搬新家", timer: true, width: 1536, height: 1024, x: 1381, y: 727, radius: 62, detailRadius: 104},
+  {id: "quilt", title: "晒被子", width: 1536, height: 1024, x: 345, y: 237, radius: 88, detailRadius: 126},
+  {id: "relay", title: "接力赛", width: 1536, height: 1024, x: 1301, y: 105, radius: 40, detailRadius: 38},
+  {id: "dumplings", title: "包饺子", width: 1536, height: 1024, x: 225, y: 350, radius: 80, detailRadius: 110},
+  {id: "carousel", title: "旋转木马", width: 1536, height: 1024, x: 900, y: 403, radius: 49, detailRadius: 54},
 ];
 
 function familyPhotoMarked(photo) {
@@ -18,7 +18,7 @@ function allFamilyPhotosMarked() {
 }
 
 function familyPhotoPath(source, photo) {
-  return "assets/family-photos/" + source + "/" + photo.id + ".png";
+  return "assets/family-photos/" + source + "/" + photo.id + ".png?v=3";
 }
 
 // Use the displayed print for both hit testing and drawing. Focusing the photo
@@ -94,7 +94,7 @@ function familyPhotoGallery(source) {
   const office = source === "office";
   const gallery = node("section", "", "family-photos");
   const strip = node("div", "", "family-strip");
-  gallery.append(node("h3", office ? "冯如发来的照片" : "妈妈拍的照片"));
+  gallery.append(node("h3", office ? "冯如发来的照片" : "未命名"));
   if (office) gallery.append(node("p", "博览，小萍那儿也存了这几张。你看看，是不是每张都多了点东西？帮我圈出来。"));
   gallery.append(strip);
   const entry = office && familyPhotoEntry();
@@ -165,15 +165,16 @@ function viewFamilyPhoto(source, index, refresh) {
 
   function showPhoto() {
     const photo = familyPhotos[index];
-    title.textContent = photo.title + "　·　" + (comparing ? "小萍的相册" : office ? "冯如拍摄" : "妈妈拍摄");
+    const credit = photo.timer ? "冯如定时拍摄" : "冯如拍摄";
+    title.textContent = photo.title;
+    if (office) title.textContent += "　·　" + (comparing ? "小萍的相册" : credit);
     img.alt = photo.title;
-    const localComparison = office && openingProgress["ping-hidden"] && photo.detailRadius;
-    img.src = familyPhotoPath(comparing && !localComparison ? "album" : source, photo);
+    img.src = familyPhotoPath(source, photo);
     print.style.setProperty("--ratio", photo.width / photo.height);
     print.style.setProperty("--original", photo.width + "px");
     print.replaceChildren(img);
-    // Keep the rest of the frame still while comparing these two pairs of prints.
-    if (localComparison) {
+    // Only the anomaly should change when switching between the two prints.
+    if (office && openingProgress["ping-hidden"]) {
       const {width, height, x, y, detailRadius: r} = photo;
       detail.src = familyPhotoPath("album", photo);
       detail.style.maskImage = `radial-gradient(ellipse ${100*r/width}% ${100*r/height}% at ${100*x/width}% ${100*y/height}%, black 75%, transparent 100%)`;

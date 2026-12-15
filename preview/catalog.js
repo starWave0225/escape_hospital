@@ -20,7 +20,7 @@ const openingRoutes = new Set([
   "company/statement", "company/community-contacts", "company/admin", "company/workspace", "archive/hospital-slip",
   "press/wang-duoli", "health-watch/night-transfer", "alumni/lin-yi", "alumni/overseas-update",
   "feng", "parenting", "school/transfer-thread",
-  ...["fengping", "fengru", "ping-board", "ping-albums", "ping-public", "ping-music", ...Object.keys(pingPrivatePages)].map(blogRoute),
+  ...["fengping", "fengru", "ping-board", "ping-public", "ping-music", ...Object.keys(pingPrivatePages)].map(blogRoute),
   ...["campus", "places", "huimin", "clinical", "people", "radio", "weekend"].flatMap(section =>
     Object.keys(webSites[section].pages).map(id => section + (id ? "/" + id : ""))),
 ]);
@@ -135,7 +135,8 @@ for (const [file, title, route] of [
   ["lin-yi-on-sofa", "哥哥又睡着了", "album/bear"],
   ["private/blue-jacket-selfie-v2", "私密自拍 · 浅蓝外套", "album/private"],
 ]) addImage("assets/feng-ping-photos-v2/" + file + ".jpg", title, route);
-addImage(familyTvPhoto, "小萍拍的妈妈和哥哥 · 看《潜伏》", "blog/fengping");
+addImage(familyOutingPhoto, "家 · 哥哥、妈妈和林叔叔的背影", blogRoute("ping-family"));
+addImage(familyTvPhoto, "家 · 看《潜伏》", blogRoute("ping-family"));
 for (const photo of familyPhotos) {
   addImage(familyPhotoPath("album", photo), photo.title + " · 小萍的相册", blogRoute("ping-hidden"));
   addImage(familyPhotoPath("office", photo), photo.title + " · 冯如发来的照片", "company/workspace");
@@ -149,7 +150,6 @@ addImage("assets/evidence/ward-303-visits-poster.jpg", "303 观察室监控 · �
 
 for (const [section, site] of Object.entries(webSites)) {
   for (const [id, page] of Object.entries(site.pages)) {
-    if (section === "blog" && id === "ping-family") continue;
     const route = section === "blog" ? blogRoute(id) : section + (id ? "/" + id : "");
     const entry = previewPage(route, page.title, site, {access: page.access, note: page.byline ?? page.interview?.title, terms: page.aliases ?? (!id ? site.keywords : [])});
     catalogue.push(entry);

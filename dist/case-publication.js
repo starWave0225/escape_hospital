@@ -2,7 +2,7 @@
 
 const caseImages = {
   birthday: "assets/feng-ping-photos-v2/private/old-birthday-album.jpg",
-  birthdayBack: "assets/evidence/birthday-back.webp",
+  birthdayBack: "assets/evidence/birthday-back.webp?v=2",
   campus: "assets/evidence/east-campus.webp",
   folder: "assets/evidence/paper-archive.webp",
   shore: "assets/evidence/return-to-sea.webp",

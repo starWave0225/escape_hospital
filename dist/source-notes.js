@@ -172,15 +172,19 @@ function renderSourceNote(body, key) {
   panel.append(sources, form);
 }
 
-function renderBirthdayPhoto(body, frontCaption = "校友林一捐存。相纸的一角已经卷起。") {
+function renderBirthdayPhoto(body, {
+  frontAlt = "林一和妹妹守着生日蛋糕",
+  frontCaption = "校友林一捐存。相纸的一角已经卷起。",
+  backCaption = "背注｜2014 年 5 月 18 日。七岁生日，哥哥答应带我去看海。",
+} = {}) {
   const figure = node("figure", "", "v3-inline-photo");
   const photo = node("img");
   const caption = node("figcaption");
   const flip = button("翻到照片背面");
   function show(back) {
     photo.src = back ? caseImages.birthdayBack : caseImages.birthday;
-    photo.alt = back ? "生日照片背面的蓝色手写字" : "林一和妹妹守着生日蛋糕";
-    caption.textContent = back ? "背注｜2014 年 5 月 18 日。小萍七岁生日，哥哥答应带我去看海。" : frontCaption;
+    photo.alt = back ? "生日照片背面的蓝色手写字" : frontAlt;
+    caption.textContent = back ? backCaption : frontCaption;
     flip.textContent = back ? "翻回照片正面" : "翻到照片背面";
     flip.setAttribute("aria-pressed", String(back));
   }

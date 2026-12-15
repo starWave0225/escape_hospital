@@ -100,12 +100,7 @@
 .space-profile-album { color: var(--v3-brand); font: .82rem/1.6 var(--sans); text-underline-offset: .15em; }
 .investigation .case-page .space-content { padding: .95rem clamp(.85rem, 2.4vw, 1.5rem) 1.35rem; }
 .space-content > .record-origin { padding-bottom: .65rem; border-bottom: 1px dotted var(--v3-line); }
-.space-posts { display: grid; gap: 1.25rem; margin: 0; padding: 0; list-style: none; }
-.space-posts > li { min-width: 0; }
-.space-posts > li + li { border-top: 1px dotted var(--v3-line); padding-top: 1rem; }
-.space-posts > li > strong { color: var(--v3-brand); }
-.space-posts .blog-print { margin-top: .5rem; }
-.blog-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .75rem; margin: .95rem 0 1.25rem; }
+.blog-shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin: .95rem 0 1.25rem; }
 .investigation .space-content .blog-shelf-item {
   display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; min-width: 0;
   color: var(--v3-brand); font: 700 .98rem/1.4 var(--sans); text-decoration: none;
@@ -140,7 +135,7 @@
 .investigation [data-blog-owner="ru"] .space-content { font: 1rem/1.95 var(--serif); background: var(--journal-paper); }
 .investigation [data-blog-owner="ru"] .space-content h3 { color: var(--v3-brand); font-family: var(--serif); }
 .ru-margin-note { color: var(--space-muted); font: .93rem/1.8 "KaiTi", var(--serif); }
-.blog-print, .blog-score {
+.blog-print {
   width: fit-content;
   max-width: 100%;
   box-sizing: border-box;
@@ -157,19 +152,46 @@
   max-height: 28rem;
   height: auto;
 }
-.blog-print figcaption, .blog-score figcaption {
+.blog-print figcaption {
   max-width: 43em;
   padding: .45rem .25rem .1rem;
   font: 400 .83rem/1.7 var(--sans);
   color: #56554e;
 }
-.blog-score {
-  width: min(100%, 26rem);
-  padding: .65rem 1rem;
-  background: repeating-linear-gradient(#fffff2 0 1.6rem, #dddcc8 1.6rem calc(1.6rem + 1px));
+.space-content .v3-inline-photo figcaption { white-space: pre-line; }
+.investigation .space-content button.blog-flip,
+.investigation .space-content button.blog-flip:hover:not(:disabled) {
+  display: block;
+  position: relative;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  width: fit-content;
 }
-.blog-score .blog-music-notes { font: 600 1.45rem/1.6 ui-monospace, monospace; }
-.blog-score p:last-child { font: .87rem/1.85 var(--serif); }
+.blog-flip::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 1.45rem;
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, transparent 49%, #d3c9af 50%, #fffdf2 100%);
+  filter: drop-shadow(-2px -2px 2px #39240742);
+  transition: width .16s;
+}
+.blog-flip:is(:hover, :focus-visible)::after { width: 2rem; }
+.blog-score:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #fffaf0, #ece2c9);
+  color: #34476b;
+  font: 500 clamp(1rem, 4.5vw, 2.15rem)/1.6 "KaiTi", "STKaiti", var(--serif);
+  word-spacing: .18em;
+}
 .blog-piano {
   box-sizing: border-box;
   width: min(100%, 37rem);
