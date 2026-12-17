@@ -2,18 +2,20 @@
 
 const albumPhotoDirectory = "assets/feng-ping-photos-v2/";
 const publicAlbumPhotos = [
-  { file: "school-tree", caption: "学校的树" },
-  { file: "windowsill-cat", caption: "窗台上的猫" },
-  { file: "feng-ru-cooking", caption: "妈妈在做饭" },
-  { file: "lin-yi-on-sofa", caption: "哥哥又睡着了" },
+  { file: "half-rose.webp", caption: "花", uploaded: "2018-06-02 18:43" },
+  { file: "two-suns.webp", caption: "太阳", uploaded: "2021-08-14 19:26" },
+  { file: "school-tree.webp", caption: "树", uploaded: "2023-05-26 18:55", cover: true },
+  { file: "windowsill-cat.webp", caption: "猫", uploaded: "2023-06-03 11:08" },
+  { file: "feng-ru-cooking.webp", caption: "妈妈在做饭", uploaded: "2023-07-16 19:12" },
+  { file: "lin-yi-on-sofa.webp", caption: "贪睡", uploaded: "2023-08-19 22:34" },
 ];
 const overtimePhoto = {
-  file: "lin-bolan-briefcase", thumbnail: "lin-bolan-briefcase-preview", size: [1448, 1086],
+  file: "lin-bolan-briefcase.jpg", thumbnail: "lin-bolan-briefcase-preview.jpg", size: [1448, 1086],
   caption: "林叔叔又在加班，严肃得像我们教导主任哈哈哈。",
 };
 const privateAlbumPhotos = [
-  { file: "private/blue-jacket-selfie-v2", caption: "镜子前" },
-  { file: "private/old-birthday-album", caption: "七岁那天" },
+  { file: "private/blue-jacket-selfie-v2.jpg", caption: "镜子前" },
+  { file: "private/old-birthday-album.jpg", caption: "七岁那天" },
 ];
 const albumMessage = "哥哥真的回来了。\n可是妈妈不敢救他。\n我得想想办法。";
 const albumMessageDate = "2026 年 6 月 23 日 03:16";
@@ -67,7 +69,7 @@ function renderPhotoAlbum(body, id) {
   let photos = publicAlbumPhotos;
   if (privateAlbum) photos = privateAlbumPhotos;
   else if (id === "overtime") photos = [overtimePhoto];
-  else if (id === "bear") photos = publicAlbumPhotos.filter(photo => photo.file === "lin-yi-on-sofa");
+  else if (id === "bear") photos = publicAlbumPhotos.filter(photo => photo.file === "lin-yi-on-sofa.webp");
   if (privateAlbum) body.append(node("p", "2024 年初上传", "record-origin"));
   else body.append(node("p", "光影社区 · Ping_0518", "record-origin"));
   renderPhotoGallery(body, photos);
@@ -226,9 +228,14 @@ function renderPhotoGallery(body, photos) {
     thumbnail.width = 640;
     thumbnail.height = 480;
     thumbnail.decoding = "async";
-    thumbnail.src = albumPhotoDirectory + (photo.thumbnail ?? photo.file) + ".jpg";
+    thumbnail.src = albumPhotoDirectory + (photo.thumbnail ?? photo.file);
     tile.append(thumbnail, node("span", photo.caption));
-    tile.addEventListener("click", () => open(albumPhotoDirectory + photo.file + ".jpg", "", photo.caption, photo.size ?? [640, 480]));
+    if (photo.uploaded) {
+      const time = node("time", "上传于 " + photo.uploaded);
+      time.dateTime = photo.uploaded.replace(" ", "T");
+      tile.append(time);
+    }
+    tile.addEventListener("click", () => open(albumPhotoDirectory + photo.file, photo.alt ?? "", photo.caption, photo.size));
     const item = node("li");
     item.append(tile);
     gallery.append(item);

@@ -90,11 +90,35 @@ function renderCaseRecordsSearch(body, query) {
 }
 
 let caseSceneAudio;
+let caseMusicRetry;
 
 function stopCaseMusic() {
+  caseMusicRetry?.abort();
+  caseMusicRetry = undefined;
   if (!caseSceneAudio) return;
   caseSceneAudio.pause();
   caseSceneAudio = undefined;
+}
+
+function playCaseBackgroundMusic(file) {
+  const src = "assets/evidence/" + file;
+  if (caseSceneAudio?.getAttribute("src") === src) return;
+  stopCaseMusic();
+  const track = new Audio(src);
+  caseSceneAudio = track;
+  track.loop = true;
+  track.play().catch(error => {
+    // 直接载入已解谜的存档时，浏览器可能要等玩家第一次操作才允许出声。
+    if (error.name !== "NotAllowedError" || caseSceneAudio !== track) return;
+    caseMusicRetry = new AbortController();
+    const {signal} = caseMusicRetry;
+    const retry = () => {
+      caseMusicRetry.abort();
+      track.play().catch(() => {});
+    };
+    document.addEventListener("click", retry, {signal});
+    document.addEventListener("keydown", retry, {signal});
+  });
 }
 
 function renderCaseMusic(body, label, file, autoplay = false) {

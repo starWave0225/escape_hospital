@@ -2,10 +2,10 @@
 
 // Both prints use the same framing. The marked regions are in original image pixels.
 const familyPhotos = [
-  {id: "moving", title: "搬新家", timer: true, width: 1536, height: 1024, x: 1381, y: 727, radius: 62, detailRadius: 104},
-  {id: "quilt", title: "晒被子", width: 1536, height: 1024, x: 345, y: 237, radius: 88, detailRadius: 126},
-  {id: "relay", title: "接力赛", width: 1536, height: 1024, x: 1301, y: 105, radius: 40, detailRadius: 38},
-  {id: "dumplings", title: "包饺子", width: 1536, height: 1024, x: 225, y: 350, radius: 80, detailRadius: 110},
+  {id: "moving", title: "搬新家", taken: "2019 年暑假", timer: true, width: 1536, height: 1024, x: 1381, y: 727, radius: 62, detailRadius: 104},
+  {id: "quilt", title: "晒被子", taken: "2014 年初夏", width: 1536, height: 1024, x: 345, y: 237, radius: 88, detailRadius: 126},
+  {id: "relay", title: "接力赛", taken: "2022-10-22", width: 1536, height: 1024, x: 1301, y: 105, radius: 40, detailRadius: 38},
+  {id: "dumplings", title: "包饺子", taken: "2013 年除夕", width: 1536, height: 1024, x: 225, y: 350, radius: 80, detailRadius: 110},
   {id: "carousel", title: "旋转木马", width: 1536, height: 1024, x: 900, y: 403, radius: 49, detailRadius: 54},
 ];
 
@@ -96,6 +96,7 @@ function familyPhotoGallery(source) {
   const strip = node("div", "", "family-strip");
   gallery.append(node("h3", office ? "冯如发来的照片" : "未命名"));
   if (office) gallery.append(node("p", "博览，小萍那儿也存了这几张。你看看，是不是每张都多了点东西？帮我圈出来。"));
+  else gallery.append(blogTime("整组上传于", "2022-10-23 16:32"));
   gallery.append(strip);
   const entry = office && familyPhotoEntry();
   if (entry) gallery.append(entry);
@@ -117,6 +118,7 @@ function familyPhotoGallery(source) {
     img.alt = "";
     img.src = familyPhotoPath(source, photo);
     thumb.append(img, node("span", photo.title));
+    if (!office && photo.taken) thumb.append(node("small", photo.taken, "blog-time"));
     thumb.onclick = () => viewFamilyPhoto(source, i, refresh);
     strip.append(thumb);
   });

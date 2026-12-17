@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160" fill="none">
+  <defs>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset="1" stop-color="#dcf3ff"/>
+    </linearGradient>
+    <linearGradient id="sun" x2=".3" y2="1">
+      <stop stop-color="#fff8ba"/><stop offset="1" stop-color="#ffbd62"/>
+    </linearGradient>
+    <path id="star" d="m0-9 3 6 7 1-5 5 1 7-6-3.5L-6 10l1-7-5-5 7-1Z" fill="url(#sun)" stroke="#de9a48" stroke-linejoin="round"/>
+    <path id="glint" d="M0-8Q1-1 6 0 1 1 0 8-1 1-6 0-1-1 0-8Z" fill="white" stroke="#70b4d4" stroke-width=".6"/>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Left cloud and a pair of enamel music notes. -->
+    <path d="M22 49C5 48 7 28 22 29 22 10 48 6 55 23 62 17 76 20 78 33 91 31 95 48 81 49Z" fill="url(#cloud)" stroke="#83b9db" stroke-width="1.2"/>
+    <path d="M28 41q-9-2-12-5M59 27q6-5 12 2" stroke="white" stroke-width="3"/>
+    <g transform="rotate(-12 48 28)" stroke="white" stroke-width="4" paint-order="stroke" fill="#478bc7">
+      <path d="M35 32a5.8 4.3-16 1 0 3 3V20l14-1v11a5.8 4.3-16 1 0 3 3V12l-20 2Z"/>
+    </g>
+    <path d="M66 26q7 0 5 5" stroke="#ef91a8" stroke-width="2"/>
+    <path d="M66 26v11" stroke="#ef91a8" stroke-width="2"/>
+    <ellipse cx="63" cy="37" rx="4" ry="3" fill="#ef91a8"/>
+    <use href="#star" transform="translate(17 17) rotate(-14) scale(.65)"/>
+    <use href="#glint" transform="translate(83 16) scale(.75)"/>
+    <use href="#glint" transform="translate(100 37) scale(.6)"/>
+    <!-- A loop of white stitching behind the folded plane. -->
+    <path d="M331 40c11-9 27 8 39-5 10-13-16-15-12-1 5 16 40-2 56-3" stroke="#fff" stroke-width="1.7" stroke-dasharray="3.5 4"/>
+    <path d="M413 47c-9-2-7-15 2-15 1-9 12-13 19-6 9-9 24-4 24 7 13-1 13 14 2 14Z" fill="url(#cloud)" stroke="#9ac6df"/>
+    <g stroke="#6599c2" stroke-width="1.1">
+      <path d="m392 24 63-19-25 37-11-9-11 7 2-12Z" fill="white" stroke="white" stroke-width="5"/>
+      <path d="m392 24 63-19-25 37-11-9-11 7 2-12Z" fill="#fffdf0"/>
+      <path d="m410 28 45-23-36 28-11 7Z" fill="#b5ddf8"/>
+      <path d="m408 40 5-12 6 5Z" fill="#7daecc"/>
+      <path d="m413 28 42-23-25 37Z" fill="#fffaf1"/>
+    </g>
+    <use href="#star" transform="translate(462 15) rotate(17) scale(.55)"/>
+    <use href="#glint" transform="translate(381 18) scale(.9)"/>
+    <use href="#glint" transform="translate(343 30) scale(.65)"/>
+    <!-- Beaded charm. -->
+    <path d="M442 109q16 2 14 20l-2 9" stroke="#6799b9" stroke-width="1.5"/>
+    <circle cx="451" cy="113" r="3" fill="#fff" stroke="#8fbedb"/>
+    <circle cx="456" cy="121" r="4" fill="#ffbaca" stroke="#dc829d"/>
+    <circle cx="456" cy="130" r="2.5" fill="#fff" stroke="#8fbedb"/>
+    <use href="#star" transform="translate(453 143) rotate(12)"/>
+    <path d="m452 140-3 2" stroke="white" stroke-width="2"/>
+    <use href="#glint" transform="translate(468 134) scale(.7)"/>
+  </g>
+</svg>

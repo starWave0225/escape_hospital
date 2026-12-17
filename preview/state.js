@@ -8,7 +8,7 @@
   const phoneContacts = opened ? ["group", "qufamily", "police", "liyi", "linchen", "xinyu", "linhua"] : [];
   const state = {
     privateArchiveOpen: previewArchive,
-    openingProgress: opened ? {companySignedIn:true, clinicalOpen:true, operationMatched:true,records:{operation:true,hai:true,chen:true,xinyu:true,hua:true,ru:true}, "ping-diary":true,"ping-hidden":true,package:true} : {},
+    openingProgress: opened ? {companySignedIn:true, clinicalOpen:true, operationMatched:true,records:{operation:true,hai:true,chen:true,xinyu:true,hua:true,ru:true}, pingMelodyPlayed:true,"ping-diary":true,"ping-hidden":true,package:true} : {},
     forumStep: stage === "fresh" ? 0 : 1,
     albumAccountOpen: opened,
     albumArchiveOpened: opened,

@@ -1,7 +1,7 @@
 "use strict";
 
 const familyOutingPhoto = "assets/feng-ping-photos-v2/family-outing.webp";
-const familyTvPhoto = "assets/feng-ping-photos-v2/family-watching-qianfu.jpg?v=2";
+const familyTvPhoto = "assets/feng-ping-photos-v2/family-watching-qianfu-score.webp";
 
 const pingAlbums = {
   "ping-family": {
@@ -36,21 +36,20 @@ function blogRoute(id) {
 }
 
 function blogTabId(owner, params) {
-  if (owner !== "fengping" || !params.has("tab")) return owner;
-  const id = "ping-" + params.get("tab");
+  const id = owner === "fengping" && params.has("tab") ? "ping-" + params.get("tab") : owner;
+  if (id === "ping-diary" && !openingProgress.pingMelodyPlayed) return "fengping";
   return Object.hasOwn(webSites.blog.pages, id) ? id : owner;
 }
 
 function installOpeningBlog(sites) {
   const blog = sites.blog;
   blog.searchable = false;
-  blog.title = "京海博客";
+  blog.title = "博客";
   blog.navigation = [];
   const pingTitle = "小萍-时光盒子";
   const pages = {
     fengping: [pingTitle, ""],
     "ping-public": ["公开相册", pingTitle],
-    "ping-music": ["音乐盒", pingTitle],
     "ping-board": ["留言板", pingTitle],
     fengru: ["冯如的生活手记", "冯如的个人空间"],
     ...Object.fromEntries(Object.entries(pingPrivatePages).map(([id, page]) =>
@@ -61,18 +60,36 @@ function installOpeningBlog(sites) {
   }
 }
 
+function ruCalendar() {
+  const calendar = node("section", "", "ru-calendar");
+  calendar.setAttribute("aria-label", "二〇二三年五月，十八日画着红圈");
+  calendar.append(node("div", "二〇二三年　五月", "ru-month"));
+  const grid = node("div", "", "ru-dates");
+  grid.setAttribute("aria-hidden", "true");
+  for (const day of "日一二三四五六") grid.append(node("small", day));
+  grid.append(node("span")); // 2023 年 5 月 1 日是周一。
+  for (let day = 1; day <= 31; day++) {
+    const date = node("span", String(day));
+    date.dataset.day = day;
+    grid.append(date);
+  }
+  calendar.append(grid);
+  return calendar;
+}
+
 function blogProfile(isRu) {
   const profile = node("aside", "", "space-profile");
   const name = isRu ? "冯如" : "小萍";
   profile.setAttribute("aria-label", "空间主人资料");
   const portrait = node("img", "", "space-avatar");
   portrait.src = isRu ? "assets/portraits/feng-ru.webp" : "assets/feng-ping-photos-v2/avatar-cat.webp";
-  portrait.alt = name + "的头像";
+  portrait.alt = "";
   const card = node("section", "", "space-panel space-profile-card");
   const identity = node("div", "", "space-identity");
   identity.append(portrait, node("strong", name), node("span", "空间主人"));
   card.append(node("h2", "个人档案", "space-panel-title"), identity);
   profile.append(card);
+  if (isRu) profile.append(ruCalendar());
   if (!isRu) identity.append(link("公开相册", blogRoute("ping-public"), "space-profile-album"));
   return profile;
 }
@@ -84,11 +101,14 @@ function renderBlogSpace(container, id, params, title) {
   const site = webSites.blog;
   const frame = node("div", "", "v3-site blog-space");
   frame.dataset.blogOwner = isRu ? "ru" : "ping";
+  if (isRu) frame.classList.add("ru-space", "ru-day");
+  else if (openingProgress.pingMelodyPlayed) frame.classList.add("ping-sunset");
   const bar = node("div", "", "space-platform");
   const brand = link(site.title, "blog/" + home, "space-brand");
   bar.append(brand, node("span", "访客浏览", "space-visitor"));
   const shell = node("div", "", "space-shell");
   const cover = node("header", "", "space-cover");
+  if (isRu) cover.append(node("div", "", "ru-hall"));
   const spaceTitle = node(isHome ? "h1" : "p", site.pages[home].title, "space-name");
   cover.append(spaceTitle);
   if (site.pages[home].byline) cover.append(node("p", site.pages[home].byline, "space-byline"));
@@ -100,11 +120,17 @@ function renderBlogSpace(container, id, params, title) {
   const heading = node(isHome ? "h2" : "h1", sectionTitle, "space-panel-title");
   heading.tabIndex = -1;
   spaceTitle.tabIndex = -1;
-  const tabs = isRu ? [["日志", home]] : [
-    ["相册", home], ["日志", "ping-diary"], ["留言板", "ping-board"], ["音乐盒", "ping-music"],
+  const tabs = isRu ? [] : [
+    ["相册", home], ["日志", "ping-diary"], ["留言板", "ping-board"],
   ];
+  let lockedDiary;
   for (const [label, target] of tabs) {
     const tab = link(label, blogRoute(target), "space-tab");
+    if (target === "ping-diary" && !openingProgress.pingMelodyPlayed) {
+      lockedDiary = tab;
+      nav.setAttribute("aria-live", "polite");
+      continue;
+    }
     if (target === id) tab.setAttribute("aria-current", "page");
     else if (target === "fengping" && (id === "ping-public" || Object.hasOwn(pingAlbums, id))) {
       tab.setAttribute("aria-current", "location");
@@ -118,10 +144,35 @@ function renderBlogSpace(container, id, params, title) {
   }
   renderWebPage(body, "blog", id, params);
   article.append(heading, body);
-  if (isRu) article.append(renderFengRuBirthday(body));
+  const profile = blogProfile(isRu);
+  if (isRu) {
+    article.append(renderFengRuBirthday(body, false, () => {
+      frame.classList.replace("ru-day", "ru-empty");
+      profile.querySelector(".ru-calendar").setAttribute("aria-label", "二〇二三年五月，每一天都是十八日");
+      for (const day of profile.querySelectorAll("[data-day]")) day.textContent = "18";
+    }));
+  }
   const columns = node("div", "", "space-columns");
-  columns.append(blogProfile(isRu), article);
-  shell.append(cover, nav, columns);
+  columns.append(profile, article);
+  if (id === "fengping") {
+    columns.classList.add("ping-home");
+    columns.append(buildBlogPiano(() => {
+      if (openingProgress.pingMelodyPlayed) return;
+      openingProgress.pingMelodyPlayed = true;
+      frame.classList.add("ping-sunset");
+      save();
+      lockedDiary.classList.add("diary-revealed");
+      nav.lastElementChild.before(lockedDiary);
+      const toolbar = document.querySelector(".browser-chrome");
+      if (nav.getBoundingClientRect().top < (toolbar?.getBoundingClientRect().bottom ?? 0)) {
+        const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        nav.scrollIntoView({block: "center", behavior: reduced ? "instant" : "smooth"});
+      }
+    }));
+  }
+  shell.append(cover);
+  if (tabs.length) shell.append(nav);
+  shell.append(columns);
   frame.append(bar, shell);
   container.replaceChildren(frame);
   return isHome ? spaceTitle : heading;
@@ -166,15 +217,26 @@ function blogQuestion(body, label, hint, action, onAnswer) {
   body.append(form);
 }
 
-function blogPhoto(body, file, alt, caption) {
+function blogTime(label, timestamp) {
+  const time = node("time", label + " " + timestamp, "blog-time");
+  time.dateTime = timestamp.replace(" ", "T");
+  return time;
+}
+
+function blogPhoto(body, file, caption, uploaded) {
   const figure = node("figure", "", "blog-print");
   const img = node("img");
   img.src = file;
-  img.alt = alt;
+  img.alt = "";
   img.decoding = "async";
   figure.append(img);
-  if (caption) figure.append(node("figcaption", caption));
+  if (caption || uploaded) {
+    const legend = node("figcaption", caption);
+    if (uploaded) legend.append(blogTime("上传于", uploaded));
+    figure.append(legend);
+  }
   body.append(figure);
+  return figure;
 }
 
 function blogAlbums(body) {
@@ -193,93 +255,160 @@ function blogAlbums(body) {
   const publicAlbum = link("公开相册", blogRoute("ping-public"), "blog-shelf-item");
   const cover = node("img", "", "space-public-cover");
   cover.alt = "";
-  cover.src = albumPhotoDirectory + publicAlbumPhotos[0].file + ".jpg";
+  cover.src = albumPhotoDirectory + publicAlbumPhotos.find(photo => photo.cover).file;
   publicAlbum.prepend(cover);
   pictures.prepend(publicAlbum);
-  body.append(node("p", "我把拍下来的东西存在这里。"), pictures);
+  body.append(node("p", "记录生活。"), pictures);
 }
 
+const pingDiaryEntries = [
+  {
+    title: "你好，这是我的第一篇日志！", published: "2017-05-18 20:36",
+    paragraphs: [
+      "我妈总把日记写到博客上，今天我也弄了一个，不过，是我的名字～这是专属于我的个人天地。",
+      "想到以后有很多很多想说的都可以放在这里 我就非常开心。",
+    ],
+  },
+  {
+    title: "我手指头有这么大吗", published: "2018-06-02 18:51",
+    paragraphs: [
+      "借妈妈的手机下楼拍花，拍了十一张，十张都有我的手指头。",
+      "哥哥说那就把第十一张洗出来呀。",
+      "第十一张是我哥的大头，他非要凑过来看我拍好了没有！！！",
+    ],
+  },
+  {
+    title: "毕业啦", published: "2019-06-28 19:23",
+    paragraphs: [
+      "今天拍毕业照，我站第二排，小芸站我旁边。拍到第三遍的时候她偷偷勾住了我的小拇指。",
+      "好羡慕那个拍照的叔叔，他可以让我们全班都听他的话，连班主任也是！",
+      "不知道洗出来能不能看见我俩的手。",
+    ],
+  },
+  {
+    title: "十三岁", published: "2020-05-18 21:06",
+    paragraphs: [
+      "我有自己的相机了！！！！！！",
+      "就是妈妈以前带我们出去玩用的那台。电池盖老是弹开，哥哥给我贴了块创可贴，上面还有两只小鸭子。",
+      "今天拍了好多好多照片，妈妈说再拍下去她就要被我拍老了。",
+    ],
+  },
+  {
+    title: "两个太阳", published: "2021-08-14 19:39",
+    paragraphs: [
+      "蹲在楼下等了半天，太阳总算掉进那面小镜子里了。",
+      "刚拍完，车主下楼来取车，说他在楼上看了我好久，以为我在撬他的锁……",
+    ],
+  },
+  {
+    title: "加了个密码", published: "2021-11-07 16:12",
+    paragraphs: [
+      "今天才知道，我妈每次夸我照片拍得好，下一步就是转到亲戚群里。",
+      "尤其是我小时候的照片。",
+      "有几本相册我锁起来了。大姨要是再问，就说我也打不开。",
+    ],
+  },
+  {
+    title: "多摆的一副碗筷", published: "2022-08-13 19:42",
+    paragraphs: [
+      "妈妈说只有我们三个吃饭，我还是拿了四双筷子。果然菜刚上桌，林叔叔就提着一袋梨进来了。哥哥随手往边上挪了挪，给他腾出那个经常坐的位置。",
+    ],
+  },
+  {
+    title: "差一点", published: "2022-10-23 16:45",
+    paragraphs: [
+      "昨天接力赛，妈妈说她拍到了我俩交棒的那一刻。",
+      "我放大一看，哥哥的手离棒子还差那么一点点。光看这张，根本猜不到他接住了没有。",
+      "我挑了半天，还是最喜欢这张。",
+    ],
+  },
+  {
+    title: "那件蓝外套", published: "2023-03-12 16:27",
+    paragraphs: [
+      "还是最喜欢这件浅蓝的。林叔叔记得我的尺码，哥哥的却买大了一号。我问他是不是更喜欢我一点，他装作没听见。",
+    ],
+  },
+  {
+    title: "试机", published: "2023-05-20 20:53",
+    paragraphs: [
+      "和妈妈逛了半天二手店，最后还是买了进门试的第一台。老板问我要不要把试拍的照片删掉，我说千万别。",
+      "第一张是妈妈在柜台边上跟他砍价，手里比了个二。",
+      "她以为我在拍镜头盖，笑得可好看了。",
+    ],
+  },
+  {
+    title: "只有我觉得好笑", published: "2023-09-23 22:08",
+    hiddenAlbum: true,
+    paragraphs: [
+      "我给林叔叔看照片。他说他工作的时候不许拍。什么嘛，明明就是像教导主任才好笑。我舍不得从相机里删掉。",
+    ],
+  },
+  {
+    title: "给我留个位置", published: "2023-10-15 20:16",
+    paragraphs: [
+      "小芸翻出小学毕业照发给我。我俩的手刚好被前排一个男生的大脑袋挡住了，白惦记这么多年。",
+      "约好下周日回小学门口再拍一张。她负责把那个男生也叫上，我负责带三脚架。",
+      "这回让他站后面。",
+    ],
+  },
+];
+
 function blogDiaryEntries(body) {
-  renderWebBlocks(body, [
-    ["h", "你好，这是我的第一篇日志！"],
-    ["p", "我妈总把日记写到博客上，今天我也弄了一个，不过，是我的名字～这是专属于我的个人天地。"],
-    ["p", "想到以后有很多很多想说的都可以放在这里 我就非常开心。"],
-    ["h", "多摆的一副碗筷"], ["p", "妈妈说只有我们三个吃饭，我还是拿了四双筷子。果然菜刚上桌，林叔叔就提着一袋梨进来了。哥哥随手往边上挪了挪，给他腾出那个经常坐的位置。"],
-    ["h", "那件蓝外套"],["p","还是最喜欢这件浅蓝的。林叔叔记得我的尺码，哥哥的却买大了一号。我问他是不是更喜欢我一点，他装作没听见。"],
-    ["h", "只有我觉得好笑"], ["p", "我给林叔叔看照片。他说他工作的时候不许拍。什么嘛，明明就是像教导主任才好笑。我舍不得从相机里删掉。"],
-  ], "blog");
-  body.append(link("已隐藏",blogRoute("ping-hidden")));
+  for (const entry of pingDiaryEntries) {
+    const post = node("section", "", "ping-diary-entry");
+    post.append(node("h3", entry.title), blogTime("发表于", entry.published));
+    for (const text of entry.paragraphs) post.append(node("p", text));
+    if (entry.hiddenAlbum) post.append(link("已隐藏", blogRoute("ping-hidden")));
+    body.append(post);
+  }
 }
 
 function blogFamilyAlbum(body) {
-  blogPhoto(body, familyOutingPhoto, "出游记忆", "出发咯！");
-  const figure = node("figure", "", "blog-print");
-  const flip = button("");
-  flip.className = "blog-flip";
-  const photo = node("img");
-  photo.src = familyTvPhoto;
-  photo.alt = "沙发上哥哥睡着啦";
-  const score = node("span", "6̣ 1 1 1 1 2 5̣ 3 3", "blog-score");
-  function showSide(back) {
-    photo.setAttribute("aria-hidden", String(back));
-    score.hidden = !back;
-    flip.setAttribute("aria-label", back ? "相纸背后，" + score.textContent + "，翻回照片正面" : photo.alt + "，翻到照片背面");
-  }
-  flip.addEventListener("click", () => showSide(score.hidden));
-  showSide(false);
-  flip.append(photo, score);
-  figure.append(flip, node("figcaption", "《潜伏》是我们一家人最爱看的剧。"));
-  body.append(figure);
+  blogPhoto(body, familyOutingPhoto, "出发咯！", "2023-08-05 20:17");
+  const tvPrint = blogPhoto(body, familyTvPhoto, "《潜伏》是我们一家人最爱看的剧。", "2023-08-19 22:41");
+  enablePostPhotos(tvPrint, {allowZoom: true});
 }
 
 function blogBrotherAlbum(body) {
   body.append(
+    blogTime("上传于", "2022-06-19 21:14"),
     node("p", "想念一个不存在的人是什么感觉呢？我问过哥哥这个问题。"),
     node("p", "我俩很小就没有了父亲，甚至，我没有见过他一面。"),
     node("p", "哥哥有一个远方的爸爸，常常寄来一些礼物，我很羡慕哥哥。"),
     node("p", "哪怕是片刻的温暖，也比虚无缥缈的想象更好吧，"),
     node("p", "想到这里，我有点难过，却不知道该对谁说起。")
   );
-  renderBirthdayPhoto(body, {
-    frontAlt: "生日蛋糕",
-    frontCaption: "还好有妈妈，陪我们过生日，记录我们的成长，我很爱妈妈，但偶尔也会觉得她太辛苦了，我有点怪爸爸，但好笑的是我从来没见过他。\n\n如果可以实现一个愿望，我希望我的妈妈永远幸福、快乐，能永远陪伴我和哥哥。",
-    backCaption: "背注｜七岁生日，哥哥答应带我去看海。",
-  });
+  renderBirthdayPhoto(body, {frontCaption: "七岁生日，哥哥答应带我去看海。"});
+  body.append(
+    node("p", "还好有妈妈，陪我们过生日，记录我们的成长，我很爱她，但偶尔也会觉得她太辛苦了，我有点怪爸爸，但好笑的是我从来没见过他。"),
+    node("p", "如果可以实现一个愿望，我希望我的妈妈永远幸福、快乐，能永远陪着我。")
+  );
 }
 
 function blogHiddenAlbum(body) {
-  body.append(node("h3", "2023 年 9 月 · 加班狂"),
+  body.append(node("h3", "加班狂"), blogTime("上传于", "2023-09-23 20:46"),
     node("p", "林叔叔又在加班了，如果认真读书以后每天都要像林叔叔这么忙，或许贪玩才是正经事。"),
     node("p", "叔叔工作的时候严肃得像我们教导主任哈哈哈。"));
-  blogPhoto(body, albumPhotoDirectory + "lin-bolan-briefcase-preview.jpg", "写字桌边的林叔叔和公文包", "客厅 · 相机原片");
+  blogPhoto(body, albumPhotoDirectory + "lin-bolan-briefcase-preview.jpg", "客厅 · 相机原片");
   const crop = node("details", "", "blog-enlargement");
   crop.addEventListener("toggle", () => {
     if (crop.open) CaseDesk.collect("project", "客厅 · 原片桌角", "如初教育　RC-23-017", blogRoute("ping-hidden"));
   });
   crop.append(node("summary", "放大原片"));
-  blogPhoto(crop, albumPhotoDirectory + "lin-bolan-briefcase.jpg", "公文包下面露出一角带红章的文件",
-    "红章印着「如初教育」，章上方的项目编号是 RC-23-017。");
+  blogPhoto(crop, albumPhotoDirectory + "lin-bolan-briefcase.jpg", "红章印着「如初教育」，章上方的项目编号是 RC-23-017。");
   body.append(crop, familyPhotoGallery("album"), link("翻开隐藏相册二", blogRoute("ping-letters")));
 }
 
 function blogLettersAlbum(body) {
-  renderWebBlocks(body, [
-    ["h", "给哥哥（草稿）"],
-    ["p", "笨笨熊，今天我把信放到信封里，又拆了。你在外面总要搬宿舍，万一寄丢了呢。等你回来，我念给你听。"],
-    ["h", "给林一（草稿）"],
-    ["p", "林一，我买多了一件外套。到了家才想起来她已经有一件一样的。我把小票放在门口，回头再说。他说，只要你不回来，你就不会有事。"],
-  ], "blog");
+  body.append(node("h3", "（草稿）"), blogTime("最后保存于", "2024-05-17 23:52"),
+    node("p", "我时常觉得很孤独，家里很冷清，哥哥和妈妈都很忙，林叔叔也不常来了。"),
+    node("h3", "照片"));
   const album = albumPhotoDirectory + "private/";
-  blogPhoto(body, album + "feng-ping-bedroom.jpg?v=3",
-    "从卧室门口斜拍的空床，窗框和衣柜的轮廓在暗处晃成了几层", "闹钟又响了。");
-  blogPhoto(body, album + "workbook-and-prints.jpg",
-    "写到一半的练习册和笔横向拖出残影，旁边几张磨损的相片都拍着同一张空床");
-  blogPhoto(body, album + "bedside-alarm.jpg",
-    "歪斜的钟面占了半张相片，双铃的金属反光拖成长弧，旁边露出一角碎花枕套");
-  blogPhoto(body, album + "blue-jacket-sleeve.jpg",
-    "衣柜里的浅蓝外套，一个空袖口贴近镜头，衣架和肩缝斜着晃出重影");
-  blogPhoto(body, album + "feng-ru-mirror-flash.jpg?v=2",
-    "穿浅蓝外套的女人举着相机对镜浅笑。镜面上方叠着一层年轻的眉眼，两缕中分的碎发渐渐融进她的发顶", "我是冯萍");
+  blogPhoto(body, album + "feng-ping-bedroom.jpg?v=3", "闹钟又响了。", "2023-11-02 06:30");
+  blogPhoto(body, album + "workbook-and-prints.jpg", "", "2023-12-17 02:13");
+  blogPhoto(body, album + "bedside-alarm.jpg", "", "2024-03-06 06:30");
+  blogPhoto(body, album + "blue-jacket-sleeve.jpg", "", "2024-05-17 23:48");
+  blogPhoto(body, album + "feng-ru-mirror-flash.jpg?v=2", "我是冯萍", "2024-05-18 00:00");
 }
 
 function renderPingPrivatePage(body, id) {
@@ -342,10 +471,21 @@ function blogReplies(body) {
 
 function blogBoard(body) {
   renderCaseMessages(body, [
-    ["2022-05-26", "同桌小芸", "迟了八天才来，十五岁生日快乐！下回拍班级照，别光顾着给别人拍，你也得站进来。"],
-    ["2022-05-26", "小萍", "下次我带三脚架，谁也不许跑。"],
-    ["2023-05-18", "妈妈", "蛋糕已经取好了，小寿星直接回家。"],
-    ["2026-05-18", "笨笨熊", "今天是你的生日，很想念你。"],
+    ["2017-05-18", "笨笨熊", "沙发！妹妹你可真挺时髦的吧。"],
+    ["2017-05-19", "酷酷芸妹", "板凳板凳！留下我的小脚印，记得回踩哦～ O(∩_∩)O"],
+    ["2017-05-19", "小萍", "你倒是告诉我你的秘密到底是神么哇！！！我在你空间门口答了半天题了"],
+    ["2020-05-26", "酷酷芸妹", "迟到啦，迟到啦，亲爱的萍妹十三岁生日快乐！\n好想念和你聚会的日子，我们的下一次是什么时候哇！"],
+    ["2020-05-27", "石头姐", "暑假暑假！！！等疫情结束，我们还去上次那家拍大头贴吧，我这回一定把眼睛睁大！"],
+    ["2020-09-26", "狗屎运先人", "某些人不是说要请我喝秋天的第一杯奶茶吗？"],
+    ["2020-09-26", "笨笨熊", "厨房，保温杯里的枸杞是你小子给我放的吗？"],
+    ["2020-09-26", "小萍", "是咱妈放的，我哪有那么好心！"],
+    ["2021-08-15", "一颗鱼丸", "回踩～你拍的那个山景和落日能不能发我原图，我当头像呀？"],
+    ["2021-08-15", "小萍", "可以呀，想要哪一个？"],
+    ["2021-08-15", "一颗鱼丸", "小孩子才做选择，我全都要！正好跟我同桌一人一个嘿嘿"],
+    ["2023-06-04", "不吃香菜-上岸清北", "窗台上那只猫是你家的吗？昨天跟了我一路，跟到小卖部就不走了。"],
+    ["2023-06-04", "小萍", "不是我家的，她谁都跟，想着蹭一口吃的呗。"],
+    ["2023-06-04", "不吃香菜-上岸清北", "懂了，咱俩是它的饭搭子。"],
+    ["2026-05-18", "笨笨熊", "你的生日又到了，不知你在那边可好啊，很想念你。"],
   ]);
   if (!openingProgress.blogComment) {
     blogQuestion(body, "给小萍留言", "写下你想说的话", "发表留言", value => {
@@ -372,28 +512,75 @@ function blogBoard(body) {
 }
 
 function fengRuPrivateDiary(body) {
-  const entries = node("section", "", "ru-private-diary");
+  // 只取旧日记中的手记与夹页。旧版的反字地址、账号拼法和站外链接不进入博客。
+  const pages = ["waiting", "school", "photo", "bolan", "talisman"].map(id => {
+    const {title, blocks} = WebEvidenceSites.diary.pages[id];
+    const entries = blocks.filter(([type]) =>
+      ["p", "quote", "diary-photo", "scene"].includes(type) || (id === "photo" && type === "diary-note"));
+    return {id, title, blocks: entries};
+  });
+  pages.push(
+    {id: "winter", title: "冬至 · 多的一副筷子", blocks: [
+      ["p", "林海又从海外寄了卡片。照片上人人跟前都有一碗汤。我也给小萍盛了一碗，放在她那个位置。小一收桌子的时候，我说先放着。等他睡了，我一个人把冷汤喝掉。"],
+    ]},
+    {id: "sleeve", title: "三月 · 衣袖", blocks: [
+      ["p", "今天想起小一上学那会儿，一听见楼道里有人用钥匙就去开门。林海大概从来没听见过，一扇门开了又关是什么声音。我把那张全家福翻过去了。"],
+      ["p", "小萍那件蓝外套洗得发白，右边袖子沾了墨。我想问她怎么弄的，低头才发现笔在我右手里。"],
+    ]},
+    {id: "message", title: "夜里 · 已经发出的消息", blocks: [
+      ["p", "早上小一回了一句「我没忘」。我往上翻，昨晚两点发出去的是「笨笨熊，你还欠我一趟海」。我记得两点起来给小萍盖过被子。那句话是什么时候打的？我把手机扣在桌上，没舍得删。"],
+    ]},
+    {id: "may", title: "五月 · 备忘", blocks: [
+      ["p", "替博览抄过一遍旧档口令。怕下次忘记字母的次序，照原样记在这里。"],
+    ]},
+  );
+
+  const book = node("section", "", "ru-private-diary diary-book");
+  const controls = node("nav", "", "diary-controls");
+  controls.setAttribute("aria-label", "日记翻页");
   const title = node("h3", "锁起来的几页");
   title.tabIndex = -1;
-  entries.append(title);
-  renderWebBlocks(entries, [
-    ["h", "冬至 · 多的一副筷子"],
-    ["p", "林海又从海外寄了卡片。照片上人人跟前都有一碗汤。我也给小萍盛了一碗，放在她那个位置。小一收桌子的时候，我说先放着。等他睡了，我一个人把冷汤喝掉。"],
-    ["h", "三月 · 衣袖"],
-    ["p", "今天想起小一上学那会儿，一听见楼道里有人用钥匙就去开门。林海大概从来没听见过，一扇门开了又关是什么声音。我把那张全家福翻过去了。"],
-    ["p", "小萍那件蓝外套洗得发白，右边袖子沾了墨。我想问她怎么弄的，低头才发现笔在我右手里。"],
-    ["h", "夜里 · 已经发出的消息"],
-    ["p", "早上小一回了一句「我没忘」。我往上翻，昨晚两点发出去的是「笨笨熊，你还欠我一趟海」。我记得两点起来给小萍盖过被子。那句话是什么时候打的？我把手机扣在桌上，没舍得删。"],
-  ], "blog");
-  const margin = node("details", "", "ru-diary-margin");
-  margin.append(node("summary", "页角的铅笔字"),
-    node("p", "五月，替博览抄过一遍旧档口令。怕下次忘记字母的次序，照原样记在这里：" + openingArchivePassword()));
-  entries.append(margin);
-  body.append(entries);
-  return title;
+  const previous = button("上一页");
+  previous.className = "diary-prev";
+  const next = button("下一页");
+  next.className = "diary-next";
+  controls.append(previous, title, next);
+  const stack = node("div", "", "diary-stack");
+  stack.setAttribute("aria-live", "polite");
+  book.append(controls, stack);
+  body.append(book);
+
+  let index = Math.max(0, pages.findIndex(page => page.id === openingProgress.fengRuDiaryPage));
+  function showPage(direction) {
+    const page = pages[index];
+    book.dataset.recordId = page.id;
+    const {leaf, writing} = diaryLeaf(page.title, page.blocks, index + 1, pages.length);
+    // 冯如的原稿没有扫描件里的画面说明。
+    writing.querySelectorAll("figcaption").forEach(caption => caption.remove());
+    enablePostPhotos(writing, {allowZoom: true});
+    if (page.id === "may") {
+      const margin = node("details", "", "ru-diary-margin");
+      margin.append(node("summary", "页角的铅笔字"), node("code", openingArchivePassword()));
+      writing.append(margin);
+    }
+    stack.replaceChildren(leaf);
+    previous.disabled = index === 0;
+    next.disabled = index === pages.length - 1;
+    if (!direction) return;
+    openingProgress.fengRuDiaryPage = page.id;
+    save();
+    book.scrollIntoView({block: "start", behavior: "instant"});
+    if (leaf.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      finishDiaryTurn(leaf, direction);
+    }
+  }
+  previous.addEventListener("click", () => { index--; showPage("backward"); });
+  next.addEventListener("click", () => { index++; showPage("forward"); });
+  showPage();
+  return {book, title};
 }
 
-function renderFengRuBirthday(body, replay = false) {
+function renderFengRuBirthday(body, replay = false, onAllOut) {
   const size = 4;
   // Measured wick tips in an 800 × 800 view of the birthday photo, back row first.
   const wicks = [
@@ -407,7 +594,7 @@ function renderFengRuBirthday(body, replay = false) {
   const footer = node("footer", "", "ru-candles");
   const scene = node("div", "", "ru-birthday");
   scene.setAttribute("role", "group");
-  scene.setAttribute("aria-label", "冯如、林一和林博览陪冯萍过十六岁生日。蛋糕上有四排蜡烛。");
+  scene.setAttribute("aria-label", "生日蜡烛");
   // Feathered masks in photo coordinates leave Feng Ru and the cake untouched.
   const ripple = node("div", "", "ru-ripple");
   ripple.setAttribute("aria-hidden", "true");
@@ -536,8 +723,11 @@ function renderFengRuBirthday(body, replay = false) {
   }
 
   async function revealDiary(justSolved) {
+    onAllOut?.();
     zoom.hidden = true;
     footer.classList.remove("enlarged");
+    // 直接在最后一次点击里起播，避免等照片淡出后浏览器拦截播放。
+    if (!replay) playCaseBackgroundMusic("deng-zhe-ni-hui-lai.m4a");
     if (justSolved) {
       footer.scrollIntoView({block: "center"});
       await vacancy.decode().catch(() => {});
@@ -550,16 +740,14 @@ function renderFengRuBirthday(body, replay = false) {
       }
     }
     vacancy.style.opacity = "1";
-    scene.setAttribute("aria-label", "冯萍的椅子空了。冯如仍闭眼微笑，林一和林博览望着镜头。");
     status.textContent = "锁起来的几页已打开。";
     if (replay) return;
     const diary = body.cloneNode(false);
     footer.append(diary);
-    const title = fengRuPrivateDiary(diary);
+    const {book, title} = fengRuPrivateDiary(diary);
     if (justSolved && scene.getBoundingClientRect().top < innerHeight) {
       title.focus({preventScroll: true});
-      title.style.scrollMarginBottom = "4.5rem";
-      title.scrollIntoView({block: "nearest", behavior: "instant"});
+      book.scrollIntoView({block: "start", behavior: "instant"});
     }
   }
   update();
@@ -580,15 +768,21 @@ function renderOpeningBlog(body, id) {
     renderPhotoGallery(body, publicAlbumPhotos);
     body.append(link("返回相册", blogRoute("fengping")));
   }
-  else if (id === "ping-music") body.append(buildBlogPiano());
   else if (id === "ping-board") blogBoard(body);
   else if (Object.hasOwn(pingPrivatePages, id)) renderPingPrivatePage(body, id);
   else if (id === "fengru") {
-    renderWebBlocks(body, [
-      ["h", "下班晚了"], ["p", "林海走了以后，小一还是爱在放学的人堆里找他。我告诉他，想就想，没什么不好意思的。今天我下班晚，博览替我去接，带他绕了远路去吃馄饨。到家时小一把打包的那碗捂得热热的，说是留给妹妹的。"],
-      ["h","相机"],["p","柜台的人问要不要换台新的。她抱着那台旧相机，说等自己当了摄影师，第一笔工资要给我拍一张肖像。"],
-      ["h", "两张课桌"], ["p", "第一间教室是借来的。椅子脚有点晃，我拿旧日历垫住，孩子们来时谁也没发现。下个月要是还能招到一个班，就把窗边那张桌子换了。"],
-    ], "blog");
+    const posts = [
+      ["下班晚了", "林海走了以后，小一还是爱在放学的人堆里找他。我告诉他，想就想，没什么不好意思的。今天我下班晚，博览替我去接，带他绕了远路去吃馄饨。到家时小一把打包的那碗捂得热热的，说是留给妹妹的。"],
+      ["相机", "柜台的人问要不要换台新的。她抱着那台旧相机，说等自己当了摄影师，第一笔工资要给我拍一张肖像。"],
+      ["两张课桌", "第一间教室是借来的。椅子脚有点晃，我拿旧日历垫住，孩子们来时谁也没发现。下个月要是还能招到一个班，就把窗边那张桌子换了。"],
+    ];
+    posts.forEach(([heading, text], i) => {
+      const post = node("section", "", "ru-post");
+      const print = node("div", "", "ru-print");
+      print.style.backgroundPositionX = (i * 50) + "%";
+      post.append(print, node("h3", heading), node("p", text));
+      body.append(post);
+    });
     body.append(node("p", "小萍总要等最后一点火光灭了，才肯许愿。", "ru-margin-note"));
   } else return false;
   return true;

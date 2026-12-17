@@ -37,6 +37,13 @@
   background: #fffdf9;
 }
 .photo-album-tile img { display: block; width: 100%; height: auto; cursor: zoom-in; }
+.blog-space .photo-album-tile img { aspect-ratio: 4 / 3; object-fit: contain; background: #f0f5f7; }
+.blog-space .photo-album-tile span { padding-bottom: .15rem; }
+.blog-space .photo-album-tile time {
+  padding: 0 .7rem .55rem;
+  color: var(--space-muted);
+  font: .72rem/1.45 var(--sans);
+}
 .photo-album-tile span { padding: .5rem .7rem .6rem; font-size: .86rem; line-height: 1.45; }
 
 .album-viewer {

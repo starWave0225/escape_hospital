@@ -20,7 +20,7 @@ const openingRoutes = new Set([
   "company/statement", "company/community-contacts", "company/admin", "company/workspace", "archive/hospital-slip",
   "press/wang-duoli", "health-watch/night-transfer", "alumni/lin-yi", "alumni/overseas-update",
   "feng", "parenting", "school/transfer-thread",
-  ...["fengping", "fengru", "ping-board", "ping-public", "ping-music", ...Object.keys(pingPrivatePages)].map(blogRoute),
+  ...["fengping", "fengru", "ping-board", "ping-public", ...Object.keys(pingPrivatePages)].map(blogRoute),
   ...["campus", "places", "huimin", "clinical", "people", "radio", "weekend"].flatMap(section =>
     Object.keys(webSites[section].pages).map(id => section + (id ? "/" + id : ""))),
 ]);

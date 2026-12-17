@@ -1,0 +1,444 @@
+/* 冯如的旧博客。只有生日照的蜡烛全部熄灭，博客才转入夜色。 */
+.v3-site.ru-space {
+  --space-ink: #d4d5bd;
+  --space-muted: #a3ae99;
+  --v3-brand: #ebdfbb;
+  --v3-line: #9dada153;
+  --ru-paper: #101e1bd9;
+  --ru-width: 62rem;
+  --ru-hand: "STKaiti", "Kaiti SC", KaiTi, var(--serif);
+  --ru-red: #bb5744;
+  --ru-night: 1;
+  isolation: isolate;
+  position: relative;
+  background:
+    radial-gradient(ellipse at 47% 15%, #30504763, transparent 69%),
+    linear-gradient(#050d0a77,#050d0ac9), url("assets/diary/four-place-settings-night.webp") center bottom / cover fixed,
+    #0c1613;
+  padding-bottom: clamp(4rem, 13vw, 11rem);
+}
+.ru-space::before, .ru-space::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.ru-space::before {
+  background: repeating-linear-gradient(0deg,#0001 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 40%, #01080599);
+}
+.ru-space::after {
+  background:
+    repeating-linear-gradient(90deg, #92835808 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(0deg, #fff2 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 18rem, #f9f6ea, #e8e9dc 72%, #d3d8cc);
+  opacity: calc(1 - var(--ru-night));
+}
+.ru-space .space-platform {
+  background: #091411;
+  color: #abb7a7;
+  padding-inline: max(1rem, calc((100% - var(--ru-width)) / 2));
+  border-color: #798a7342;
+}
+.ru-space .space-brand { color: #c7cebd; font-weight: 400; }
+.ru-space .space-brand::before {
+  background: linear-gradient(155deg, transparent 43%, #d4dfc6 44% 51%, transparent 52%), #485b4c;
+  border-color: #adbaa5;
+  box-shadow: -3px 3px 0 #626e5e;
+}
+.ru-space .space-shell { width: 100%; margin: 0; }
+.ru-space .space-cover {
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(17rem, 23vw, 22rem);
+  padding: 0 max(1.5rem, calc((100% - var(--ru-width)) / 2)) 1.25rem;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.ru-space .space-cover::before, .ru-hall, .ru-hall::before, .ru-hall::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+.ru-space .space-cover::before {
+  z-index: -2;
+  inset: 1.25rem 0 2.65rem;
+  width: min(var(--ru-width), 100% - 3rem);
+  margin-inline: auto;
+  box-sizing: border-box;
+  background:
+    linear-gradient(90deg, #f3edda 34%, #f3eddae3 43%, #f3edda00 73%),
+    url("assets/diary/window-teacup.webp") right 69% / 67% auto no-repeat, #f3edda;
+  border: 1px solid #9c9c7f;
+  outline: 1px solid #fffce8a6;
+  outline-offset: -.4rem;
+  box-shadow: 0 2px 4px #44432924, inset 0 0 2rem #77643a24;
+  opacity: calc(1 - var(--ru-night));
+  filter: brightness(.55);
+}
+.ru-hall {
+  background: #09120f url("assets/diary/hall-empty.webp") 68% 51% / cover;
+  box-shadow: 0 1rem 3rem #03090788;
+  opacity: var(--ru-night);
+}
+.ru-hall::before {
+  background: url("assets/diary/hall-girl.webp") 68% 51% / cover;
+  opacity: 1;
+}
+.ru-empty .ru-hall::before { opacity: 0; }
+.ru-hall::after {
+  background:
+    linear-gradient(0deg, #06100e 0%, #06100e60 12%, transparent 31%),
+    linear-gradient(90deg, #050d0c54 15%, transparent 68%),
+    repeating-linear-gradient(0deg, #121b1514 0 1px, transparent 1px 3px),
+    rgb(2 10 13 / .38);
+}
+.ru-space .space-name {
+  position: relative;
+  width: fit-content;
+  color: #ebe8cd;
+  font: 500 clamp(2rem, 4.4vw, 4.2rem)/1.45 var(--ru-hand);
+  letter-spacing: .13em;
+  text-shadow: .055em 0 #862e2480, -.04em .03em #afd3be42, 0 2px 14px #000;
+}
+.ru-space .space-name::after {
+  content: "冯如";
+  display: inline-block;
+  vertical-align: middle;
+  writing-mode: vertical-rl;
+  margin: 0 0 .25em .35em;
+  padding: .22em .1em;
+  font: 500 .31em/1.2 var(--ru-hand);
+  letter-spacing: .08em;
+  text-shadow: none;
+  background: #9e4132db;
+  color: #f6d8ad;
+  border: 1px solid #c67455;
+  outline: 1px solid #ad533c;
+  outline-offset: 2px;
+  transform: rotate(4deg);
+}
+.ru-space .space-byline {
+  padding: 0 0 0 .1em;
+  margin: .5rem 0 0;
+  font: 400 clamp(.78rem, 1.2vw, .98rem)/1.6 var(--serif);
+  color: #c3cbb1;
+  letter-spacing: .35em;
+  background: none;
+  border: 0;
+  text-shadow: 0 1px 4px black;
+}
+.ru-space .space-byline::before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 2.1rem;
+  margin-right: .9rem;
+  border-top: 1px solid #c1bd95a8;
+}
+.ru-space .space-columns {
+  position: relative;
+  width: min(var(--ru-width), 100% - 3rem);
+  margin: -1.65rem auto 0;
+  gap: clamp(1.1rem, 2vw, 2rem);
+  grid-template-columns: 12rem minmax(0,1fr);
+}
+.ru-space .space-panel {
+  border: 1px solid var(--v3-line);
+  border-radius: 0;
+  background: var(--ru-paper);
+  box-shadow: 0 10px 35px #0004, inset 0 0 0 4px #0d17145c;
+}
+.ru-space .space-panel-title {
+  color: #c6caae;
+  background: linear-gradient(90deg,#637b6452,transparent);
+  border-radius: 0;
+  padding: .65rem 1.25rem;
+  font: 500 .92rem/1.55 var(--serif);
+  letter-spacing: .23em;
+  box-shadow: none;
+}
+.ru-space .space-panel-title::before {
+  width: .46rem; height: .46rem; transform: rotate(45deg);
+  margin-right: .2rem; border-radius: 0; background: var(--ru-red);
+}
+.ru-space .space-panel-title::after {
+  content: "";
+  height: .25rem;
+  margin-inline-start: .5rem;
+  flex: 1;
+  border-block: 1px solid #aebe9f30;
+}
+.ru-space .space-profile { gap: 1.4rem; }
+.ru-space .space-identity { padding: 1.3rem 1rem 1rem; gap: .12rem; }
+.ru-space .space-identity strong { font: 500 1.12rem/1.7 var(--serif); letter-spacing: .2em; }
+.ru-space .space-identity span { letter-spacing: .2em; }
+.ru-space .space-avatar {
+  width: 7.4rem;
+  height: 8.6rem;
+  border: .32rem solid #d7d2b6;
+  margin: 0 0 .5rem;
+  outline: 1px solid #151c14;
+  box-shadow: .05rem .2rem .7rem #000a;
+  filter: sepia(.32) saturate(.6) brightness(.5) contrast(1.1);
+  transform: rotate(-2deg);
+}
+.ru-calendar {
+  padding: 0 .7rem .7rem;
+  margin: 0 .32rem;
+  color: #43392d;
+  background: linear-gradient(105deg, #7a5f332e, transparent 30%, #8e742921 96%, #4b352147), #cdc6a6;
+  box-shadow: 0 2px #817861, 0 4px #bbb192, .16rem .5rem 1rem #0009;
+  transform: rotate(1.5deg);
+}
+.ru-month {
+  position: relative;
+  margin: 0 -.7rem .4rem;
+  padding: .66rem .2rem .36rem;
+  font: 600 .85rem/1.5 var(--serif);
+  color: #f2dbb5;
+  background: #842f22;
+  letter-spacing: .08em;
+  text-align: center;
+  border-bottom: 2px double #632a22;
+}
+.ru-month::before, .ru-month::after {
+  position: absolute;
+  top: -.32rem;
+  left: 13%;
+  content: "";
+  width: .24rem;
+  height: .77rem;
+  border-radius: .2rem;
+  background: linear-gradient(90deg,#4a4a39,#d3caa8,#5c5641);
+  box-shadow: 1px 2px 2px #0009;
+}
+.ru-month::after { left: 85%; }
+.ru-dates { display: grid; grid-template-columns: repeat(7,1fr); text-align: center; font: 600 .83rem/1.7 Georgia,serif; }
+.ru-dates small { border-bottom: 1px solid #4c403052; font: .7rem/1.7 var(--serif); }
+.ru-dates :nth-child(7n + 1), .ru-dates :nth-child(7n) { color: #8b2d22; }
+.ru-dates [data-day="18"] { position: relative; color: #831d17; }
+.ru-dates [data-day="18"]::after {
+  content: "";
+  position: absolute;
+  inset: -.03rem -.08rem .03rem;
+  border: 1.6px solid #a42820;
+  border-radius: 65% 38% 56% 40%;
+  transform: rotate(-13deg);
+  box-shadow: 1px -1px #a4282080;
+}
+.ru-empty .ru-dates span { color: #7f231c; }
+.investigation .case-page .ru-space .space-content {
+  background: transparent;
+  padding: .25rem clamp(1.25rem, 3vw, 2.25rem) 1rem;
+  font: 1rem/1.95 var(--serif);
+}
+.ru-post {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) clamp(6rem, 10vw, 8.3rem);
+  grid-template-rows: auto 1fr;
+  column-gap: clamp(1rem, 2.4vw, 2rem);
+  align-items: start;
+  padding: 1.7rem 0;
+  border-bottom: 1px dashed #94a58557;
+}
+.investigation .ru-space .ru-post h3 {
+  margin: 0 0 .5rem;
+  font: 600 1.36rem/1.4 var(--ru-hand);
+  letter-spacing: .09em;
+  color: var(--v3-brand);
+}
+.investigation .ru-space .ru-post p { margin: 0; letter-spacing: .035em; }
+.ru-print {
+  align-self: center;
+  grid-area: 1 / 2 / 3;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url("assets/diary/ru-prints.webp") 0 50% / 300% 100%;
+  border: .28rem solid #c9c4a8;
+  box-shadow: 1px 4px 9px #000b;
+  transform: rotate(2deg);
+  filter: brightness(.53);
+}
+.ru-post:nth-child(2) .ru-print { transform: rotate(-2.5deg); }
+.ru-post:nth-child(3) .ru-print { transform: rotate(1deg); }
+.ru-print::after {
+  content: "";
+  position: absolute;
+  width: 42%; height: 11%;
+  top: -8%; left: 28%;
+  background: #c1b79378;
+  transform: rotate(-5deg);
+}
+.investigation .ru-space .ru-margin-note {
+  margin: 1.6rem auto .3rem;
+  font: 1.05rem/1.8 var(--ru-hand);
+  color: #c1b69c;
+  text-align: center;
+}
+.ru-space .ru-candles {
+  width: min(calc(100% - 2.5rem), max(24rem, 100svh - 15rem));
+  margin: 0 auto 1.5rem;
+}
+.ru-space .ru-birthday { box-shadow: inset 0 0 35px #090d09ad; }
+.ru-space .ru-candles:has(.ru-private-diary) { overflow: clip; }
+.investigation .case-page .ru-space .ru-candles .space-content { padding: 0; }
+.ru-space .ru-private-diary {
+  scroll-margin-top: 7.5rem;
+  padding: 1.5rem .55rem .7rem .2rem;
+  margin: 0 auto;
+  max-width: 38rem;
+}
+.ru-private-diary .diary-controls {
+  position: sticky;
+  top: 7.5rem;
+  z-index: 2;
+  background: #101d19;
+  box-shadow: 0 .2rem .5rem #101d1977;
+  margin: 0 auto .85rem;
+  grid-template-columns: 1fr auto 1fr;
+  gap: .25rem;
+}
+.investigation .ru-private-diary .diary-controls h3 {
+  margin: 0;
+  color: #d5c2a0;
+  font: 500 clamp(.9rem, 3.5vw, 1.2rem)/1.4 var(--ru-hand);
+}
+.investigation .ru-private-diary .diary-controls button:is(.diary-prev,.diary-next) {
+  padding: .4rem clamp(.35rem, 1.2vw, .75rem);
+  gap: .22rem;
+  font: .83rem/1.35 var(--serif);
+  color: #e6d6b8;
+  border-color: #ad966c66;
+  background: #43342b;
+  white-space: nowrap;
+}
+.ru-private-diary .diary-controls .diary-next { grid-column: 3; }
+.ru-private-diary .diary-controls button:disabled { visibility: hidden; }
+.ru-private-diary .diary-leaf {
+  min-height: clamp(25rem, 58vh, 32rem);
+  padding: 1.6rem clamp(1rem, 3.5vw, 2.1rem) 1.25rem;
+}
+.investigation .ru-private-diary .diary-page-title {
+  margin: 0;
+  color: #622f23;
+  font: 500 clamp(1.25rem, 3vw, 1.65rem)/1.3 var(--ru-hand);
+}
+.ru-private-diary .diary-snapshot { width: min(100%, 22rem); }
+.ru-private-diary[data-record-id="talisman"] .diary-snapshot { min-width: 0; width: 95%; }
+.ru-private-diary .diary-snapshot[data-photo="floral-dress"] { width: min(92%, 15rem); }
+.ru-private-diary .diary-snapshot img { max-height: none; }
+.investigation .ru-private-diary .diary-writing button.post-photo-open { width: 100%; }
+.investigation .ru-private-diary .diary-writing blockquote { background: transparent; }
+.ru-private-diary .diary-writing .diary-talisman-stage { font-size: 1rem; }
+.ru-private-diary .diary-writing .diary-note { transform: rotate(-1deg); }
+.ru-space .ru-diary-margin { margin-top: 3rem; color: #483729; border-top: 1px solid #815e4c66; padding-top: .8rem; }
+.ru-space .ru-diary-margin summary { color: #6c2c21; font: .95rem/1.8 var(--serif); cursor: pointer; }
+.ru-space .ru-diary-margin code { display: inline-block; margin: .8rem; font: 1.4rem/1.6 monospace; letter-spacing: .18em; transform: rotate(-3deg); }
+
+/* 日常的手记与夜里的博客共用版心，切换时不挪动蜡烛。 */
+.ru-space.ru-day {
+  --ru-night: 0;
+  --v3-brand: #3f5945;
+  --v3-line: #b8beab;
+  --space-ink: #383d36;
+  --space-muted: #646d5d;
+  --ru-paper: #fffef6;
+  --ru-red: #9d724b;
+}
+.ru-day .space-cover::before { filter: none; }
+.ru-day .space-platform { background-color: #405746; color: #f2f0df; }
+.ru-day .space-brand { color: #fffbed; }
+.ru-day .space-name, .ru-day .space-byline { transform: translateX(clamp(2rem, 4vw, 4rem)); }
+.ru-day .space-name {
+  color: #334936;
+  font-size: clamp(1.95rem, 3.55vw, 3.1rem);
+  text-shadow: 0 1px 2px #fff9e9;
+}
+.ru-day .space-name::after { transform: none; background-color: #a54833; }
+.ru-day .space-byline { color: #59674e; text-shadow: 0 1px 2px #fffde3; }
+.ru-day .space-byline::before { border-color: #988764; }
+.ru-day .space-panel {
+  box-shadow: 0 2px 5px #333a2314, inset 0 0 0 3px #fff7;
+}
+.ru-day .space-panel-title {
+  color: #354c3c;
+  font-weight: 600;
+  background: linear-gradient(#f6f7ed, #dee5d6);
+  box-shadow: inset 0 1px white;
+}
+.ru-day .space-panel-title::after { border-color: #8a987958; }
+.ru-day .space-avatar, .ru-day .ru-post .ru-print {
+  border-color: #fffcf2;
+  outline: 1px solid #bcb599;
+  box-shadow: 0 2px 5px #34290c2b;
+  transform: none;
+  filter: none;
+}
+.ru-day .ru-print::after { opacity: 0; }
+.ru-day .ru-post { border-color: #bebca5; }
+.ru-day .ru-calendar {
+  margin-inline: 0;
+  border: 1px solid var(--v3-line);
+  background: #fffdf2;
+  box-shadow: 0 2px 5px #333a2314;
+  transform: none;
+}
+.ru-day .ru-month { background: #607556; border-color: #405746; color: #fffef1; }
+.ru-day .ru-month::before, .ru-day .ru-month::after { display: none; }
+.investigation .ru-day .ru-margin-note { color: #775237; }
+@media (prefers-reduced-motion: no-preference) {
+  .ru-hall::before { transition: opacity 3.2s ease-in-out 2.6s; }
+  .ru-hall::after { animation: ru-tube 17s linear infinite; }
+  .ru-space::after, .ru-hall, .ru-space .space-cover::before, .ru-print::after {
+    transition: opacity 2.6s ease-in-out, filter 2.6s ease-in-out;
+  }
+  .ru-space :is(.space-avatar, .ru-print, .space-name, .space-byline, .ru-calendar) {
+    transition: filter 2s, transform 2.6s, color 2s, box-shadow 2s, text-shadow 2s, font-size 2.6s, background-color 2s;
+  }
+  .ru-space :is(.space-platform, .space-brand, .space-panel, .space-panel-title, .space-identity, .ru-month, .ru-dates span, .ru-post, .ru-post h3, .ru-margin-note) {
+    transition: background-color 2.6s, color 2.6s, border-color 2.6s, box-shadow 2.6s;
+  }
+}
+@keyframes ru-tube {
+  0%, 66%, 68%, 70%, 100% { background-color: rgb(2 10 13 / .38); }
+  67%, 69% { background-color: rgb(2 10 13 / .55); }
+}
+@media (min-width: 47.01rem) and (min-height: 46rem) {
+  .ru-space .space-profile { position: sticky; top: 9rem; }
+}
+@media (max-width: 47rem) {
+  .v3-site.ru-space { background-attachment: scroll; }
+  .ru-space .space-columns { display: block; width: calc(100% - 1.5rem); margin-top: -1.2rem; }
+  .ru-space .space-cover { min-height: clamp(14rem, 44vw, 17rem); padding-left: 1.25rem; padding-bottom: 2.5rem; }
+  .ru-space .space-cover::before {
+    inset-block: .75rem 2rem;
+    width: calc(100% - 1.5rem);
+    background-size: 100% 100%, max(67%, 15.5rem) auto;
+    background-position: center, right 65%;
+  }
+  .ru-day .space-name, .ru-day .space-byline { transform: translate(.75rem, .45rem); }
+  .ru-space .space-name { font-size: clamp(1.28rem, 5.3vw, 2.1rem); letter-spacing: .065em; }
+  .ru-space .space-byline { font-size: .7rem; letter-spacing: .18em; }
+  .ru-space .space-byline::before { width: 1.4rem; margin-right: .5rem; }
+  .ru-space .space-profile { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: center; margin-bottom: .65rem; }
+  .ru-space:not(.ru-day) .space-profile-card { background: #10211efa; }
+  .ru-space .space-identity { display: grid; grid-template-columns: auto 1fr; justify-items: start; padding: 1rem .6rem; gap: .15rem .65rem; }
+  .ru-space .space-identity strong { font-size: 1rem; }
+  .ru-space .space-avatar { grid-row: span 2; width: clamp(2.55rem, 15vw, 4.4rem); height: auto; aspect-ratio: 5/6; margin: 0; border-width: 2px; }
+  .ru-space .space-identity span { font-size: .7rem; letter-spacing: .06em; }
+  .ru-calendar { width: clamp(8rem, 37vw, 10rem); margin: 0 .14rem; padding: 0 .7rem .32rem; }
+  .ru-month { font-size: .6rem; padding: .3rem .32rem .08rem; margin-bottom: .1rem; }
+  .ru-dates { font-size: .65rem; line-height: 1.38; }
+  .ru-dates small { font-size: .58rem; line-height: 1.45; }
+  .ru-space .space-panel-title { padding: .45rem 1rem; }
+  .investigation .case-page .ru-space .space-content { padding: 0 1rem .8rem; font-size: .95rem; }
+  .ru-post { display: block; padding: 1.25rem 0; }
+  .ru-post::after { display: block; content: ""; clear: both; }
+  .ru-print { float: right; width: 29%; margin: .3rem .1rem .35rem 1rem; border-width: .2rem; }
+  .ru-space .ru-candles { width: calc(100% - 1rem); margin-bottom: .5rem; }
+}

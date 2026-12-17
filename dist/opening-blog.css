@@ -8,15 +8,10 @@
   --space-muted: #536a76;
   --space-night: #294e69;
   --space-bg: #d4e8ee;
-  --journal-paper: #f8f6ec;
   color: var(--space-ink);
   background: radial-gradient(ellipse at 50% 0%, #fff9, transparent 52rem),
     repeating-linear-gradient(0deg, transparent 0 3px, #6f8f9510 3px 4px), var(--space-bg);
   padding-bottom: 2.5rem;
-}
-.v3-site.blog-space[data-blog-owner="ru"] {
-  --v3-brand: #54633e; --v3-line: #b7bea9; --space-band: #dfe5d3; --space-tint: #f7f7ef;
-  --space-ink: #393e30; --space-muted: #626957; --space-night: #46553f; --space-bg: #dde1d3;
 }
 .space-platform {
   display: flex; align-items: center; justify-content: space-between; min-height: 2rem;
@@ -40,10 +35,6 @@
   border: 1px solid var(--v3-line); border-bottom: 0; border-radius: .4rem .4rem 0 0;
   background: #a0d7ef url("assets/feng-ping-photos-v2/space-seaside.webp") center 55% / cover no-repeat;
 }
-[data-blog-owner="ru"] .space-cover {
-  background: linear-gradient(90deg, #edf0d9eb, #eef0dc99 43%, transparent 73%),
-    #bcbfaf url("assets/diary/window-teacup.webp") center 57% / cover no-repeat;
-}
 .space-cover .space-name {
   margin: 0; color: #194967; text-shadow: 0 1px 2px #fff, 0 0 .65rem #ffffffc9;
   font: 700 clamp(1.65rem, 4.2vw, 2.85rem)/1.28 "KaiTi", "STKaiti", var(--serif); letter-spacing: .055em;
@@ -52,8 +43,6 @@
   width: fit-content; margin: .55rem 0 0; color: #284b60; font: .85rem/1.5 var(--sans);
   padding: .05rem .4rem; background: #ffffffe0; border-left: 2px solid #699bb3;
 }
-[data-blog-owner="ru"] .space-name { color: #394934; }
-[data-blog-owner="ru"] .space-byline { color: #3e5138; border-color: #8f9a70; }
 .space-tabs {
   display: flex; flex-wrap: wrap; align-items: stretch; gap: 0; padding: 0 .65rem;
   border: 1px solid var(--v3-line); border-bottom: 2px solid var(--v3-brand);
@@ -132,10 +121,8 @@
 .investigation .blog-space .blog-question input { background: white; border-color: var(--v3-line); color: var(--space-ink); }
 .investigation .blog-space .blog-question input[aria-invalid="true"] { border-color: #a04847; }
 .investigation .blog-space .case-chat-line { border: 0; border-bottom: 1px dotted var(--v3-line); background: var(--space-tint); }
-.investigation [data-blog-owner="ru"] .space-content { font: 1rem/1.95 var(--serif); background: var(--journal-paper); }
-.investigation [data-blog-owner="ru"] .space-content h3 { color: var(--v3-brand); font-family: var(--serif); }
-.ru-margin-note { color: var(--space-muted); font: .93rem/1.8 "KaiTi", var(--serif); }
-.blog-print {
+.blog-space .case-chat-line p { white-space: pre-line; }
+.blog-print, .blog-space .v3-inline-photo {
   width: fit-content;
   max-width: 100%;
   box-sizing: border-box;
@@ -145,73 +132,67 @@
   box-shadow: 0 2px 4px #554d3815;
   background: #fffef9;
 }
-.blog-print img {
+.blog-print > img,
+.blog-print > .post-photo-open > img {
   display: block;
   width: auto;
   max-width: 100%;
   max-height: 28rem;
   height: auto;
 }
-.blog-print figcaption {
+.blog-print figcaption, .blog-space .v3-inline-photo figcaption {
   max-width: 43em;
   padding: .45rem .25rem .1rem;
   font: 400 .83rem/1.7 var(--sans);
   color: #56554e;
 }
-.space-content .v3-inline-photo figcaption { white-space: pre-line; }
-.investigation .space-content button.blog-flip,
-.investigation .space-content button.blog-flip:hover:not(:disabled) {
+.blog-space .v3-inline-photo img { width: 36rem; max-width: 100%; aspect-ratio: 4 / 3; }
+.investigation .blog-space .v3-inline-photo button {
+  margin: .5rem .25rem .15rem;
+  padding: .3rem .75rem;
+  color: var(--v3-brand);
+  background: var(--space-tint);
+  border: 1px solid var(--v3-line);
+}
+.investigation .blog-space .v3-inline-photo button:hover {
+  color: #fff;
+  background: var(--space-night);
+}
+.blog-space .blog-time {
   display: block;
-  position: relative;
-  max-width: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  width: fit-content;
+  color: var(--space-muted);
+  font: .75rem/1.6 var(--sans);
+  font-variant-numeric: tabular-nums;
 }
-.blog-flip::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 1.45rem;
-  aspect-ratio: 1;
-  background: linear-gradient(135deg, transparent 49%, #d3c9af 50%, #fffdf2 100%);
-  filter: drop-shadow(-2px -2px 2px #39240742);
-  transition: width .16s;
+.blog-print .blog-time { margin-top: .15rem; }
+.ping-diary-entry + .ping-diary-entry {
+  margin-top: 1.5rem;
+  padding-top: 1.3rem;
+  border-top: 1px dotted var(--v3-line);
 }
-.blog-flip:is(:hover, :focus-visible)::after { width: 2rem; }
-.blog-score:not([hidden]) {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(ellipse, #fffaf0, #ece2c9);
-  color: #34476b;
-  font: 500 clamp(1rem, 4.5vw, 2.15rem)/1.6 "KaiTi", "STKaiti", var(--serif);
-  word-spacing: .18em;
+.investigation .space-content .ping-diary-entry h3 {
+  color: var(--v3-brand);
+  margin: 0 0 .15rem;
 }
+.blog-space .family-strip button { align-self: start; }
 .blog-piano {
   box-sizing: border-box;
-  width: min(100%, 37rem);
+  min-width: 0;
+  grid-column: 1 / -1;
   container-type: inline-size;
-  margin: 1.4rem 0;
+  margin: 0;
   padding: .75rem clamp(.4rem, 2vw, 1rem) .65rem;
   border: 1px solid #779589;
   border-radius: .9rem .9rem .55rem .55rem;
   background: linear-gradient(165deg, #deeee2, #a9cbbd);
   box-shadow: inset 0 2px #f4f9eb, 0 3px 0 #719387;
 }
-.investigation [data-blog-owner="ping"] .blog-piano h3 {
-  margin: 0 0 .55rem; color: #334f48; font: 650 .98rem/1.5 var(--serif);
-}
 .blog-piano-viewport {
   overflow-x: auto; overscroll-behavior-x: contain;
   scrollbar-width: thin; scrollbar-color: #6c9281 #d6e5d9;
 }
 .blog-piano-keys {
-  position: relative; display: flex; height: clamp(5.5rem, 16vw, 7rem);
+  position: relative; display: flex; height: clamp(5.5rem, 16vw, 8.5rem);
   box-sizing: border-box; min-width: 30rem;
   border: 2px solid #4c514b; border-top: 4px solid #694654;
   border-radius: .2rem .2rem .35rem .35rem; background: #57544c;
@@ -223,31 +204,135 @@
   touch-action: pan-x pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
   font: 600 .86rem/1.25 var(--serif);
 }
-.investigation .source-body .blog-piano button.piano-white {
+.investigation .ping-home .blog-piano button.piano-white {
   flex: 1 1 0; flex-direction: column; justify-content: flex-end; align-items: center;
   border: 0; border-right: 1px solid #acaa9e;
   color: #56494e; background: linear-gradient(#e0ddcf, #fffdf2 17%, #faf8ed 92%, #dbd7c8);
 }
-.piano-white[data-binding]::before {
-  content: attr(data-binding); color: #626961; font: .65rem/1.4 var(--sans);
-}
-.investigation .source-body .blog-piano button.piano-black {
+.investigation .ping-home .blog-piano button.piano-black {
   position: absolute; z-index: 1; top: 0; height: 62%; width: calc(64% / var(--white-keys)); transform: translateX(-50%);
   border: 1px solid #302e30; border-bottom: .28rem solid #211f21;
   background: linear-gradient(90deg, #403d40, #575256 48%, #373438);
   box-shadow: 1px 2px 2px #382e373b;
 }
-.investigation .source-body .blog-piano button.piano-white.is-playing { background: #bfdbcd; box-shadow: inset 0 3px 5px #61857555; }
-.investigation .source-body .blog-piano button.piano-black.is-playing { background: #496d62; border-bottom-width: .1rem; }
+.investigation .ping-home .blog-piano button.piano-white.is-playing { background: #bfdbcd; box-shadow: inset 0 3px 5px #61857555; }
+.investigation .ping-home .blog-piano button.piano-black.is-playing { background: #496d62; border-bottom-width: .1rem; }
 .investigation .blog-piano-keys button:focus-visible { outline: 2px solid #b04469; outline-offset: -3px; }
 .blog-piano figcaption { margin-top: .55rem; color: #344f47; font: .8rem/1.6 var(--sans); }
 .piano-touch-hint, .piano-scroll-hint { display: none; }
 @media (pointer: coarse) {
-  .piano-keyboard-hint, .piano-white[data-binding]::before { display: none; }
   .piano-touch-hint { display: inline; }
 }
 @container (max-width: 29.99rem) {
   .piano-scroll-hint { display: inline; }
+}
+/* 桌面版是贴在相册下的小琴，所有琴键同时可见。 */
+@media (min-width: 47.01rem) {
+  .ping-home .blog-piano {
+    position: relative;
+    justify-self: center;
+    width: min(26rem, 80%);
+    margin: 1rem 0 .9rem;
+    padding: .75rem .62rem .58rem;
+    border: 1px solid #6ba0c0;
+    border-radius: 1.1rem 1.1rem .8rem .8rem;
+    background: linear-gradient(#f1fcff, #b7e4fc 8%, #a0d5f5 23%, #d8f4ff 40%, #a9d5f1);
+    box-shadow: inset 0 0 0 2px #ffffffbb, 0 3px #86b7d4, 0 4px #588db0, 0 7px 9px #34577630;
+  }
+  .ping-home .blog-piano::before {
+    content: "";
+    position: absolute;
+    inset: -1.38rem -2.06rem auto;
+    aspect-ratio: 3;
+    background: url("assets/feng-ping-photos-v2/piano-sky.svg") center / contain no-repeat;
+    filter: drop-shadow(0 2px 1px #38699735);
+    pointer-events: none;
+  }
+  .ping-home .blog-piano-keys {
+    min-width: 0;
+    height: 4.75rem;
+    border: 2px solid #5382a5;
+    border-radius: .28rem;
+    box-shadow: 0 1px white;
+  }
+  .investigation .ping-home .blog-piano-keys button {
+    padding-bottom: .18rem;
+    font: 600 .76rem/1.25 Georgia, serif;
+  }
+  .investigation .ping-home .blog-piano-keys button.piano-white {
+    color: #294d69;
+    border-color: #9ab6c9;
+    background: linear-gradient(#c9dfef, #fff 19%, #f7fcff 91%, #bfd7e7);
+  }
+  .investigation .ping-home .blog-piano-keys button.piano-black {
+    height: 55%;
+    border-color: #1f354b;
+    background: linear-gradient(90deg, #2c4259, #526780 42%, #213953);
+  }
+  .investigation .ping-home .blog-piano-keys button.piano-white.is-playing { background: #ffdae3; }
+  .investigation .ping-home .blog-piano-keys button.piano-black.is-playing { background: #ad6482; }
+  .ping-home .piano-scroll-hint { display: none; }
+  .ping-home .blog-piano figcaption {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    color: #355c74;
+    text-align: center;
+    font-size: .72rem;
+    opacity: 0;
+  }
+  .ping-home .blog-piano:is(:hover, :focus-within) figcaption { opacity: 1; }
+}
+/* 简谱弹完后的黄昏只改变空间装饰，照片和线索原图保持原色。 */
+.v3-site.blog-space.ping-sunset {
+  --v3-brand: #993f2b;
+  --v3-line: #dda585;
+  --space-band: #ffd5af;
+  --space-tint: #fff3e2;
+  --space-ink: #533429;
+  --space-muted: #815c49;
+  --space-night: #814637;
+  --space-bg: #ffcca6;
+}
+[data-blog-owner="ping"] .space-cover { isolation: isolate; position: relative; }
+[data-blog-owner="ping"] .space-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 65% 54%, #fffdee 0 2%, #fff1bbcf 2.3%, transparent 14%),
+    linear-gradient(#db7595, #ffb482 48%, #ffd78d 71%, #d47d75 95%),
+    url("assets/feng-ping-photos-v2/space-seaside.webp") center 55% / cover;
+  background-blend-mode: normal, color, normal;
+}
+.blog-space.ping-sunset .space-cover::before { opacity: 1; }
+.ping-sunset .space-name { color: #793920; text-shadow: 0 1px 5px #fffee6; }
+.ping-sunset .space-panel { background-color: #fffaf1; }
+.ping-sunset .space-album-cover { background-color: #ffd4a8; }
+.ping-sunset .blog-shelf-item[data-album="ping-brother"] .space-album-cover { background-color: #f5babe; }
+.ping-sunset .blog-shelf-item[data-album="ping-hidden"] .space-album-cover { background-color: #e4c7d5; }
+.ping-sunset .blog-shelf-item[data-album="ping-letters"] .space-album-cover { background-color: #ffe5a0; }
+.ping-sunset .blog-piano, .ping-sunset .space-brand::before { filter: sepia(.8) saturate(1.8) hue-rotate(-22deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .space-tabs .diary-revealed {
+    overflow: hidden;
+    white-space: nowrap;
+    animation: ping-diary-appear 2.4s ease-out;
+  }
+  .blog-space.ping-sunset,
+  .ping-sunset :is(.space-platform, .space-cover, .space-name, .space-tabs, .space-tab, .space-panel, .space-panel-title, .space-identity, .space-profile-album, .blog-shelf-item, .space-album-cover, .blog-piano),
+  .ping-sunset .space-cover::before, .ping-sunset .space-brand::before {
+    transition: background-color 2.4s, color 2s, border-color 2s, opacity 2.8s, filter 1.8s;
+  }
+}
+@keyframes ping-diary-appear {
+  0%, 20% { max-width: 0; padding-inline: 0; opacity: 0; }
+  55% { max-width: 5rem; opacity: .9; background-color: #fff9d7; }
+  100% { max-width: 5rem; opacity: 1; background-color: transparent; }
 }
 .blog-enlargement summary { width: fit-content; cursor: pointer; color: var(--v3-brand); }
 .blog-enlargement[open] .blog-print { width: min(100%, 36rem); margin-top: .5rem; }
@@ -364,14 +449,6 @@
 }
 .investigation .ru-zoom { left: .45rem; right: auto; }
 .ru-candle-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ru-diary-margin { color: #635f4e; font-size: .88rem; }
-.ru-private-diary {
-  margin-top: 1.5rem;
-  padding: .5rem 1.2rem 1.2rem;
-  border-inline-start: 3px double #b8a88a;
-  background: #faf6eb;
-}
-.ru-diary-margin summary { cursor: pointer; }
 
 @media (max-width: 47rem) {
   .space-shell { width: calc(100% - 1rem); margin-top: .4rem; }

@@ -44,6 +44,20 @@ function addDiaryTurn(control, leaf, direction) {
   });
 }
 
+function diaryLeaf(title, blocks, pageIndex, pageCount) {
+  const leaf = node("section", "", "diary-leaf");
+  const header = node("header", "", "diary-leaf-header");
+  const heading = node("h2", title.replace(/^日记 · /u, ""), "diary-page-title");
+  heading.tabIndex = -1;
+  header.append(heading);
+  if (pageIndex) header.append(node("span", `${pageIndex} / ${pageCount}`, "diary-folio"));
+
+  const writing = node("div", "", "records-content diary-writing");
+  renderWebBlocks(writing, blocks, "diary");
+  leaf.append(header, writing);
+  return {leaf, heading, writing};
+}
+
 function renderDiaryBook(container, id = "") {
   const pages = webSites.diary.pages;
   const pageIds = Object.keys(pages);
@@ -64,17 +78,8 @@ function renderDiaryBook(container, id = "") {
   if (pastEntry) facing.append(marked("p", pastEntry[1], "diary-facing-excerpt"));
 
   const stack = node("div", "", "diary-stack");
-  const leaf = node("section", "", "diary-leaf");
-  const header = node("header", "", "diary-leaf-header");
-  const heading = node("h2", title.replace(/^日记 · /u, ""), "diary-page-title");
-  heading.tabIndex = -1;
-  header.append(heading);
-  if (pageIndex) header.append(node("span", `${pageIndex} / ${pageIds.length - 1}`, "diary-folio"));
-
-  const writing = node("div", "", "records-content diary-writing");
   const next = blocks.find(([type, , target]) => type === "link" && target.startsWith("diary/"));
-  renderWebBlocks(writing, blocks.filter(block => block !== next), "diary");
-  leaf.append(header, writing);
+  const {leaf, heading} = diaryLeaf(title, blocks.filter(block => block !== next), pageIndex, pageIds.length - 1);
   stack.append(leaf);
   spread.append(facing, stack);
 

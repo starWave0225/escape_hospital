@@ -48,28 +48,31 @@ function soundBlogPiano(midi, onUnavailable) {
   };
 }
 
-function buildBlogPiano() {
+function buildBlogPiano(onMelody) {
   const piano = node("figure", "", "blog-piano");
   const viewport = node("div", "", "blog-piano-viewport");
   const keys = node("div", "", "blog-piano-keys");
   keys.setAttribute("role", "group");
   keys.setAttribute("aria-label", "练习钢琴，从低音 5 到高音 5");
   const hint = node("figcaption");
-  hint.append(node("span", "点一下琴键后，可按键面上的字母或数字弹奏。按住 Shift 可弹右侧相邻的黑键。", "piano-keyboard-hint"),
-    node("span", "点琴键试弹。数字下方的点表示低音，上方的点表示高音。", "piano-touch-hint"),
+  hint.append(node("span", "点琴键试弹。数字下方的点表示低音，上方的点表示高音。", "piano-touch-hint"),
     node("span", "左右滑动琴键可查看整个音域。", "piano-scroll-hint"));
   const whiteNotes = [55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79];
   const bindings = "ZXC1234567QWERT";
   keys.style.setProperty("--white-keys", whiteNotes.length);
   const active = new Map();
   const shortcuts = new Map();
+  // 《潜伏》照片上的简谱。低音 6 只在开头出现，弹错时可直接从它重新开始。
+  const melody = [57, 60, 60, 60, 60, 62, 55, 64, 64];
+  let matched = 0;
 
   function liftAll() {
     for (const input of active.keys()) lift(input);
   }
   function press(key, input) {
     if (active.has(input)) return;
-    const release = soundBlogPiano(Number(key.dataset.midi), () => {
+    const midi = Number(key.dataset.midi);
+    const release = soundBlogPiano(midi, () => {
       hint.textContent = "当前浏览器无法播放琴声。请在支持网页音频的浏览器中打开。";
     });
     if (!active.size) {
@@ -78,6 +81,10 @@ function buildBlogPiano() {
     }
     active.set(input, {key, release});
     key.classList.add("is-playing");
+    if (matched < melody.length) {
+      matched = midi === melody[matched] ? matched + 1 : Number(midi === melody[0]);
+      if (matched === melody.length) onMelody();
+    }
   }
   function lift(input) {
     const voice = active.get(input);
@@ -101,7 +108,6 @@ function buildBlogPiano() {
     key.setAttribute("aria-keyshortcuts", (raised ? "Shift+" : "") + binding);
     key.dataset.midi = midi;
     if (raised) key.style.left = (index + 1) / whiteNotes.length * 100 + "%";
-    else if (binding !== degree) key.dataset.binding = binding;
     shortcuts.set((raised ? "#" : "") + binding, key);
     key.addEventListener("pointerdown", event => {
       if (event.button !== 0) return;
@@ -151,6 +157,6 @@ function buildBlogPiano() {
     if (!piano.contains(event.relatedTarget)) liftAll();
   });
   viewport.append(keys);
-  piano.append(node("h3", "小萍的练习琴"), viewport, hint);
+  piano.append(viewport, hint);
   return piano;
 }

@@ -9,7 +9,7 @@ const mainRoutes = {
   company:" about business announcements community brothers family statement representative health education offices team admin workspace",
   press:"wang-duoli",weekend:" curse missing",
   feng:"",parenting:"",school:" transfer-thread",
-  blog:"fengping fengru ping-public ping-music ping-board ping-family ping-diary ping-brother ping-hidden ping-letters",
+  blog:"fengping fengru ping-public ping-board ping-family ping-diary ping-brother ping-hidden ping-letters",
   archive:" login hospital-slip transfer calls diagnosis",
   clinical:["", "directory", ...Object.keys(hospitalProfiles), "login", "operation", "hai", "chen", "xinyu", "hua", "ru"].join(" "),
   endings:"group rescued truth ru silent",
@@ -334,10 +334,12 @@ function policeDesk(body){
   }
   const done=button("结束调查"),feedback=node("p");
   done.onclick=()=>{
-    const has=(key,i)=>Object.values(reports).some(r=>i===undefined ? !!r.lines[key] : r.lines[key]?.includes(i));
-    const medical=has("visits",1)&&has("clinical/hai") || has("visits",2)&&(has("clinical/chen")||has("clinical/xinyu"));
-    const surgery=has("clinical/operation")&&has("audio",2)&&has("archive/calls",1);
-    if(reports.hai?.name==="冯如"&&has("clinical/ru"))finishCase(has("visits",0)?"ru":"silent");
+    const wang = reports.wang?.lines ?? {};
+    const hai = reports.hai?.lines ?? {};
+    const surgery = wang["clinical/operation"]?.length && wang.audio?.includes(2) && wang["archive/calls"]?.includes(1);
+    const medical = (hai.visits?.includes(1) && hai["clinical/hai"]?.length)
+      || (hai.visits?.includes(2) && (hai["clinical/chen"]?.length || hai["clinical/xinyu"]?.length));
+    if (reports.hai?.name === "冯如" && hai["clinical/ru"]?.length) finishCase(hai.visits?.includes(0) ? "ru" : "silent");
     else if(reports.wang?.name==="林博览"&&reports.hai?.name==="林博览"&&medical&&surgery)finishCase("truth");
     else if(p.rescued)finishCase("rescued");
     else feedback.textContent="已登记的线索会继续核查。还可以补充材料或请求救援。";
